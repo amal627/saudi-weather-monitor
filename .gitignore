@@ -1,0 +1,7 @@
+.env*
+!.env*.example
+artifacts/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]

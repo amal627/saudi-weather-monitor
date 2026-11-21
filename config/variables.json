@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "code": "temperature_2m",
+    "unit": "°C"
+  },
+  {
+    "id": 2,
+    "code": "relative_humidity_2m",
+    "unit": "%"
+  },
+  {
+    "id": 3,
+    "code": "apparent_temperature",
+    "unit": "°C"
+  }
+]

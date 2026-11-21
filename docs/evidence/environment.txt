@@ -1,0 +1,54 @@
+Saudi Weather Monitor
+F02 - Local Environment Setup
+Environment verification record
+
+Primary device: Amal Mustafa's Windows computer
+Source: Selected terminal output and system readings transcribed from the
+setup screenshots. User and host identifiers are omitted.
+
+BEFORE SETUP
+Windows: Windows 11 Home, version 10.0.26200, build 26200
+Installed memory: 32.0 GB
+Available memory at the time of the check: 15.0 GB
+Available space on C: at the time of the check: 693.22 GB
+WSL status: Not installed before setup
+Git in Windows PowerShell: Command not found
+Docker in Ubuntu before installation: docker: command not found
+
+WSL AND UBUNTU
+Command: wsl --list --verbose
+Observed output:
+NAME      STATE      VERSION
+Ubuntu    Running    2
+
+Ubuntu release reported at startup: Ubuntu 26.04.1 LTS
+
+GIT INSIDE UBUNTU
+Command: git --version
+Observed output: git version 2.53.0
+
+DOCKER SERVICE
+Command: sudo docker version
+Observed client: Docker Engine - Community, version 29.10.0
+Observed server: Docker Engine - Community, version 29.10.0
+Client and server platform: linux/amd64
+Result: The client connected successfully to the local Docker service.
+
+CONTAINER SMOKE TEST
+Command: sudo docker run --rm hello-world
+Observed output:
+Status: Downloaded newer image for hello-world:latest
+Hello from Docker!
+
+Result: PASS. Docker downloaded the test image and ran the test container.
+
+Supporting screenshots in the F02 evidence folder on OneDrive:
+  wsl-status-before-setup.png
+  git-version-before-setup.png
+  disk-space-before-setup.png
+  memory-before-setup.png
+  windows-version-before-setup.png
+  ubuntu-running-on-wsl2.png
+  git-version-in-ubuntu.png
+  docker-engine-version-and-server.png
+  docker-hello-world-success.png
