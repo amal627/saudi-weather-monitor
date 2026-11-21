@@ -1,0 +1,67 @@
+﻿{
+  "manifest_name": "C01 Fixture Manifest",
+  "is_test": true,
+  "classification": "generated",
+  "fixtures": [
+    {
+      "name": "baseline.json",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "expected_readings": 576,
+      "expected_accepted": 576,
+      "expected_rejected": 0,
+      "expected_status": "published"
+    },
+    {
+      "name": "humidity-150.json",
+      "source": "baseline.json with one modified humidity value",
+      "classification": "generated",
+      "test_case": "relative humidity above allowed range",
+      "expected_readings": 576,
+      "expected_accepted": 575,
+      "expected_rejected": 1,
+      "expected_error_code": "humidity_out_of_range",
+      "expected_status": "published_with_quarantine"
+    },
+    {
+      "name": "null-value.json",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "null reading",
+      "expected_behavior": "quarantine the invalid reading",
+      "expected_error_code": "TBD"
+    },
+    {
+      "name": "wrong-units.json",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "wrong measurement units",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "no_publication"
+    },
+    {
+      "name": "missing-array.json",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "missing required array",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "no_publication"
+    },
+    {
+      "name": "timestamp-gap.json",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "broken hourly timestamp sequence",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "no_publication"
+    }
+  ],
+  "revision_scenario": {
+    "status": "pending",
+    "note": "Expected behavior requires team confirmation."
+  },
+  "review": {
+    "reviewer": "Amal Mustafa",
+    "status": "pending"
+  }
+}
