@@ -3,7 +3,7 @@
     "classification":  "generated",
     "expected_city_hour_pairs":  192,
     "is_test":  true,
-    "fixture_name":  "baseline",
+    "fixture_name":  "null-value",
     "hourly_units":  {
                          "temperature_2m":  "°C",
                          "relative_humidity_2m":  "%",

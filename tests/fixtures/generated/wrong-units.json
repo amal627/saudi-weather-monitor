@@ -3,16 +3,21 @@
     "classification":  "generated",
     "expected_city_hour_pairs":  192,
     "is_test":  true,
-    "fixture_name":  "baseline",
-    "hourly_units":  {
-                         "temperature_2m":  "F",
-                         "relative_humidity_2m":  "%",
-                         "apparent_temperature":  "°C"
-                     },
+    "fixture_name":  "wrong-units",
+    "hourly_units": {
+      "temperature_2m": "°C",
+      "relative_humidity_2m": "%",
+      "apparent_temperature": "°C"
+},
     "anchor_utc":  "2026-01-01T00:00:00Z",
     "cities":  [
                    {
-                       "hourly":  {
+                       "hourly_units": {
+                            "temperature_2m": "F",
+                            "relative_humidity_2m": "%",
+                            "apparent_temperature": "°C"
+                                },  
+                                    "hourly":{
                                       "time":  [
                                                    "2026-01-01T00:00:00Z",
                                                    "2026-01-01T01:00:00Z",
@@ -214,9 +219,9 @@
                                                                    35.5
                                                                ]
                                   },
-                       "city_name":  "Makkah",
+                       "city_name": "Makkah",
                        "city_id":  104515
-                   },
+                                },
                    {
                        "hourly":  {
                                       "time":  [
