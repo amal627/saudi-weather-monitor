@@ -14,7 +14,9 @@ The project uses four relational tables in PostgreSQL:
 - `ingestion_runs`: collection run metadata, status, configuration, counters, and errors.
 - `weather_values`: the latest accepted forecast values and their source references.
 
-Raw API responses, run manifests, and quarantine records are retained as local files rather than additional core relational tables.
+Raw API responses and quarantine records are retained as local files rather than additional core relational tables.
+
+The final run manifest is stored durably in PostgreSQL as part of the same transaction that publishes accepted weather values and the final run status. After the transaction commits successfully, the manifest is exported to a local file under `artifacts/manifests/`.
 
 ## 2. Why Local PostgreSQL?
 
@@ -55,17 +57,18 @@ Source traceability is preserved through `raw_path`, `raw_sha256`, and `json_poi
 
 The collector must publish the accepted values for all four cities and the final run status in one database transaction.
 
-A structural, source, or database failure must not partially replace the previous successful publication.
+The final run manifest, accepted weather values, and final publication status must be committed atomically in the same PostgreSQL transaction. The manifest must contain the run metadata, counters, publication outcome, and references required for traceability.
 
-Individual invalid readings may be quarantined when the response structure is valid. The run may then be marked `published_with_quarantine`.
-
-Rejected readings must not be silently replaced with stale values.
+After a successful database commit, the manifest is exported to the local filesystem. If the export fails, the database publication remains valid and must not be rolled back. The export failure is recorded as a warning and can be retried without republishing the weather values.
 
 ## 6. Dashboard Consistency
 
 The dashboard reads the latest published, non-test forecast and its associated values using a read-only `REPEATABLE READ` transaction.
 
 This prevents dashboard charts and metrics from mixing values from different publication snapshots.
+The dashboard must display a weather value only when its `last_seen_run_id` matches the `run_id` of the published collection run currently being displayed.
+
+Values from previous runs must not be included when they were not accepted in the displayed run. The dashboard must exclude test runs and read all associated data from the same consistent database snapshot.
 
 ## 7. Local File Storage
 

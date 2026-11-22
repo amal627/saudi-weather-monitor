@@ -30,6 +30,7 @@ CREATE TABLE ingestion_runs (
     config_hash VARCHAR(64),
     config_snapshot JSONB,
     manifest_path TEXT,
+     manifest JSONB,
     expected_cells INTEGER NOT NULL DEFAULT 0,
     accepted_cells INTEGER NOT NULL DEFAULT 0,
     rejected_cells INTEGER NOT NULL DEFAULT 0,
@@ -55,5 +56,26 @@ CREATE TABLE weather_values (
     first_seen_at TIMESTAMPTZ NOT NULL,
     last_seen_at TIMESTAMPTZ NOT NULL,
     last_changed_at TIMESTAMPTZ NOT NULL,
-    PRIMARY KEY (city_id, variable_id, valid_at)
+
+PRIMARY KEY (city_id, variable_id, valid_at),
+
+CONSTRAINT chk_valid_at_hour
+CHECK (
+    EXTRACT(MINUTE FROM valid_at AT TIME ZONE 'UTC') = 0
+    AND EXTRACT(SECOND FROM valid_at AT TIME ZONE 'UTC') = 0
+),
+
+CONSTRAINT chk_value_finite
+CHECK (
+    value <> 'NaN'::DOUBLE PRECISION
+    AND value <> 'Infinity'::DOUBLE PRECISION
+    AND value <> '-Infinity'::DOUBLE PRECISION
+
+),
+
+CONSTRAINT chk_humidity_range
+CHECK (
+    variable_id <> 2
+    OR (value >= 0 AND value <= 100)
+)
 );
