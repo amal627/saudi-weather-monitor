@@ -32,6 +32,28 @@ class ArchivedResponse:
     metadata_path: str
     content_type: str | None
     content_encoding: str | None
+    requested_coordinates: dict[str, float] | None = None
+    returned_coordinates: dict[str, float] | None = None
+
+
+def _coordinates(data: object) -> dict[str, float] | None:
+    if not isinstance(data, Mapping):
+        return None
+    latitude = data.get("latitude")
+    longitude = data.get("longitude")
+    if type(latitude) not in (int, float) or type(longitude) not in (int, float):
+        return None
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        return None
+    return {"latitude": latitude, "longitude": longitude}
+
+
+def _returned_coordinates(body: bytes) -> dict[str, float] | None:
+    try:
+        payload = json.loads(body)
+    except (ValueError, RecursionError):
+        return None
+    return _coordinates(payload)
 
 
 def _path_component(value: str, label: str) -> str:
@@ -86,6 +108,7 @@ def archive_attempt(
         (parts.scheme, parts.netloc.rsplit("@", 1)[-1], parts.path, "", "")
     )
     safe_params = {key: value for key, value in params.items() if key in PUBLIC_QUERY_FIELDS}
+    requested_coordinates = _coordinates(safe_params)
     headers = {
         key.lower(): value
         for key, value in (response_headers or {}).items()
@@ -125,10 +148,14 @@ def archive_attempt(
     if target.exists():
         raise FileExistsError(f"Archive attempt already exists: {relative_dir}")
 
+    returned_coordinates = None
     with TemporaryDirectory(prefix=".attempt-", dir=target.parent) as temporary:
         staging = Path(temporary)
         if body is not None:
             (staging / "response.bin").write_bytes(body)
+            returned_coordinates = _returned_coordinates(body)
+        metadata["requested_coordinates"] = requested_coordinates
+        metadata["returned_coordinates"] = returned_coordinates
         for name, data in (("request.json", request), ("response-meta.json", metadata)):
             (staging / name).write_text(
                 json.dumps(data, ensure_ascii=False, indent=2) + "\n",
@@ -147,4 +174,6 @@ def archive_attempt(
         metadata_path=metadata_path,
         content_type=headers.get("content-type"),
         content_encoding=headers.get("content-encoding"),
+        requested_coordinates=requested_coordinates,
+        returned_coordinates=returned_coordinates,
     )

@@ -73,7 +73,9 @@ class CollectorClientTests(unittest.TestCase):
     def test_503_then_success_archives_both_attempts(self):
         session = Mock(spec=requests.Session)
         first_body = b"Service unavailable\n"
-        final_body = b'{ "hourly": {} }\n'
+        final_body = b'{ "latitude": 21.39, "longitude": 39.81, "hourly": {} }\n'
+        requested = {"latitude": 21.42, "longitude": 39.83}
+        returned = {"latitude": 21.39, "longitude": 39.81}
         session.get.side_effect = [
             mock_response(503, first_body),
             mock_response(200, final_body, {"Content-Type": "application/json"}),
@@ -85,6 +87,8 @@ class CollectorClientTests(unittest.TestCase):
         self.assertEqual(self.clock.waits, [1])
         self.assertEqual(result.attempt, 2)
         self.assertEqual(result.content_type, "application/json")
+        self.assertEqual(result.requested_coordinates, requested)
+        self.assertEqual(result.returned_coordinates, returned)
         request = session.get.call_args_list[0].kwargs
         self.assertEqual(request["timeout"], (5, 20))
         self.assertFalse(request["allow_redirects"])
@@ -94,6 +98,9 @@ class CollectorClientTests(unittest.TestCase):
 
         records = self.archive_records()
         self.assertEqual([r["response_status"] for r in records], [503, 200])
+        self.assertEqual(records[0]["requested_coordinates"], requested)
+        self.assertIsNone(records[0]["returned_coordinates"])
+        self.assertEqual(records[1]["returned_coordinates"], returned)
         for record, original in zip(records, [first_body, final_body]):
             saved = (self.settings.artifacts_dir / record["raw_path"]).read_bytes()
             self.assertEqual(saved, original)
@@ -113,6 +120,8 @@ class CollectorClientTests(unittest.TestCase):
         self.assertEqual(len(records), 3)
         for record in records:
             self.assertEqual(record["error_type"], "timeout")
+            self.assertEqual(record["requested_coordinates"], {"latitude": 21.42, "longitude": 39.83})
+            self.assertIsNone(record["returned_coordinates"])
             for key in ("response_status", "raw_path", "raw_sha256"):
                 self.assertIsNone(record[key])
         self.assertEqual(list(self.settings.artifacts_dir.rglob("response.bin")), [])

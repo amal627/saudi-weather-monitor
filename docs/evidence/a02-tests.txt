@@ -7,6 +7,6 @@ test_short_retry_after_waits_and_retries (test_clients.CollectorClientTests.test
 test_timeout_stops_after_three_attempts (test_clients.CollectorClientTests.test_timeout_stops_after_three_attempts) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.032s
+Ran 7 tests in 0.016s
 
 OK
