@@ -1,0 +1,47 @@
+{
+  "task": "A02",
+  "provider": "Open-Meteo Forecast API",
+  "city": "Makkah",
+  "city_id": 104515,
+  "location_reference": "https://www.geonames.org/104515/mecca.html",
+  "anchor_utc": "2026-11-22T21:00:00+00:00",
+  "request": {
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "params": {
+      "latitude": 21.42664,
+      "longitude": 39.82563,
+      "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+      "start_hour": "2026-11-22T21:00",
+      "end_hour": "2026-11-24T20:00",
+      "timezone": "GMT",
+      "timeformat": "unixtime",
+      "temperature_unit": "celsius"
+    },
+    "source": "forecast",
+    "city": "104515",
+    "run_id": "a02-live-5e3a08b8b66d4485975ba3bff1de9b00",
+    "attempt": 1,
+    "duration_ms": 306,
+    "finished_at_utc": "2026-11-22T21:10:00.345094+00:00",
+    "is_test": false
+  },
+  "response": {
+    "response_status": 200,
+    "retrieved_at_utc": "2026-11-22T21:10:00.345094+00:00",
+    "raw_path": "raw/source=forecast/city=104515/date=2026-11-22/run_id=a02-live-5e3a08b8b66d4485975ba3bff1de9b00/attempt=1/response.bin",
+    "raw_sha256": "a512ebc2f8753b26dfca48b8eef87ceb94634deb945b25afed1f36bb386f64d6",
+    "content_type": "application/json; charset=utf-8",
+    "content_encoding": "deflate",
+    "retry_after": null,
+    "body_representation": "requests_response_content",
+    "error_type": null
+  },
+  "forecast_hours": 48,
+  "values_per_variable": {
+    "temperature_2m": 48,
+    "relative_humidity_2m": 48,
+    "apparent_temperature": 48
+  },
+  "response_body_base64": "eyJsYXRpdHVkZSI6MjEuNDA1OTczLCJsb25naXR1ZGUiOjM5Ljg1NzE0MywiZ2VuZXJhdGlvbnRpbWVfbXMiOjAuMDc1MzQwMjcwOTk2MDkzNzUsInV0Y19vZmZzZXRfc2Vjb25kcyI6MCwidGltZXpvbmUiOiJHTVQiLCJ0aW1lem9uZV9hYmJyZXZpYXRpb24iOiJHTVQiLCJlbGV2YXRpb24iOjI5Ni4wLCJob3VybHlfdW5pdHMiOnsidGltZSI6InVuaXh0aW1lIiwidGVtcGVyYXR1cmVfMm0iOiLCsEMiLCJyZWxhdGl2ZV9odW1pZGl0eV8ybSI6IiUiLCJhcHBhcmVudF90ZW1wZXJhdHVyZSI6IsKwQyJ9LCJob3VybHkiOnsidGltZSI6WzE3OTUzODEyMDAsMTc5NTM4NDgwMCwxNzk1Mzg4NDAwLDE3OTUzOTIwMDAsMTc5NTM5NTYwMCwxNzk1Mzk5MjAwLDE3OTU0MDI4MDAsMTc5NTQwNjQwMCwxNzk1NDEwMDAwLDE3OTU0MTM2MDAsMTc5NTQxNzIwMCwxNzk1NDIwODAwLDE3OTU0MjQ0MDAsMTc5NTQyODAwMCwxNzk1NDMxNjAwLDE3OTU0MzUyMDAsMTc5NTQzODgwMCwxNzk1NDQyNDAwLDE3OTU0NDYwMDAsMTc5NTQ0OTYwMCwxNzk1NDUzMjAwLDE3OTU0NTY4MDAsMTc5NTQ2MDQwMCwxNzk1NDY0MDAwLDE3OTU0Njc2MDAsMTc5NTQ3MTIwMCwxNzk1NDc0ODAwLDE3OTU0Nzg0MDAsMTc5NTQ4MjAwMCwxNzk1NDg1NjAwLDE3OTU0ODkyMDAsMTc5NTQ5MjgwMCwxNzk1NDk2NDAwLDE3OTU1MDAwMDAsMTc5NTUwMzYwMCwxNzk1NTA3MjAwLDE3OTU1MTA4MDAsMTc5NTUxNDQwMCwxNzk1NTE4MDAwLDE3OTU1MjE2MDAsMTc5NTUyNTIwMCwxNzk1NTI4ODAwLDE3OTU1MzI0MDAsMTc5NTUzNjAwMCwxNzk1NTM5NjAwLDE3OTU1NDMyMDAsMTc5NTU0NjgwMCwxNzk1NTUwNDAwXSwidGVtcGVyYXR1cmVfMm0iOlsyNC43LDI0LjQsMjQuMSwyMy44LDIzLjMsMjIuNiwyMi4zLDIyLjQsMjQuMywyNi44LDI4LjcsMzAuMCwzMS4wLDMxLjcsMzIuMSwzMi4xLDMxLjUsMjkuOCwyNy45LDI3LjMsMjYuOSwyNi40LDI1LjgsMjUuMSwyNC41LDIzLjgsMjMuNSwyMi45LDIyLjQsMjEuNywyMS4xLDIxLjMsMjQuMywyOC42LDMwLjQsMzEuNywzMi42LDMzLjAsMzMuMCwzMi43LDMyLjEsMzAuOCwyOC45LDI3LjgsMjcuMSwyNi41LDI2LjEsMjUuNl0sInJlbGF0aXZlX2h1bWlkaXR5XzJtIjpbNzksNzksODEsODIsODMsODcsODcsODQsNzQsNTcsNDUsNDAsMzYsMzQsMzMsMzIsMzQsNDEsNTMsNTYsNTksNjIsNjUsNjcsNjYsNjUsNjYsNzIsNzUsNzUsNjgsNTUsMzksMjgsMjgsMjgsMjcsMjgsMjgsMjgsMzAsMzYsNDcsNTQsNTcsNTksNjAsNjFdLCJhcHBhcmVudF90ZW1wZXJhdHVyZSI6WzI4LjMsMjcuOSwyNy43LDI3LjUsMjcuMCwyNi4wLDI1LjUsMjUuNCwyNy4zLDI5LjAsMjkuOCwzMS4xLDMyLjEsMzIuNCwzMi4yLDMxLjQsMzAuNywyOS40LDI4LjYsMjguOCwyOC45LDI4LjcsMjcuOSwyNy4zLDI2LjIsMjUuNSwyNS4wLDI1LjEsMjQuOCwyMy43LDIyLjAsMjEuMiwyMy40LDI3LjYsMjkuNywzMS40LDMyLjQsMzIuOCwzMi4zLDMxLjQsMzEuMSwzMC4xLDI5LjMsMjkuMSwyOS4wLDI4LjYsMjguMCwyNy41XX19"
+}

@@ -1,0 +1,347 @@
+{
+  "test_case": "T08",
+  "source": "mock HTTP responses",
+  "runs": [
+    {
+      "case": "503-then-200",
+      "result": "success",
+      "attempts": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "503-then-200",
+            "attempt": 1,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:00+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 503,
+            "retrieved_at_utc": "2026-01-01T00:00:00+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=503-then-200/attempt=1/response.bin",
+            "raw_sha256": "ca184496974204a0bd3fd4925e0540bc4b0df6fcc232994d29754272b7183812",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "503-then-200",
+            "attempt": 2,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:01+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 200,
+            "retrieved_at_utc": "2026-01-01T00:00:01+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=503-then-200/attempt=2/response.bin",
+            "raw_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        }
+      ],
+      "next_allowed_at": null
+    },
+    {
+      "case": "400",
+      "result": "failed",
+      "attempts": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "400",
+            "attempt": 1,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:01+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 400,
+            "retrieved_at_utc": "2026-01-01T00:00:01+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=400/attempt=1/response.bin",
+            "raw_sha256": "917ef22f94f460141928531e1945453e29d89dcd58e3383c2b3ba0e2e19eb0d7",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        }
+      ],
+      "next_allowed_at": null
+    },
+    {
+      "case": "timeout",
+      "result": "failed",
+      "attempts": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "timeout",
+            "attempt": 1,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:01+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": null,
+            "retrieved_at_utc": null,
+            "raw_path": null,
+            "raw_sha256": null,
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": null,
+            "error_type": "timeout"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "timeout",
+            "attempt": 2,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:02+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": null,
+            "retrieved_at_utc": null,
+            "raw_path": null,
+            "raw_sha256": null,
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": null,
+            "error_type": "timeout"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "timeout",
+            "attempt": 3,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:04+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": null,
+            "retrieved_at_utc": null,
+            "raw_path": null,
+            "raw_sha256": null,
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": null,
+            "error_type": "timeout"
+          }
+        }
+      ],
+      "next_allowed_at": null
+    },
+    {
+      "case": "429-short",
+      "result": "success",
+      "attempts": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "429-short",
+            "attempt": 1,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:04+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 429,
+            "retrieved_at_utc": "2026-01-01T00:00:04+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=429-short/attempt=1/response.bin",
+            "raw_sha256": "26b83994dca8b4b483edc45464ba07a5bde05cb7e6c5c61bb2e66da9d1e15fc7",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": "2",
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "429-short",
+            "attempt": 2,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:06+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 200,
+            "retrieved_at_utc": "2026-01-01T00:00:06+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=429-short/attempt=2/response.bin",
+            "raw_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": null,
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        }
+      ],
+      "next_allowed_at": null
+    },
+    {
+      "case": "429-long",
+      "result": "deferred",
+      "attempts": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.42,
+              "longitude": 39.83,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            },
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "429-long",
+            "attempt": 1,
+            "duration_ms": 0,
+            "finished_at_utc": "2026-01-01T00:00:06+00:00",
+            "is_test": true
+          },
+          "response": {
+            "response_status": 429,
+            "retrieved_at_utc": "2026-01-01T00:00:06+00:00",
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=429-long/attempt=1/response.bin",
+            "raw_sha256": "26b83994dca8b4b483edc45464ba07a5bde05cb7e6c5c61bb2e66da9d1e15fc7",
+            "content_type": null,
+            "content_encoding": null,
+            "retry_after": "120",
+            "body_representation": "requests_response_content",
+            "error_type": null
+          }
+        }
+      ],
+      "next_allowed_at": "2026-01-01T00:02:06+00:00"
+    }
+  ]
+}
