@@ -93,7 +93,7 @@
   <text x="820" y="486" class="rel">N</text>
   <text x="882" y="265" class="rel">1</text>
   <text x="882" y="310" class="rel">1</text>
-
+  <text x="882" y="295" class="rel">1</text>
   <text x="40" y="700" class="sub">PK: Primary Key | FK: Foreign Key | 1:N: One referenced record to many weather values</text>
   <text x="40" y="730" class="sub">Run provenance: first_seen_run_id, last_seen_run_id, last_changed_run_id</text>
 </svg>
