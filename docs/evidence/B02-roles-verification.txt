@@ -1,0 +1,23 @@
+﻿B02 - Database Roles Verification
+
+Database: swm_test
+
+Roles:
+- swm_admin: SELECT, INSERT, UPDATE, DELETE allowed.
+- swm_writer: SELECT, INSERT, UPDATE allowed; DELETE denied.
+- swm_dashboard_readonly: SELECT allowed; INSERT, UPDATE, DELETE denied.
+
+SQL file: sql/005_database_roles.sql
+
+Execution result:
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+
+Status: PASS - Role setup script executed successfully.

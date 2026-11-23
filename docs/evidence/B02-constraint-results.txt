@@ -1,0 +1,13 @@
+﻿B02 - Database Constraint Test Results
+
+Database: swm_test
+
+PASS - chk_valid_at_hour: rejected non-hourly timestamp.
+PASS - chk_humidity_range: rejected humidity value 150.
+PASS - chk_value_finite: rejected Infinity.
+PASS - chk_value_finite: rejected NaN.
+PASS - weather_values_city_id_fkey: rejected nonexistent city_id 999999.
+PASS - weather_variables_pkey: rejected duplicate variable_id 1.
+PASS - Reader role: SELECT allowed, INSERT denied.
+
+Note: Results observed during local PostgreSQL testing.
