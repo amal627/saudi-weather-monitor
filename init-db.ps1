@@ -65,10 +65,18 @@ function ValidateSchema([string]$db) {
       ingestion_runs='run_id,kind,is_test,status,reference_hour,started_at,finished_at,published_at,code_revision,config_hash,config_snapshot,manifest_path,manifest,expected_cells,accepted_cells,rejected_cells,inserted_cells,changed_cells,unchanged_cells,error_details';
       weather_values='city_id,variable_id,valid_at,value,unit,retrieved_at,raw_path,raw_sha256,json_pointer,first_seen_run_id,last_seen_run_id,last_changed_run_id,first_seen_at,last_seen_at,last_changed_at'
     }
+    $hasCityProvenance = $false
     foreach($table in $columns.Keys) {
         $actualCols=Sql $db "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='$table' ORDER BY ordinal_position;"
-        $expectedCols=$columns[$table].Split(',')
-        if (($actualCols -join ',') -ne ($expectedCols -join ',')) { throw "Schema column mismatch in $db.$table; refusing to modify" }
+        $expectedCols=$columns[$table]
+        if ($table -eq 'cities') {
+            $extended = $expectedCols + ',geo_run_id,geo_retrieved_at,geo_raw_path,geo_raw_sha256'
+            if (($actualCols -join ',') -eq $extended) {
+                $hasCityProvenance = $true
+                $expectedCols = $extended
+            }
+        }
+        if (($actualCols -join ',') -ne $expectedCols) { throw "Schema column mismatch in $db.$table; refusing to modify" }
     }
     $hash=(Get-FileHash (Join-Path $root 'sql/001_schema.sql') -Algorithm SHA256).Hash.ToLowerInvariant()
     $hashSql=SqlQuote $hash
@@ -86,9 +94,29 @@ SELECT schema_sha256 FROM public.swm_schema_version WHERE version=1;
 "@
     $saved=Sql $db $versionSql
     if ((@($saved) | Select-Object -Last 1).Trim() -ne $hash) { throw "Schema version/hash mismatch in $db; refusing to modify" }
-    $versions=Sql $db 'SELECT count(*) FROM public.swm_schema_version;'
-    if ((@($versions) | Select-Object -Last 1) -ne '1') { throw "Unexpected schema version rows in $db" }
-    Write-Host "Schema v1 and constraints verified in $db"
+    $versions = Sql $db 'SELECT version FROM public.swm_schema_version ORDER BY version;'
+    $expectedVersions = if ($hasCityProvenance) { '1,2' } else { '1' }
+    if (($versions -join ',') -ne $expectedVersions) { throw "Unexpected schema version rows in $db" }
+
+    if ($hasCityProvenance) {
+        $cityConstraints = Sql $db "SELECT conname FROM pg_constraint WHERE conrelid='public.cities'::regclass;"
+        foreach ($constraint in @('cities_geo_run_id_fkey', 'cities_geo_provenance_complete')) {
+            if ($cityConstraints -notcontains $constraint) { throw "Missing constraint $constraint in $db" }
+        }
+        $path = Join-Path $root 'sql/migrations/002_city_provenance.sql'
+        $migration = [IO.File]::ReadAllText($path).Replace("`r`n", "`n").Replace("`r", "`n")
+        $sha256 = [Security.Cryptography.SHA256]::Create()
+        try {
+            $digest = $sha256.ComputeHash([Text.Encoding]::UTF8.GetBytes($migration))
+            $migrationHash = [BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant()
+        } finally {
+            $sha256.Dispose()
+        }
+        $installed = Sql $db 'SELECT schema_sha256 FROM public.swm_schema_version WHERE version=2;'
+        if (($installed -join '') -ne $migrationHash) { throw "A03 migration hash mismatch in $db" }
+    }
+    $version = if ($hasCityProvenance) { 'v2' } else { 'v1' }
+    Write-Host "Schema $version and constraints verified in $db"
 }
 function ConfigureGrants([string]$db) {
     # The schema and views belong to the bootstrap admin; grant only runtime privileges.
