@@ -5,6 +5,7 @@ test_c01_timestamp_gap_fixture (test_schemas.TestForecastEnvelope.test_c01_times
 test_c01_wrong_units_fixture (test_schemas.TestForecastEnvelope.test_c01_wrong_units_fixture) ... ok
 test_integer_humidity_is_allowed_structurally (test_schemas.TestForecastEnvelope.test_integer_humidity_is_allowed_structurally) ... ok
 test_missing_array (test_schemas.TestForecastEnvelope.test_missing_array) ... ok
+test_missing_returned_coordinates_is_allowed (test_schemas.TestForecastEnvelope.test_missing_returned_coordinates_is_allowed) ... ok
 test_null_value_is_allowed_structurally (test_schemas.TestForecastEnvelope.test_null_value_is_allowed_structurally) ... ok
 test_out_of_range_timestamp (test_schemas.TestForecastEnvelope.test_out_of_range_timestamp) ... ok
 test_real_makkah_a02_sample (test_schemas.TestForecastEnvelope.test_real_makkah_a02_sample) ... ok
@@ -16,6 +17,6 @@ test_wrong_time_unit (test_schemas.TestForecastEnvelope.test_wrong_time_unit) ..
 test_wrong_units (test_schemas.TestForecastEnvelope.test_wrong_units) ... ok
 
 ----------------------------------------------------------------------
-Ran 16 tests in 0.089s
+Ran 17 tests in 0.309s
 
 OK

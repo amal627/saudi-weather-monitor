@@ -1,4 +1,4 @@
-﻿{
+{
   "$defs": {
     "HourlyEnvelope": {
       "additionalProperties": true,
@@ -36,57 +36,23 @@
       "type": "object"
     }
   },
+  "additionalProperties": true,
   "properties": {
-    "city_id": {
-      "title": "City Id",
-      "type": "integer"
-    },
-    "city_name": {
-      "title": "City Name",
-      "type": "string"
-    },
-    "anchor_utc": {
-      "format": "date-time",
-      "title": "Anchor Utc",
-      "type": "string"
-    },
-    "timestamps_utc": {
-      "items": {
-        "format": "date-time",
-        "type": "string"
-      },
-      "title": "Timestamps Utc",
-      "type": "array"
-    },
     "hourly": {
       "$ref": "#/$defs/HourlyEnvelope"
     },
-    "returned_coordinates": {
+    "hourly_units": {
       "additionalProperties": {
-        "type": "number"
+        "type": "string"
       },
-      "title": "Returned Coordinates",
+      "title": "Hourly Units",
       "type": "object"
-    },
-    "raw_path": {
-      "title": "Raw Path",
-      "type": "string"
-    },
-    "raw_sha256": {
-      "title": "Raw Sha256",
-      "type": "string"
     }
   },
   "required": [
-    "city_id",
-    "city_name",
-    "anchor_utc",
-    "timestamps_utc",
     "hourly",
-    "returned_coordinates",
-    "raw_path",
-    "raw_sha256"
+    "hourly_units"
   ],
-  "title": "ValidEnvelope",
+  "title": "ForecastEnvelope",
   "type": "object"
 }

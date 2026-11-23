@@ -14,6 +14,9 @@ from weather_project.schemas import (
 )
 
 
+_DEFAULT_RETURNED_COORDINATES = object()
+
+
 class TestForecastEnvelope(unittest.TestCase):
 
     def setUp(self):
@@ -63,7 +66,7 @@ class TestForecastEnvelope(unittest.TestCase):
         payload,
         city=None,
         coordinates=None,
-        returned_coordinates=None,
+        returned_coordinates=_DEFAULT_RETURNED_COORDINATES,
     ):
         selected_city = city or self.expected_city
 
@@ -73,9 +76,9 @@ class TestForecastEnvelope(unittest.TestCase):
         }
 
         response_coordinates = (
-            returned_coordinates
-            if returned_coordinates is not None
-            else request_coordinates
+            request_coordinates
+            if returned_coordinates is _DEFAULT_RETURNED_COORDINATES
+            else returned_coordinates
         )
 
         raw_dir = self.artifacts_dir / "raw"
@@ -269,6 +272,19 @@ class TestForecastEnvelope(unittest.TestCase):
             result.returned_coordinates,
             returned_coordinates,
         )
+
+    def test_missing_returned_coordinates_is_allowed(self):
+        payload = dict(self.payload)
+        payload.pop("latitude")
+        payload.pop("longitude")
+
+        result = self.validate_payload(
+            payload,
+            returned_coordinates=None,
+        )
+
+        self.assertIsNone(result.returned_coordinates)
+        self.assertEqual(len(result.timestamps_utc), 48)
 
     def test_real_makkah_a02_sample(self):
         sample_path = (

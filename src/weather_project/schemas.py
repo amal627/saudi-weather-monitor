@@ -72,8 +72,7 @@ class ValidEnvelope(BaseModel):
     anchor_utc: datetime
     timestamps_utc: tuple[datetime, ...]
     hourly: HourlyEnvelope
-    returned_coordinates: dict[str, float]
-    raw_path: str
+    returned_coordinates: dict[str, float] | None = None
     raw_sha256: str
 
 
@@ -215,27 +214,33 @@ def validate_envelope(
     # Do not require exact equality with the requested city coordinates.
     returned_coordinates = response.returned_coordinates
 
-    if not isinstance(returned_coordinates, dict):
-        _fail(
-            "missing_response_coordinates",
-            "$.response",
-            "Archived response coordinates are missing or invalid",
-        )
+    if returned_coordinates is not None:
+        if not isinstance(returned_coordinates, dict):
+            _fail(
+                "missing_response_coordinates",
+                "$.response",
+                "Archived response coordinates are missing or invalid",
+            )
 
-    returned_latitude = returned_coordinates.get("latitude")
-    returned_longitude = returned_coordinates.get("longitude")
+        returned_latitude = returned_coordinates.get("latitude")
+        returned_longitude = returned_coordinates.get("longitude")
 
-    if (
-        type(returned_latitude) not in (int, float)
-        or type(returned_longitude) not in (int, float)
-        or not (-90 <= returned_latitude <= 90)
-        or not (-180 <= returned_longitude <= 180)
-    ):
-        _fail(
-            "missing_response_coordinates",
-            "$.response",
-            "Archived response coordinates are missing or invalid",
-        )
+        if (
+            type(returned_latitude) not in (int, float)
+            or type(returned_longitude) not in (int, float)
+            or not (-90 <= returned_latitude <= 90)
+            or not (-180 <= returned_longitude <= 180)
+        ):
+            _fail(
+                "missing_response_coordinates",
+                "$.response",
+                "Archived response coordinates are missing or invalid",
+            )
+
+        returned_coordinates = {
+            "latitude": float(returned_latitude),
+            "longitude": float(returned_longitude),
+        }
 
     # Validate expected units
     expected_units = {
@@ -290,15 +295,12 @@ def validate_envelope(
 
     # Return validated envelope with returned coordinates preserved
     return ValidEnvelope(
-        city_id=city_id,
-        city_name=city_name,
-        anchor_utc=anchor,
-        timestamps_utc=expected_timestamps,
-        hourly=envelope.hourly,
-        returned_coordinates={
-            "latitude": returned_latitude,
-            "longitude": returned_longitude,
-        },
-        raw_path=response.raw_path,
-        raw_sha256=response.raw_sha256 or "",
-    )
+    city_id=city_id,
+    city_name=city_name,
+    anchor_utc=anchor,
+    timestamps_utc=expected_timestamps,
+    hourly=envelope.hourly,
+    returned_coordinates=returned_coordinates,
+    raw_path=response.raw_path,
+    raw_sha256=response.raw_sha256 or "",
+)
