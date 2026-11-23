@@ -1,0 +1,91 @@
+﻿{
+  "manifest_name": "C01 Fixture Manifest",
+  "is_test": true,
+  "classification": "generated",
+  "fixtures": [
+    {
+      "name": "baseline.json",
+      "test_case_id": "T01",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "expected_readings": 576,
+      "expected_accepted": 576,
+      "expected_rejected": 0,
+      "expected_status": "published"
+    },
+    {
+      "name": "revision.json",
+      "test_case_id": "T03",
+      "source": "baseline.json with one modified temperature value",
+      "classification": "generated",
+      "test_case": "single temperature value changed",
+      "expected_readings": 576,
+      "expected_inserted": 0,
+      "expected_changed": 1,
+      "expected_unchanged": 575,
+      "expected_status": "published"
+    },
+    {
+      "name": "humidity-150.json",
+      "test_case_id": "T06",
+      "source": "baseline.json with one modified humidity value",
+      "classification": "generated",
+      "test_case": "relative humidity above allowed range",
+      "expected_readings": 576,
+      "expected_accepted": 575,
+      "expected_quarantined": 1,
+      "expected_error_code": "humidity_out_of_range",
+      "expected_status": "published_with_quarantine"
+    },
+    {
+      "name": "null-value.json",
+      "test_case_id": "T06",
+      "source": "baseline.json with one null reading",
+      "classification": "generated",
+      "test_case": "null reading",
+      "expected_behavior": "quarantine the invalid reading",
+      "expected_readings": 576,
+      "expected_accepted": 575,
+      "expected_quarantined": 1,
+      "expected_status": "published_with_quarantine"
+    },
+    {
+      "name": "wrong-units.json",
+      "test_case_id": "T07",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "wrong measurement units",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "failed",
+      "expected_publication": "no_new_publication",
+      "previous_publication": "remains_available"   
+     },
+    {
+      "name": "missing-array.json",
+      "test_case_id": "T07",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "missing required array",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "failed",
+      "expected_publication": "no_new_publication",
+      "previous_publication": "remains_available"   
+     },
+    {
+      "name": "timestamp-gap.json",
+      "test_case_id": "T07",
+      "source": "synthetic_test_data",
+      "classification": "generated",
+      "test_case": "broken hourly timestamp sequence",
+      "expected_behavior": "reject the forecast envelope",
+      "expected_status": "failed",
+      "expected_publication": "no_new_publication",
+      "previous_publication": "remains_available"
+        }
+  ],
+  
+  "review": {
+    "reviewer": "Alaa Marshad",
+    "status": "reviewed"
+  }
+}
