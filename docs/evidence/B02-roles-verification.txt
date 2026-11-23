@@ -1,0 +1,34 @@
+B02 - FINAL ROLE VERIFICATION
+
+Database roles:
+- swm_writer: application writer role.
+- swm_reader: read-only dashboard role.
+- swm_dashboard_readonly: legacy name, not used in the final setup.
+
+Verified reader login:
+- Database: swm_test
+- Connected user: swm_reader
+- SELECT on public.weather_variables succeeded.
+- Readable rows: 3.
+- Evidence: B02-reader-select.txt
+
+Verified effective reader permissions:
+- CONNECT: true
+- Schema USAGE: true
+- SELECT: true
+- INSERT: false
+- UPDATE: false
+- DELETE: false
+- Evidence: B02-reader-effective-privileges.txt
+
+Write rejection:
+- INSERT attempted using swm_reader was rejected.
+- Evidence: B02-reader-insert-denied.txt
+
+Clean-start verification:
+- Isolated PostgreSQL instance on port 55432.
+- Both swm and swm_test were absent before initialization.
+- init-db.ps1 created both databases and configured runtime roles.
+- Evidence: B02-clean-start.txt
+
+Final role name: swm_reader.

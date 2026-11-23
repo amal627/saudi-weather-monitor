@@ -1,0 +1,8 @@
+﻿    table_name     | can_read | can_insert | can_update | can_delete 
+-------------------+----------+------------+------------+------------
+ cities            | t        | f          | f          | f
+ ingestion_runs    | t        | f          | f          | f
+ weather_values    | t        | f          | f          | f
+ weather_variables | t        | f          | f          | f
+(4 rows)
+

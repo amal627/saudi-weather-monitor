@@ -1,0 +1,21 @@
+﻿B02 - Database Reinitialization Evidence
+Date: 2026-11-23
+
+Before rerun:
+weather_variables row count in swm_test = 3
+
+Successful rerun output:
+Preserving existing database swm
+Preserving existing database swm_test
+Configured login role swm_writer
+Configured login role swm_reader
+Schema v1 and constraints verified in swm
+Runtime privileges configured in swm
+Schema v1 and constraints verified in swm_test
+Runtime privileges configured in swm_test
+B02 initialization finished; existing data was not dropped.
+
+After rerun:
+weather_variables row count in swm_test = 3
+
+Result: Successful reinitialization with existing row count preserved.

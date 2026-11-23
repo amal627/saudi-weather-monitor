@@ -1,0 +1,15 @@
+﻿BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+psql.exe : psql:sql/test_valid_at.sql:30: ERROR:  new row for relation "weather_values" violates check constraint "chk_valid_at_hour"
+At line:2 char:1
++ & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -X -U postgres -d swm ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:sql/test_v..._valid_at_hour":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+DETAIL:  Failing row contains (999999, 999999, 2026-11-23 17:30:00+03, 20, C, 2026-11-23 03:38:10.110803+03, artifacts/test/sample.json, 
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, $.test, 3, 3, 3, 2026-11-23 03:38:10.110803+03, 2026-11-23 03:38:10.110803+03, 
+2026-11-23 03:38:10.110803+03).
+ROLLBACK

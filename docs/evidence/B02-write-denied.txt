@@ -1,0 +1,2 @@
+﻿SET
+ERROR: permission denied for table weather_variables

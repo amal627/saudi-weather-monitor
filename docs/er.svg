@@ -1,0 +1,99 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780">
+  <rect width="1200" height="780" fill="#f8fafc"/>
+  <style>
+    .heading { font: bold 26px Arial, sans-serif; fill: #0f172a; }
+    .sub { font: 15px Arial, sans-serif; fill: #475569; }
+    .table { fill: white; stroke: #64748b; stroke-width: 2; }
+    .head { fill: #1e3a5f; }
+    .name { font: bold 19px Arial, sans-serif; fill: white; }
+    .field { font: 16px Consolas, monospace; fill: #1e293b; }
+    .key { font: bold 15px Arial, sans-serif; fill: #0369a1; }
+    .line { stroke: #2563eb; stroke-width: 2.5; fill: none; }
+    .rel { font: 13px Arial, sans-serif; fill: #1d4ed8; }
+  </style>
+
+  <text x="40" y="45" class="heading">Saudi Weather Monitor - ER Diagram</text>
+  <text x="40" y="73" class="sub">B01 | Four core tables | Five foreign keys | PostgreSQL</text>
+
+  <!-- cities -->
+  <rect x="40" y="120" width="320" height="280" rx="10" class="table"/>
+  <path d="M50 120 H350 Q360 120 360 130 V165 H40 V130 Q40 120 50 120" class="head"/>
+  <text x="60" y="150" class="name">cities</text>
+  <text x="60" y="195" class="field">city_id</text>
+  <text x="290" y="195" class="key">PK</text>
+  <text x="60" y="225" class="field">name</text>
+  <text x="60" y="255" class="field">latitude, longitude</text>
+  <text x="60" y="285" class="field">timezone</text>
+  <text x="60" y="315" class="field">country_code, feature_code</text>
+  <text x="60" y="345" class="field">admin_region</text>
+  <text x="60" y="375" class="field">source_record</text>
+
+  <!-- weather_variables -->
+  <rect x="40" y="455" width="320" height="175" rx="10" class="table"/>
+  <path d="M50 455 H350 Q360 455 360 465 V500 H40 V465 Q40 455 50 455" class="head"/>
+  <text x="60" y="485" class="name">weather_variables</text>
+  <text x="60" y="530" class="field">variable_id</text>
+  <text x="290" y="530" class="key">PK</text>
+  <text x="60" y="560" class="field">source_key</text>
+  <text x="60" y="590" class="field">unit</text>
+
+  <!-- weather_values -->
+  <rect x="475" y="150" width="330" height="445" rx="10" class="table"/>
+  <path d="M485 150 H795 Q805 150 805 160 V195 H475 V160 Q475 150 485 150" class="head"/>
+  <text x="495" y="180" class="name">weather_values</text>
+  <text x="495" y="225" class="field">city_id</text>
+  <text x="730" y="225" class="key">PK FK</text>
+  <text x="495" y="255" class="field">variable_id</text>
+  <text x="730" y="255" class="key">PK FK</text>
+  <text x="495" y="285" class="field">valid_at</text>
+  <text x="730" y="285" class="key">PK</text>
+  <text x="495" y="315" class="field">value, unit</text>
+  <text x="495" y="345" class="field">retrieved_at</text>
+  <text x="495" y="375" class="field">raw_path, raw_sha256</text>
+  <text x="495" y="405" class="field">json_pointer</text>
+  <text x="495" y="435" class="field">first_seen_run_id (FK)</text>
+  <text x="495" y="465" class="field">last_seen_run_id (FK)</text>
+  <text x="495" y="495" class="field">last_changed_run_id (FK)</text>
+  <text x="495" y="525" class="field">first_seen_at</text>
+  <text x="495" y="555" class="field">last_seen_at, last_changed_at</text>
+
+  <!-- ingestion_runs -->
+  <rect x="900" y="180" width="620" height="380" rx="10" class="table"/>
+  <path d="M910 180 H1150 Q1160 180 1160 190 V225 H900 V190 Q900 180 910 180" class="head"/>
+  <text x="920" y="210" class="name">ingestion_runs</text>
+  <text x="920" y="255" class="field">run_id</text>
+  <text x="1100" y="255" class="key">PK</text>
+  <text x="920" y="285" class="field">kind, is_test</text>
+  <text x="920" y="315" class="field">status</text>
+  <text x="920" y="345" class="field">reference_hour</text>
+  <text x="920" y="375" class="field">started_at, finished_at</text>
+  <text x="920" y="405" class="field">published_at</text>
+
+<text x="920" y="435" class="field">config_hash, config_snapshot, code_revision</text>
+  
+<text x="920" y="465" class="field">manifest_path, manifest</text>
+  <text x="920" y="495" class="field">cell counters</text>
+  <text x="920" y="525" class="field">error_details</text>
+
+  <!-- 1-to-many relationships -->
+  <path d="M360 195 H420 V225 H475" class="line"/>
+  <text x="369" y="185" class="rel">1</text>
+  <text x="450" y="216" class="rel">N</text>
+
+  <path d="M360 530 H420 V255 H475" class="line"/>
+  <text x="369" y="520" class="rel">1</text>
+  <text x="450" y="246" class="rel">N</text>
+
+  <path d="M805 435 H855 V275 H900" class="line"/>
+  <path d="M805 465 H865 V285 H900" class="line"/>
+  <path d="M805 495 H875 V295 H900" class="line"/>
+  <text x="820" y="423" class="rel">N</text>
+  <text x="820" y="454" class="rel">N</text>
+  <text x="820" y="486" class="rel">N</text>
+  <text x="882" y="265" class="rel">1</text>
+  <text x="882" y="280" class="rel">1</text>
+  <text x="882" y="295" class="rel">1</text>
+  <text x="40" y="700" class="sub">PK: Primary Key | FK: Foreign Key | 1:N: One referenced record to many weather values</text>
+  <text x="40" y="730" class="sub">Run provenance: first_seen_run_id, last_seen_run_id, last_changed_run_id</text>
+</svg>

@@ -1,0 +1,13 @@
+Pager usage is off.
+===== PK DUPLICATE TEST =====
+BEGIN
+SAVEPOINT
+ROLLBACK
+ROLLBACK
+===== PK TEST FINISHED =====
+psql:docs/evidence/B02-pk-test.sql:8: ERROR:  23505: duplicate key value violates unique constraint "weather_variables_pkey"
+DETAIL:  Key (variable_id)=(1) already exists.
+SCHEMA NAME:  public
+TABLE NAME:  weather_variables
+CONSTRAINT NAME:  weather_variables_pkey
+LOCATION:  _bt_check_unique, nbtinsert.c:673
