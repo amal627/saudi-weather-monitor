@@ -1,0 +1,348 @@
+{
+  "task": "A03",
+  "code_revision": "52e591319c8326a29f2395488527874df85fba52",
+  "database": "swm",
+  "city_query": "SELECT c.city_id, c.name, c.latitude, c.longitude, c.admin_region,\n       c.timezone, c.country_code, c.feature_code, c.source_record,\n       c.geo_run_id, c.geo_retrieved_at, c.geo_raw_path, c.geo_raw_sha256\nFROM public.cities AS c\nJOIN public.ingestion_runs AS r ON r.run_id = c.geo_run_id\nWHERE r.run_id = %s AND r.kind = 'bootstrap' AND NOT r.is_test\nORDER BY c.city_id",
+  "city_query_parameters": [
+    1
+  ],
+  "city_rows": [
+    {
+      "city_id": 104515,
+      "name": "Makkah",
+      "latitude": 21.42664,
+      "longitude": 39.82563,
+      "admin_region": "Mecca Region",
+      "timezone": "Asia/Riyadh",
+      "country_code": "SA",
+      "feature_code": "PPLA",
+      "source_record": {
+        "id": 104515,
+        "name": "Mecca",
+        "admin1": "Mecca Region",
+        "country": "Saudi Arabia",
+        "latitude": 21.42664,
+        "timezone": "Asia/Riyadh",
+        "admin1_id": 104514,
+        "elevation": 333.0,
+        "longitude": 39.82563,
+        "country_id": 102358,
+        "population": 1578722,
+        "country_code": "SA",
+        "feature_code": "PPLA"
+      },
+      "geo_run_id": 1,
+      "geo_retrieved_at": "2026-11-23T16:22:52.658969+00:00",
+      "geo_raw_path": "raw/source=geocoding/city=104515/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "geo_raw_sha256": "2156c507dcc80151ef2f65dea78dffb68fd32b55a3a8c056905e614c6ca61de0"
+    },
+    {
+      "city_id": 105343,
+      "name": "Jeddah",
+      "latitude": 21.49012,
+      "longitude": 39.18624,
+      "admin_region": "Mecca Region",
+      "timezone": "Asia/Riyadh",
+      "country_code": "SA",
+      "feature_code": "PPL",
+      "source_record": {
+        "id": 105343,
+        "name": "Jeddah",
+        "admin1": "Mecca Region",
+        "country": "Saudi Arabia",
+        "latitude": 21.49012,
+        "timezone": "Asia/Riyadh",
+        "admin1_id": 104514,
+        "elevation": 7.0,
+        "longitude": 39.18624,
+        "country_id": 102358,
+        "population": 4697000,
+        "country_code": "SA",
+        "feature_code": "PPL"
+      },
+      "geo_run_id": 1,
+      "geo_retrieved_at": "2026-11-23T16:22:56.697163+00:00",
+      "geo_raw_path": "raw/source=geocoding/city=105343/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "geo_raw_sha256": "5882eaa6365e838e6ba4f650c84eccd074959660afc243f9c6c7c4934a8cce82"
+    },
+    {
+      "city_id": 108410,
+      "name": "Riyadh",
+      "latitude": 24.68773,
+      "longitude": 46.72185,
+      "admin_region": "Riyadh Region",
+      "timezone": "Asia/Riyadh",
+      "country_code": "SA",
+      "feature_code": "PPLC",
+      "source_record": {
+        "id": 108410,
+        "name": "Riyadh",
+        "admin1": "Riyadh Region",
+        "country": "Saudi Arabia",
+        "latitude": 24.68773,
+        "timezone": "Asia/Riyadh",
+        "admin1_id": 108411,
+        "elevation": 612.0,
+        "longitude": 46.72185,
+        "country_id": 102358,
+        "population": 4205961,
+        "country_code": "SA",
+        "feature_code": "PPLC"
+      },
+      "geo_run_id": 1,
+      "geo_retrieved_at": "2026-11-23T16:22:59.675095+00:00",
+      "geo_raw_path": "raw/source=geocoding/city=108410/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "geo_raw_sha256": "075ed6e89125b4a62ad60d297d8436893cfbfb4aa94768ebce598110199bced7"
+    },
+    {
+      "city_id": 110336,
+      "name": "Dammam",
+      "latitude": 26.43442,
+      "longitude": 50.10326,
+      "admin_region": "Eastern Province",
+      "timezone": "Asia/Riyadh",
+      "country_code": "SA",
+      "feature_code": "PPLA",
+      "source_record": {
+        "id": 110336,
+        "name": "Dammam",
+        "admin1": "Eastern Province",
+        "country": "Saudi Arabia",
+        "latitude": 26.43442,
+        "timezone": "Asia/Riyadh",
+        "admin1_id": 108241,
+        "elevation": 10.0,
+        "longitude": 50.10326,
+        "country_id": 102358,
+        "population": 1252523,
+        "country_code": "SA",
+        "feature_code": "PPLA"
+      },
+      "geo_run_id": 1,
+      "geo_retrieved_at": "2026-11-23T16:23:02.676286+00:00",
+      "geo_raw_path": "raw/source=geocoding/city=110336/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "geo_raw_sha256": "3b5d98484981096dd531302a6317e320115d085acaf00735e7003ea6caf3225e"
+    }
+  ],
+  "bootstrap_manifest": {
+    "run_id": 1,
+    "kind": "bootstrap",
+    "is_test": false,
+    "status": "published",
+    "code_revision": "52e591319c8326a29f2395488527874df85fba52",
+    "started_at": "2026-11-23T16:22:49.555174+00:00",
+    "config_snapshot": {
+      "cities": [
+        {
+          "city_id": 104515,
+          "name": "Makkah",
+          "query": "Mecca"
+        },
+        {
+          "city_id": 105343,
+          "name": "Jeddah",
+          "query": "Jeddah"
+        },
+        {
+          "city_id": 108410,
+          "name": "Riyadh",
+          "query": "Riyadh"
+        },
+        {
+          "city_id": 110336,
+          "name": "Dammam",
+          "query": "Dammam"
+        }
+      ],
+      "source": "Open-Meteo Geocoding",
+      "is_test": false
+    },
+    "manifest_path": "manifests/bootstrap-1.json",
+    "cities": [
+      {
+        "city_id": 104515,
+        "query": "Mecca",
+        "attempt_metadata_paths": [
+          "raw/source=geocoding/city=104515/date=2026-11-23/run_id=1/attempt=1/response-meta.json"
+        ],
+        "raw_path": "raw/source=geocoding/city=104515/date=2026-11-23/run_id=1/attempt=1/response.bin",
+        "raw_sha256": "2156c507dcc80151ef2f65dea78dffb68fd32b55a3a8c056905e614c6ca61de0",
+        "retrieved_at_utc": "2026-11-23T16:22:52.658969+00:00",
+        "candidates": [
+          {
+            "json_pointer": "/results/0",
+            "id": 104515,
+            "name": "Mecca",
+            "feature_code": "PPLA",
+            "reason": "matches_reference",
+            "selected": true
+          },
+          {
+            "json_pointer": "/results/1",
+            "id": 11843752,
+            "name": "Mecca East",
+            "feature_code": "AIRF",
+            "reason": "not_a_populated_place",
+            "selected": false
+          }
+        ],
+        "selected_json_pointer": "/results/0"
+      },
+      {
+        "city_id": 105343,
+        "query": "Jeddah",
+        "attempt_metadata_paths": [
+          "raw/source=geocoding/city=105343/date=2026-11-23/run_id=1/attempt=1/response-meta.json"
+        ],
+        "raw_path": "raw/source=geocoding/city=105343/date=2026-11-23/run_id=1/attempt=1/response.bin",
+        "raw_sha256": "5882eaa6365e838e6ba4f650c84eccd074959660afc243f9c6c7c4934a8cce82",
+        "retrieved_at_utc": "2026-11-23T16:22:56.697163+00:00",
+        "candidates": [
+          {
+            "json_pointer": "/results/0",
+            "id": 105343,
+            "name": "Jeddah",
+            "feature_code": "PPL",
+            "reason": "matches_reference",
+            "selected": true
+          },
+          {
+            "json_pointer": "/results/1",
+            "id": 11843727,
+            "name": "Jeddah Heliport",
+            "feature_code": "AIRH",
+            "reason": "not_a_populated_place",
+            "selected": false
+          },
+          {
+            "json_pointer": "/results/2",
+            "id": 6300018,
+            "name": "Jeddah King Abdul Aziz International Airport",
+            "feature_code": "AIRP",
+            "reason": "not_a_populated_place",
+            "selected": false
+          }
+        ],
+        "selected_json_pointer": "/results/0"
+      },
+      {
+        "city_id": 108410,
+        "query": "Riyadh",
+        "attempt_metadata_paths": [
+          "raw/source=geocoding/city=108410/date=2026-11-23/run_id=1/attempt=1/response-meta.json"
+        ],
+        "raw_path": "raw/source=geocoding/city=108410/date=2026-11-23/run_id=1/attempt=1/response.bin",
+        "raw_sha256": "075ed6e89125b4a62ad60d297d8436893cfbfb4aa94768ebce598110199bced7",
+        "retrieved_at_utc": "2026-11-23T16:22:59.675095+00:00",
+        "candidates": [
+          {
+            "json_pointer": "/results/0",
+            "id": 108410,
+            "name": "Riyadh",
+            "feature_code": "PPLC",
+            "reason": "matches_reference",
+            "selected": true
+          },
+          {
+            "json_pointer": "/results/1",
+            "id": 400679,
+            "name": "King Salman Airbase",
+            "feature_code": "AIRB",
+            "reason": "not_a_populated_place",
+            "selected": false
+          },
+          {
+            "json_pointer": "/results/2",
+            "id": 6300026,
+            "name": "Riyadh Air Base",
+            "feature_code": "AIRP",
+            "reason": "not_a_populated_place",
+            "selected": false
+          },
+          {
+            "json_pointer": "/results/3",
+            "id": 400680,
+            "name": "Riyadh Civil Defense Heliport",
+            "feature_code": "AIRH",
+            "reason": "not_a_populated_place",
+            "selected": false
+          }
+        ],
+        "selected_json_pointer": "/results/0"
+      },
+      {
+        "city_id": 110336,
+        "query": "Dammam",
+        "attempt_metadata_paths": [
+          "raw/source=geocoding/city=110336/date=2026-11-23/run_id=1/attempt=1/response-meta.json"
+        ],
+        "raw_path": "raw/source=geocoding/city=110336/date=2026-11-23/run_id=1/attempt=1/response.bin",
+        "raw_sha256": "3b5d98484981096dd531302a6317e320115d085acaf00735e7003ea6caf3225e",
+        "retrieved_at_utc": "2026-11-23T16:23:02.676286+00:00",
+        "candidates": [
+          {
+            "json_pointer": "/results/0",
+            "id": 110336,
+            "name": "Dammam",
+            "feature_code": "PPLA",
+            "reason": "matches_reference",
+            "selected": true
+          },
+          {
+            "json_pointer": "/results/1",
+            "id": 11843699,
+            "name": "Dammam Heliport",
+            "feature_code": "AIRH",
+            "reason": "not_a_populated_place",
+            "selected": false
+          }
+        ],
+        "selected_json_pointer": "/results/0"
+      }
+    ],
+    "request_count": 4,
+    "inserted_city_count": 4,
+    "finished_at": "2026-11-23T16:23:02.681243+00:00"
+  },
+  "raw_responses": [
+    {
+      "city_id": 104515,
+      "raw_path": "raw/source=geocoding/city=104515/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "2156c507dcc80151ef2f65dea78dffb68fd32b55a3a8c056905e614c6ca61de0",
+      "selected_json_pointer": "/results/0",
+      "response_body_base64": "eyJyZXN1bHRzIjpbeyJpZCI6MTA0NTE1LCJuYW1lIjoiTWVjY2EiLCJsYXRpdHVkZSI6MjEuNDI2NjQsImxvbmdpdHVkZSI6MzkuODI1NjMsImVsZXZhdGlvbiI6MzMzLjAsImZlYXR1cmVfY29kZSI6IlBQTEEiLCJjb3VudHJ5X2NvZGUiOiJTQSIsImFkbWluMV9pZCI6MTA0NTE0LCJ0aW1lem9uZSI6IkFzaWEvUml5YWRoIiwicG9wdWxhdGlvbiI6MTU3ODcyMiwiY291bnRyeV9pZCI6MTAyMzU4LCJjb3VudHJ5IjoiU2F1ZGkgQXJhYmlhIiwiYWRtaW4xIjoiTWVjY2EgUmVnaW9uIn0seyJpZCI6MTE4NDM3NTIsIm5hbWUiOiJNZWNjYSBFYXN0IiwibGF0aXR1ZGUiOjIxLjQzNzQ5LCJsb25naXR1ZGUiOjM5Ljk5NDUsImVsZXZhdGlvbiI6MzY4LjAsImZlYXR1cmVfY29kZSI6IkFJUkYiLCJjb3VudHJ5X2NvZGUiOiJTQSIsImFkbWluMV9pZCI6MTA0NTE0LCJ0aW1lem9uZSI6IkFzaWEvUml5YWRoIiwiY291bnRyeV9pZCI6MTAyMzU4LCJjb3VudHJ5IjoiU2F1ZGkgQXJhYmlhIiwiYWRtaW4xIjoiTWVjY2EgUmVnaW9uIn1dLCJnZW5lcmF0aW9udGltZV9tcyI6MC4yMDUxNTkxOX0="
+    },
+    {
+      "city_id": 105343,
+      "raw_path": "raw/source=geocoding/city=105343/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "5882eaa6365e838e6ba4f650c84eccd074959660afc243f9c6c7c4934a8cce82",
+      "selected_json_pointer": "/results/0",
+      "response_body_base64": "eyJyZXN1bHRzIjpbeyJpZCI6MTA1MzQzLCJuYW1lIjoiSmVkZGFoIiwibGF0aXR1ZGUiOjIxLjQ5MDEyLCJsb25naXR1ZGUiOjM5LjE4NjI0LCJlbGV2YXRpb24iOjcuMCwiZmVhdHVyZV9jb2RlIjoiUFBMIiwiY291bnRyeV9jb2RlIjoiU0EiLCJhZG1pbjFfaWQiOjEwNDUxNCwidGltZXpvbmUiOiJBc2lhL1JpeWFkaCIsInBvcHVsYXRpb24iOjQ2OTcwMDAsImNvdW50cnlfaWQiOjEwMjM1OCwiY291bnRyeSI6IlNhdWRpIEFyYWJpYSIsImFkbWluMSI6Ik1lY2NhIFJlZ2lvbiJ9LHsiaWQiOjExODQzNzI3LCJuYW1lIjoiSmVkZGFoIEhlbGlwb3J0IiwibGF0aXR1ZGUiOjIxLjUyNDg0LCJsb25naXR1ZGUiOjM5LjIxMzY4LCJlbGV2YXRpb24iOjE5LjAsImZlYXR1cmVfY29kZSI6IkFJUkgiLCJjb3VudHJ5X2NvZGUiOiJTQSIsImFkbWluMV9pZCI6MTA0NTE0LCJ0aW1lem9uZSI6IkFzaWEvUml5YWRoIiwiY291bnRyeV9pZCI6MTAyMzU4LCJjb3VudHJ5IjoiU2F1ZGkgQXJhYmlhIiwiYWRtaW4xIjoiTWVjY2EgUmVnaW9uIn0seyJpZCI6NjMwMDAxOCwibmFtZSI6IkplZGRhaCBLaW5nIEFiZHVsIEF6aXogSW50ZXJuYXRpb25hbCBBaXJwb3J0IiwibGF0aXR1ZGUiOjIxLjY2OTgyLCJsb25naXR1ZGUiOjM5LjE1MDUyLCJlbGV2YXRpb24iOjE0LjAsImZlYXR1cmVfY29kZSI6IkFJUlAiLCJjb3VudHJ5X2NvZGUiOiJTQSIsImFkbWluMV9pZCI6MTA0NTE0LCJ0aW1lem9uZSI6IkFzaWEvUml5YWRoIiwiY291bnRyeV9pZCI6MTAyMzU4LCJjb3VudHJ5IjoiU2F1ZGkgQXJhYmlhIiwiYWRtaW4xIjoiTWVjY2EgUmVnaW9uIn1dLCJnZW5lcmF0aW9udGltZV9tcyI6MC4yMzE4NjIwN30="
+    },
+    {
+      "city_id": 108410,
+      "raw_path": "raw/source=geocoding/city=108410/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "075ed6e89125b4a62ad60d297d8436893cfbfb4aa94768ebce598110199bced7",
+      "selected_json_pointer": "/results/0",
+      "response_body_base64": "eyJyZXN1bHRzIjpbeyJpZCI6MTA4NDEwLCJuYW1lIjoiUml5YWRoIiwibGF0aXR1ZGUiOjI0LjY4NzczLCJsb25naXR1ZGUiOjQ2LjcyMTg1LCJlbGV2YXRpb24iOjYxMi4wLCJmZWF0dXJlX2NvZGUiOiJQUExDIiwiY291bnRyeV9jb2RlIjoiU0EiLCJhZG1pbjFfaWQiOjEwODQxMSwidGltZXpvbmUiOiJBc2lhL1JpeWFkaCIsInBvcHVsYXRpb24iOjQyMDU5NjEsImNvdW50cnlfaWQiOjEwMjM1OCwiY291bnRyeSI6IlNhdWRpIEFyYWJpYSIsImFkbWluMSI6IlJpeWFkaCBSZWdpb24ifSx7ImlkIjo0MDA2NzksIm5hbWUiOiJLaW5nIFNhbG1hbiBBaXJiYXNlIiwibGF0aXR1ZGUiOjI0LjcyMDQ1LCJsb25naXR1ZGUiOjQ2LjcyMDY1LCJlbGV2YXRpb24iOjYzNC4wLCJmZWF0dXJlX2NvZGUiOiJBSVJCIiwiY291bnRyeV9jb2RlIjoiU0EiLCJhZG1pbjFfaWQiOjEwODQxMSwidGltZXpvbmUiOiJBc2lhL1JpeWFkaCIsImNvdW50cnlfaWQiOjEwMjM1OCwiY291bnRyeSI6IlNhdWRpIEFyYWJpYSIsImFkbWluMSI6IlJpeWFkaCBSZWdpb24ifSx7ImlkIjo2MzAwMDI2LCJuYW1lIjoiUml5YWRoIEFpciBCYXNlIiwibGF0aXR1ZGUiOjI0LjcwOTgzLCJsb25naXR1ZGUiOjQ2LjcyNTE3LCJlbGV2YXRpb24iOjYzNC4wLCJmZWF0dXJlX2NvZGUiOiJBSVJQIiwiY291bnRyeV9jb2RlIjoiU0EiLCJhZG1pbjFfaWQiOjEwODQxMSwidGltZXpvbmUiOiJBc2lhL1JpeWFkaCIsImNvdW50cnlfaWQiOjEwMjM1OCwiY291bnRyeSI6IlNhdWRpIEFyYWJpYSIsImFkbWluMSI6IlJpeWFkaCBSZWdpb24ifSx7ImlkIjo0MDA2ODAsIm5hbWUiOiJSaXlhZGggQ2l2aWwgRGVmZW5zZSBIZWxpcG9ydCIsImxhdGl0dWRlIjoyNC43NDcwOCwibG9uZ2l0dWRlIjo0Ni43MzY5MywiZWxldmF0aW9uIjo2MzAuMCwiZmVhdHVyZV9jb2RlIjoiQUlSSCIsImNvdW50cnlfY29kZSI6IlNBIiwiYWRtaW4xX2lkIjoxMDg0MTEsInRpbWV6b25lIjoiQXNpYS9SaXlhZGgiLCJjb3VudHJ5X2lkIjoxMDIzNTgsImNvdW50cnkiOiJTYXVkaSBBcmFiaWEiLCJhZG1pbjEiOiJSaXlhZGggUmVnaW9uIn1dLCJnZW5lcmF0aW9udGltZV9tcyI6MC4xODAyNDQ0NX0="
+    },
+    {
+      "city_id": 110336,
+      "raw_path": "raw/source=geocoding/city=110336/date=2026-11-23/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "3b5d98484981096dd531302a6317e320115d085acaf00735e7003ea6caf3225e",
+      "selected_json_pointer": "/results/0",
+      "response_body_base64": "eyJyZXN1bHRzIjpbeyJpZCI6MTEwMzM2LCJuYW1lIjoiRGFtbWFtIiwibGF0aXR1ZGUiOjI2LjQzNDQyLCJsb25naXR1ZGUiOjUwLjEwMzI2LCJlbGV2YXRpb24iOjEwLjAsImZlYXR1cmVfY29kZSI6IlBQTEEiLCJjb3VudHJ5X2NvZGUiOiJTQSIsImFkbWluMV9pZCI6MTA4MjQxLCJ0aW1lem9uZSI6IkFzaWEvUml5YWRoIiwicG9wdWxhdGlvbiI6MTI1MjUyMywiY291bnRyeV9pZCI6MTAyMzU4LCJjb3VudHJ5IjoiU2F1ZGkgQXJhYmlhIiwiYWRtaW4xIjoiRWFzdGVybiBQcm92aW5jZSJ9LHsiaWQiOjExODQzNjk5LCJuYW1lIjoiRGFtbWFtIEhlbGlwb3J0IiwibGF0aXR1ZGUiOjI2LjU3NDc0LCJsb25naXR1ZGUiOjQ5LjgyODA1LCJlbGV2YXRpb24iOjcuMCwiZmVhdHVyZV9jb2RlIjoiQUlSSCIsImNvdW50cnlfY29kZSI6IlNBIiwiYWRtaW4xX2lkIjoxMDgyNDEsInRpbWV6b25lIjoiQXNpYS9SaXlhZGgiLCJjb3VudHJ5X2lkIjoxMDIzNTgsImNvdW50cnkiOiJTYXVkaSBBcmFiaWEiLCJhZG1pbjEiOiJFYXN0ZXJuIFByb3ZpbmNlIn1dLCJnZW5lcmF0aW9udGltZV9tcyI6MC4xNjc3Mjc0N30="
+    }
+  ],
+  "cache_recheck": {
+    "status": "cached",
+    "request_count": 0,
+    "city_ids": [
+      104515,
+      105343,
+      108410,
+      110336
+    ],
+    "cached_city_count": 4
+  }
+}
