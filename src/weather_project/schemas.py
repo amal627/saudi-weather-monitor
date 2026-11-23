@@ -73,6 +73,7 @@ class ValidEnvelope(BaseModel):
     timestamps_utc: tuple[datetime, ...]
     hourly: HourlyEnvelope
     returned_coordinates: dict[str, float] | None = None
+    raw_path: str
     raw_sha256: str
 
 
@@ -295,12 +296,12 @@ def validate_envelope(
 
     # Return validated envelope with returned coordinates preserved
     return ValidEnvelope(
-    city_id=city_id,
-    city_name=city_name,
-    anchor_utc=anchor,
-    timestamps_utc=expected_timestamps,
-    hourly=envelope.hourly,
-    returned_coordinates=returned_coordinates,
-    raw_path=response.raw_path,
-    raw_sha256=response.raw_sha256 or "",
-)
+        city_id=city_id,
+        city_name=city_name,
+        anchor_utc=anchor,
+        timestamps_utc=expected_timestamps,
+        hourly=envelope.hourly,
+        returned_coordinates=returned_coordinates,
+        raw_path=response.raw_path,
+        raw_sha256=response.raw_sha256 or "",
+    )

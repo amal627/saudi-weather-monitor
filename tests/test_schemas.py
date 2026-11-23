@@ -178,6 +178,8 @@ class TestForecastEnvelope(unittest.TestCase):
         self.assertIsInstance(result, ValidEnvelope)
         self.assertEqual(result.city_id, 104515)
         self.assertEqual(len(result.timestamps_utc), 48)
+        self.assertEqual(result.raw_path, "raw/response.json")
+        self.assertEqual(result.raw_sha256, "test-hash")
 
     def test_missing_array(self):
         payload = json.loads(json.dumps(self.payload))
