@@ -1,24 +1,29 @@
 ﻿C02 Positive Validation Evidence
 
-Source fixture: baseline.json
-Fixture classification: generated synthetic test data
+Source fixture: docs/evidence/a02-live-sample.json
+
+Source type: Real archived Open-Meteo response for Makkah.
 
 Validation test:
-test_c01_baseline_fixture
+test_real_makkah_a02_sample
 
 Validation result: ACCEPTED
 
-Expected result:
-ValidEnvelope
+Expected city: Makkah
+Expected city identity: Based on archived request coordinates.
 
-Validated structure:
-- 48 hourly timestamps
-- 48 temperature_2m values
-- 48 relative_humidity_2m values
-- 48 apparent_temperature values
-- Expected units are present
-- Timestamps match the shared UTC forecast window
+Archived request coordinates:
+Latitude: 21.42664
+Longitude: 39.82563
 
-Note:
-The C01 aggregate fixture is adapted into an Open-Meteo response envelope before C02 validation.
-Test coordinates are set to 0.0, 0.0 by the test adapter.
+Returned forecast grid-cell coordinates:
+Latitude: 21.405973
+Longitude: 39.857143
+
+Validation behavior:
+- City identity is verified using archived request coordinates.
+- Returned forecast grid-cell coordinates are preserved separately.
+- Exact equality between requested and returned coordinates is not required.
+- The 48-hour forecast structure and UTC timestamps are validated.
+
+Expected result: ValidEnvelope

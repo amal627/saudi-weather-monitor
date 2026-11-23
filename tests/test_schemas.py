@@ -1,3 +1,4 @@
+import base64
 import json
 import tempfile
 import unittest
@@ -252,20 +253,112 @@ class TestForecastEnvelope(unittest.TestCase):
         self.assertEqual(context.exception.code, "wrong_city")
         self.assertEqual(context.exception.field_path, "$.request")
 
-    def test_wrong_returned_city_coordinates(self):
-        wrong_response_coordinates = {
-            "latitude": 21.5433,
-            "longitude": 39.1728,
+    def test_returned_coordinates_are_preserved_separately(self):
+        returned_coordinates = {
+            "latitude": 21.405973,
+            "longitude": 39.857143,
         }
 
-        with self.assertRaises(EnvelopeError) as context:
-            self.validate_payload(
-                self.payload,
-                returned_coordinates=wrong_response_coordinates,
-            )
+        result = self.validate_payload(
+            self.payload,
+            returned_coordinates=returned_coordinates,
+        )
 
-        self.assertEqual(context.exception.code, "wrong_city")
-        self.assertEqual(context.exception.field_path, "$.response")
+        self.assertIsInstance(result, ValidEnvelope)
+        self.assertEqual(
+            result.returned_coordinates,
+            returned_coordinates,
+        )
+
+    def test_real_makkah_a02_sample(self):
+        sample_path = (
+            Path(__file__).parent.parent
+            / "docs"
+            / "evidence"
+            / "a02-live-sample.json"
+        )
+
+        with sample_path.open(encoding="utf-8-sig") as file:
+            sample = json.load(file)
+
+        request = sample["request"]
+        response_metadata = sample["response"]
+
+        request_coordinates = request["params"]
+
+        raw_body = base64.b64decode(
+            sample["response_body_base64"],
+            validate=True,
+        )
+
+        raw_dir = self.artifacts_dir / "raw"
+        raw_dir.mkdir(exist_ok=True)
+
+        raw_path = "raw/a02-makkah-response.json"
+        raw_file = self.artifacts_dir / raw_path
+        raw_file.write_bytes(raw_body)
+
+        anchor = datetime.fromisoformat(
+            sample["anchor_utc"]
+        ).astimezone(timezone.utc)
+
+        makkah = SimpleNamespace(
+            city_id=sample["city_id"],
+            name=sample["city"],
+            latitude=request_coordinates["latitude"],
+            longitude=request_coordinates["longitude"],
+        )
+
+        archived_response = ArchivedResponse(
+            url=request["url"],
+            params=request_coordinates,
+            attempt=request["attempt"],
+            response_status=response_metadata["response_status"],
+            retrieved_at_utc=datetime.fromisoformat(
+                response_metadata["retrieved_at_utc"]
+            ),
+            raw_path=raw_path,
+            raw_sha256=response_metadata["raw_sha256"],
+            metadata_path="a02-live-sample.json",
+            content_type=response_metadata["content_type"],
+            content_encoding=response_metadata["content_encoding"],
+            requested_coordinates=request_coordinates,
+            returned_coordinates={
+                "latitude": 21.405973,
+                "longitude": 39.857143,
+            },
+        )
+
+        result = validate_envelope(
+            archived_response,
+            makkah,
+            anchor,
+            self.artifacts_dir,
+        )
+
+        self.assertIsInstance(result, ValidEnvelope)
+        self.assertEqual(result.city_id, 104515)
+        self.assertEqual(result.city_name, "Makkah")
+
+        self.assertEqual(
+            result.returned_coordinates,
+            {
+                "latitude": 21.405973,
+                "longitude": 39.857143,
+            },
+        )
+
+        self.assertNotEqual(
+            result.returned_coordinates["latitude"],
+            request_coordinates["latitude"],
+        )
+
+        self.assertNotEqual(
+            result.returned_coordinates["longitude"],
+            request_coordinates["longitude"],
+        )
+
+        self.assertEqual(len(result.timestamps_utc), 48)
 
     def test_null_value_is_allowed_structurally(self):
         payload = json.loads(json.dumps(self.payload))

@@ -72,6 +72,7 @@ class ValidEnvelope(BaseModel):
     anchor_utc: datetime
     timestamps_utc: tuple[datetime, ...]
     hourly: HourlyEnvelope
+    returned_coordinates: dict[str, float]
     raw_path: str
     raw_sha256: str
 
@@ -181,7 +182,9 @@ def validate_envelope(
             "Expected city must have valid coordinates",
         )
 
-    # Validate archived request coordinates
+    # Validate archived request coordinates.
+    # City identity is based on the coordinates that were requested,
+    # not on the coordinates of the returned forecast grid cell.
     requested_latitude = response.params.get("latitude")
     requested_longitude = response.params.get("longitude")
 
@@ -205,7 +208,11 @@ def validate_envelope(
             "Archived request coordinates do not match the expected city",
         )
 
-    # Validate returned response coordinates
+    if not isinstance(city_name, str):
+        city_name = str(city_id)
+
+    # Preserve returned forecast grid-cell coordinates separately.
+    # Do not require exact equality with the requested city coordinates.
     returned_coordinates = response.returned_coordinates
 
     if not isinstance(returned_coordinates, dict):
@@ -221,25 +228,14 @@ def validate_envelope(
     if (
         type(returned_latitude) not in (int, float)
         or type(returned_longitude) not in (int, float)
+        or not (-90 <= returned_latitude <= 90)
+        or not (-180 <= returned_longitude <= 180)
     ):
         _fail(
             "missing_response_coordinates",
             "$.response",
             "Archived response coordinates are missing or invalid",
         )
-
-    if (
-        returned_latitude != expected_latitude
-        or returned_longitude != expected_longitude
-    ):
-        _fail(
-            "wrong_city",
-            "$.response",
-            "Returned response coordinates do not match the expected city",
-        )
-
-    if not isinstance(city_name, str):
-        city_name = str(city_id)
 
     # Validate expected units
     expected_units = {
@@ -292,13 +288,17 @@ def validate_envelope(
                 "Timestamp does not match the shared UTC forecast window",
             )
 
-    # Return validated envelope
+    # Return validated envelope with returned coordinates preserved
     return ValidEnvelope(
         city_id=city_id,
         city_name=city_name,
         anchor_utc=anchor,
         timestamps_utc=expected_timestamps,
         hourly=envelope.hourly,
+        returned_coordinates={
+            "latitude": returned_latitude,
+            "longitude": returned_longitude,
+        },
         raw_path=response.raw_path,
         raw_sha256=response.raw_sha256 or "",
     )
