@@ -1,0 +1,19 @@
+test_second_bootstrap_makes_no_http_requests (test_city_bootstrap.CityCacheTests.test_second_bootstrap_makes_no_http_requests) ... ok
+test_accepts_matching_sa_populated_place (test_city_bootstrap.CitySelectionTests.test_accepts_matching_sa_populated_place) ... ok
+test_rejects_airport (test_city_bootstrap.CitySelectionTests.test_rejects_airport) ... ok
+test_rejects_multiple_matching_results (test_city_bootstrap.CitySelectionTests.test_rejects_multiple_matching_results) ... ok
+test_rejects_no_matching_results (test_city_bootstrap.CitySelectionTests.test_rejects_no_matching_results) ... ok
+test_rejects_wrong_country (test_city_bootstrap.CitySelectionTests.test_rejects_wrong_country) ... ok
+test_rejects_wrong_id (test_city_bootstrap.CitySelectionTests.test_rejects_wrong_id) ... ok
+test_400_is_archived_without_retry (test_clients.CollectorClientTests.test_400_is_archived_without_retry) ... ok
+test_503_then_success_archives_both_attempts (test_clients.CollectorClientTests.test_503_then_success_archives_both_attempts) ... ok
+test_daily_budget_survives_an_hourly_window_change (test_clients.CollectorClientTests.test_daily_budget_survives_an_hourly_window_change) ... ok
+test_failed_request_counts_toward_hourly_budget (test_clients.CollectorClientTests.test_failed_request_counts_toward_hourly_budget) ... ok
+test_long_retry_after_persists_for_a_new_client (test_clients.CollectorClientTests.test_long_retry_after_persists_for_a_new_client) ... ok
+test_short_retry_after_waits_and_retries (test_clients.CollectorClientTests.test_short_retry_after_waits_and_retries) ... ok
+test_timeout_stops_after_three_attempts (test_clients.CollectorClientTests.test_timeout_stops_after_three_attempts) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.021s
+
+OK
