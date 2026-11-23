@@ -37,8 +37,10 @@ class HourlyEnvelope(BaseModel):
     def validate_time_type(cls, value):
         if not isinstance(value, list):
             raise ValueError("time must be an array")
+
         if any(type(item) is not int for item in value):
             raise ValueError("timestamps must be integers, not booleans")
+
         return value
 
     @field_validator(
@@ -51,6 +53,7 @@ class HourlyEnvelope(BaseModel):
     def validate_array_type(cls, value):
         if not isinstance(value, list):
             raise ValueError("hourly variable must be an array")
+
         return value
 
 
@@ -85,43 +88,168 @@ def validate_envelope(
 ) -> ValidEnvelope:
     """Validate the complete structure and shared UTC forecast window."""
 
+    # Check archived response
     if response.raw_path is None:
-        _fail("missing_raw_response", "$", "Archived response has no raw body")
+        _fail(
+            "missing_raw_response",
+            "$",
+            "Archived response has no raw body",
+        )
 
+    # Check reference time
     if reference_hour.tzinfo is None or reference_hour.utcoffset() is None:
-        _fail("invalid_reference_time", "reference_hour", "Timezone is required")
+        _fail(
+            "invalid_reference_time",
+            "reference_hour",
+            "Timezone is required",
+        )
 
     anchor = reference_hour.astimezone(timezone.utc)
 
     if anchor.minute or anchor.second or anchor.microsecond:
-        _fail("invalid_reference_time", "reference_hour", "Must be a whole UTC hour")
+        _fail(
+            "invalid_reference_time",
+            "reference_hour",
+            "Must be a whole UTC hour",
+        )
 
+    # Check archive path
     raw_file = (artifacts_dir / response.raw_path).resolve()
 
     try:
         raw_file.relative_to(artifacts_dir.resolve())
     except ValueError:
-        _fail("invalid_raw_path", "raw_path", "Path is outside archive directory")
+        _fail(
+            "invalid_raw_path",
+            "raw_path",
+            "Path is outside archive directory",
+        )
 
+    # Read archived JSON
     try:
         payload = json.loads(raw_file.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError, RecursionError):
-        _fail("unreadable_json", "$", "Archived response is not readable JSON")
+        _fail(
+            "unreadable_json",
+            "$",
+            "Archived response is not readable JSON",
+        )
 
+    # Validate envelope structure
     try:
         envelope = ForecastEnvelope.model_validate(payload)
     except ValidationError as exc:
         first = exc.errors()[0]
         location = ".".join(str(part) for part in first["loc"])
         field_path = f"$.{location}" if location else "$"
-        _fail("invalid_envelope_structure", field_path, first["msg"])
 
+        _fail(
+            "invalid_envelope_structure",
+            field_path,
+            first["msg"],
+        )
+
+    # Identify expected city
+    city_id = getattr(expected_city, "city_id", None)
+    city_name = getattr(expected_city, "name", None)
+
+    if city_id is None:
+        city_id = getattr(expected_city, "id", None)
+
+    if city_name is None:
+        city_name = getattr(expected_city, "city_name", None)
+
+    if type(city_id) is not int:
+        _fail(
+            "invalid_city",
+            "city_id",
+            "Expected city must have an integer ID",
+        )
+
+    expected_latitude = getattr(expected_city, "latitude", None)
+    expected_longitude = getattr(expected_city, "longitude", None)
+
+    if (
+        type(expected_latitude) not in (int, float)
+        or type(expected_longitude) not in (int, float)
+        or not (-90 <= expected_latitude <= 90)
+        or not (-180 <= expected_longitude <= 180)
+    ):
+        _fail(
+            "invalid_city_coordinates",
+            "expected_city",
+            "Expected city must have valid coordinates",
+        )
+
+    # Validate archived request coordinates
+    requested_latitude = response.params.get("latitude")
+    requested_longitude = response.params.get("longitude")
+
+    if (
+        type(requested_latitude) not in (int, float)
+        or type(requested_longitude) not in (int, float)
+    ):
+        _fail(
+            "missing_request_coordinates",
+            "$.request",
+            "Archived request coordinates are missing or invalid",
+        )
+
+    if (
+        requested_latitude != expected_latitude
+        or requested_longitude != expected_longitude
+    ):
+        _fail(
+            "wrong_city",
+            "$.request",
+            "Archived request coordinates do not match the expected city",
+        )
+
+    # Validate returned response coordinates
+    returned_coordinates = response.returned_coordinates
+
+    if not isinstance(returned_coordinates, dict):
+        _fail(
+            "missing_response_coordinates",
+            "$.response",
+            "Archived response coordinates are missing or invalid",
+        )
+
+    returned_latitude = returned_coordinates.get("latitude")
+    returned_longitude = returned_coordinates.get("longitude")
+
+    if (
+        type(returned_latitude) not in (int, float)
+        or type(returned_longitude) not in (int, float)
+    ):
+        _fail(
+            "missing_response_coordinates",
+            "$.response",
+            "Archived response coordinates are missing or invalid",
+        )
+
+    if (
+        returned_latitude != expected_latitude
+        or returned_longitude != expected_longitude
+    ):
+        _fail(
+            "wrong_city",
+            "$.response",
+            "Returned response coordinates do not match the expected city",
+        )
+
+    if not isinstance(city_name, str):
+        city_name = str(city_id)
+
+    # Validate expected units
     expected_units = {
         field: unit for field, unit in EXPECTED_VARIABLES.values()
     }
+    expected_units["time"] = "unixtime"
 
     for field, expected_unit in expected_units.items():
         actual_unit = envelope.hourly_units.get(field)
+
         if actual_unit != expected_unit:
             _fail(
                 "wrong_unit",
@@ -129,6 +257,7 @@ def validate_envelope(
                 f"Expected {expected_unit}, received {actual_unit}",
             )
 
+    # Validate array lengths
     arrays = {
         "time": envelope.hourly.time,
         "temperature_2m": envelope.hourly.temperature_2m,
@@ -144,46 +273,31 @@ def validate_envelope(
                 f"Expected 48 entries, received {len(values)}",
             )
 
+    # Build expected UTC timestamps
     expected_timestamps = tuple(
         anchor + timedelta(hours=index)
         for index in range(FORECAST_HOURS)
     )
 
-    actual_timestamps = tuple(
-        datetime.fromtimestamp(timestamp, timezone.utc)
-        for timestamp in envelope.hourly.time
-    )
+    # Validate Unix timestamps before datetime conversion
+    expected_epoch = int(anchor.timestamp())
 
-    for index, (actual, expected) in enumerate(
-        zip(actual_timestamps, expected_timestamps)
-    ):
-        if actual != expected:
+    for index, timestamp in enumerate(envelope.hourly.time):
+        expected_timestamp = expected_epoch + (index * HOUR_SECONDS)
+
+        if timestamp != expected_timestamp:
             _fail(
                 "incorrect_forecast_window",
                 f"$.hourly.time[{index}]",
                 "Timestamp does not match the shared UTC forecast window",
             )
 
-    city_id = getattr(expected_city, "city_id", None)
-    city_name = getattr(expected_city, "name", None)
-
-    if city_id is None:
-        city_id = getattr(expected_city, "id", None)
-
-    if city_name is None:
-        city_name = getattr(expected_city, "city_name", None)
-
-    if type(city_id) is not int:
-        _fail("invalid_city", "city_id", "Expected city must have an integer ID")
-
-    if not isinstance(city_name, str):
-        city_name = str(city_id)
-
+    # Return validated envelope
     return ValidEnvelope(
         city_id=city_id,
         city_name=city_name,
         anchor_utc=anchor,
-        timestamps_utc=actual_timestamps,
+        timestamps_utc=expected_timestamps,
         hourly=envelope.hourly,
         raw_path=response.raw_path,
         raw_sha256=response.raw_sha256 or "",

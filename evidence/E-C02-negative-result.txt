@@ -1,0 +1,24 @@
+﻿C02 Negative Validation Evidence
+
+Source fixture: wrong-units.json
+
+Source field path:
+$.cities[0].hourly_units.temperature_2m
+
+Source value: F
+Expected value: °C
+
+Validation test:
+test_c01_wrong_units_fixture
+
+The C01 aggregate fixture is adapted into an Open-Meteo response envelope before validation.
+
+Validation result: REJECTED
+
+Error code: wrong_unit
+
+Adapted envelope field path:
+$.hourly_units.temperature_2m
+
+Reason:
+The temperature unit does not match the expected unit (°C).

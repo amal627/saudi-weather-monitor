@@ -1,0 +1,24 @@
+﻿C02 Positive Validation Evidence
+
+Source fixture: baseline.json
+Fixture classification: generated synthetic test data
+
+Validation test:
+test_c01_baseline_fixture
+
+Validation result: ACCEPTED
+
+Expected result:
+ValidEnvelope
+
+Validated structure:
+- 48 hourly timestamps
+- 48 temperature_2m values
+- 48 relative_humidity_2m values
+- 48 apparent_temperature values
+- Expected units are present
+- Timestamps match the shared UTC forecast window
+
+Note:
+The C01 aggregate fixture is adapted into an Open-Meteo response envelope before C02 validation.
+Test coordinates are set to 0.0, 0.0 by the test adapter.

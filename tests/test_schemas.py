@@ -26,6 +26,8 @@ class TestForecastEnvelope(unittest.TestCase):
         self.expected_city = SimpleNamespace(
             city_id=104515,
             name="Makkah",
+            latitude=21.4225,
+            longitude=39.8262,
         )
 
         timestamps = [
@@ -36,7 +38,10 @@ class TestForecastEnvelope(unittest.TestCase):
         ]
 
         self.payload = {
+            "latitude": 21.4225,
+            "longitude": 39.8262,
             "hourly_units": {
+                "time": "unixtime",
                 "temperature_2m": "°C",
                 "relative_humidity_2m": "%",
                 "apparent_temperature": "°C",
@@ -52,7 +57,26 @@ class TestForecastEnvelope(unittest.TestCase):
     def tearDown(self):
         self.temp_dir.cleanup()
 
-    def validate_payload(self, payload):
+    def validate_payload(
+        self,
+        payload,
+        city=None,
+        coordinates=None,
+        returned_coordinates=None,
+    ):
+        selected_city = city or self.expected_city
+
+        request_coordinates = coordinates or {
+            "latitude": 21.4225,
+            "longitude": 39.8262,
+        }
+
+        response_coordinates = (
+            returned_coordinates
+            if returned_coordinates is not None
+            else request_coordinates
+        )
+
         raw_dir = self.artifacts_dir / "raw"
         raw_dir.mkdir(exist_ok=True)
 
@@ -66,7 +90,7 @@ class TestForecastEnvelope(unittest.TestCase):
 
         response = ArchivedResponse(
             url="https://api.open-meteo.com/v1/forecast",
-            params={},
+            params=request_coordinates,
             attempt=1,
             response_status=200,
             retrieved_at_utc=self.reference_hour,
@@ -75,13 +99,73 @@ class TestForecastEnvelope(unittest.TestCase):
             metadata_path="metadata.json",
             content_type="application/json",
             content_encoding=None,
+            requested_coordinates=request_coordinates,
+            returned_coordinates=response_coordinates,
         )
 
         return validate_envelope(
             response,
-            self.expected_city,
+            selected_city,
             self.reference_hour,
             self.artifacts_dir,
+        )
+
+    def assert_envelope_error(self, payload, code, field_path):
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_payload(payload)
+
+        self.assertEqual(context.exception.code, code)
+        self.assertEqual(context.exception.field_path, field_path)
+
+    def validate_c01_fixture(self, fixture_name):
+        fixture_path = (
+            Path(__file__).parent
+            / "fixtures"
+            / "generated"
+            / f"{fixture_name}.json"
+        )
+
+        with fixture_path.open(encoding="utf-8-sig") as file:
+            fixture = json.load(file)
+
+        city = fixture["cities"][0]
+        hourly = dict(city["hourly"])
+
+        hourly["time"] = [
+            int(
+                datetime.fromisoformat(
+                    value.replace("Z", "+00:00")
+                ).timestamp()
+            )
+            for value in hourly["time"]
+        ]
+
+        units = dict(
+            city.get("hourly_units") or fixture["hourly_units"]
+        )
+        units["time"] = "unixtime"
+
+        payload = {
+            "latitude": 0.0,
+            "longitude": 0.0,
+            "hourly_units": units,
+            "hourly": hourly,
+        }
+
+        expected_city = SimpleNamespace(
+            city_id=city["city_id"],
+            name=city["city_name"],
+            latitude=0.0,
+            longitude=0.0,
+        )
+
+        return self.validate_payload(
+            payload,
+            city=expected_city,
+            coordinates={
+                "latitude": 0.0,
+                "longitude": 0.0,
+            },
         )
 
     def test_valid_envelope(self):
@@ -95,24 +179,93 @@ class TestForecastEnvelope(unittest.TestCase):
         payload = json.loads(json.dumps(self.payload))
         del payload["hourly"]["relative_humidity_2m"]
 
-        with self.assertRaises(EnvelopeError):
-            self.validate_payload(payload)
+        self.assert_envelope_error(
+            payload,
+            "invalid_envelope_structure",
+            "$.hourly.relative_humidity_2m",
+        )
 
     def test_wrong_units(self):
         payload = json.loads(json.dumps(self.payload))
         payload["hourly_units"]["temperature_2m"] = "°F"
 
-        with self.assertRaises(EnvelopeError) as context:
-            self.validate_payload(payload)
+        self.assert_envelope_error(
+            payload,
+            "wrong_unit",
+            "$.hourly_units.temperature_2m",
+        )
 
-        self.assertEqual(context.exception.code, "wrong_unit")
+    def test_wrong_time_unit(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["hourly_units"]["time"] = "iso8601"
+
+        self.assert_envelope_error(
+            payload,
+            "wrong_unit",
+            "$.hourly_units.time",
+        )
 
     def test_timestamp_gap(self):
         payload = json.loads(json.dumps(self.payload))
         payload["hourly"]["time"][10] += 7200
 
-        with self.assertRaises(EnvelopeError):
-            self.validate_payload(payload)
+        self.assert_envelope_error(
+            payload,
+            "incorrect_forecast_window",
+            "$.hourly.time[10]",
+        )
+
+    def test_boolean_timestamp(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["hourly"]["time"][5] = True
+
+        self.assert_envelope_error(
+            payload,
+            "invalid_envelope_structure",
+            "$.hourly.time",
+        )
+
+    def test_out_of_range_timestamp(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["hourly"]["time"][10] = 999999999999999999
+
+        self.assert_envelope_error(
+            payload,
+            "incorrect_forecast_window",
+            "$.hourly.time[10]",
+        )
+
+    def test_wrong_city_coordinates(self):
+        wrong_city = SimpleNamespace(
+            city_id=104516,
+            name="Jeddah",
+            latitude=21.5433,
+            longitude=39.1728,
+        )
+
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_payload(
+                self.payload,
+                city=wrong_city,
+            )
+
+        self.assertEqual(context.exception.code, "wrong_city")
+        self.assertEqual(context.exception.field_path, "$.request")
+
+    def test_wrong_returned_city_coordinates(self):
+        wrong_response_coordinates = {
+            "latitude": 21.5433,
+            "longitude": 39.1728,
+        }
+
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_payload(
+                self.payload,
+                returned_coordinates=wrong_response_coordinates,
+            )
+
+        self.assertEqual(context.exception.code, "wrong_city")
+        self.assertEqual(context.exception.field_path, "$.response")
 
     def test_null_value_is_allowed_structurally(self):
         payload = json.loads(json.dumps(self.payload))
@@ -129,6 +282,51 @@ class TestForecastEnvelope(unittest.TestCase):
         result = self.validate_payload(payload)
 
         self.assertIsInstance(result, ValidEnvelope)
+
+    def test_c01_baseline_fixture(self):
+        result = self.validate_c01_fixture("baseline")
+
+        self.assertIsInstance(result, ValidEnvelope)
+        self.assertEqual(len(result.timestamps_utc), 48)
+
+    def test_c01_missing_array_fixture(self):
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_c01_fixture("missing-array")
+
+        self.assertEqual(
+            context.exception.code,
+            "invalid_envelope_structure",
+        )
+        self.assertEqual(
+            context.exception.field_path,
+            "$.hourly.relative_humidity_2m",
+        )
+
+    def test_c01_wrong_units_fixture(self):
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_c01_fixture("wrong-units")
+
+        self.assertEqual(
+            context.exception.code,
+            "wrong_unit",
+        )
+        self.assertEqual(
+            context.exception.field_path,
+            "$.hourly_units.temperature_2m",
+        )
+
+    def test_c01_timestamp_gap_fixture(self):
+        with self.assertRaises(EnvelopeError) as context:
+            self.validate_c01_fixture("timestamp-gap")
+
+        self.assertEqual(
+            context.exception.code,
+            "wrong_array_length",
+        )
+        self.assertEqual(
+            context.exception.field_path,
+            "$.hourly.time",
+        )
 
 
 if __name__ == "__main__":
