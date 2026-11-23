@@ -39,4 +39,4 @@ Archived request coordinates do not match the expected city.
 Note:
 City identity is determined using archived request coordinates.
 Returned forecast grid-cell coordinates are preserved separately
-and are not used to reject a valid city reques
+and are not used to reject a valid city request.
