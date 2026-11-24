@@ -189,15 +189,35 @@
   ],
   "test_results": {
     "T01": {
-      "database": "isolated swm_test",
+      "database": "isolated swm_test on 127.0.0.1:55434",
       "status": "published",
       "accepted_cells": 576,
-      "rejected_cells": 0
+      "rejected_cells": 0,
+      "command": "A04_T01_PASSWORD=\"$a04_password\" PYTHONPATH=src CODE_REVISION=\"$a04_revision\" /home/amalt/.venvs/saudi-weather-monitor/bin/python -B /mnt/c/Saudi-Weather-Monitor/A04-t01-check.py",
+      "is_test": true,
+      "code_revision": "bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c",
+      "exit_code": 0,
+      "stdout": "T01: C01 baseline fixture through A04 collector and B05 publisher\nDatabase: isolated swm_test on 127.0.0.1:55434\nSQL: run_id=2 status=published expected=576 accepted=576 rejected=0 inserted=576\nSQL: 576 cells, 4 cities, 48 UTC hours; is_test=True\nManifest verified: manifests/forecast-2.json\nRaw SHA-256 verified: raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin\nPASS T01: published, 576 accepted, 0 rejected, four fixture responses\n",
+      "stderr": ""
     },
     "regression": {
       "passed": 79,
       "skipped": 28,
       "subtests_passed": 6
+    }
+  },
+  "cli_evidence": {
+    "help": {
+      "command": "PYTHONPATH=src RUN_MODE=production ARTIFACTS_DIR=artifacts /home/amalt/.venvs/saudi-weather-monitor/bin/python -B -m weather_project.cli --help",
+      "exit_code": 0,
+      "stdout": "usage: python -m weather_project.cli [-h]\n                                     {bootstrap-cities,collect-once,status} ...\n\nSaudi Weather Monitor\n\npositional arguments:\n  {bootstrap-cities,collect-once,status}\n    bootstrap-cities    Verify and store the four Saudi city references\n    collect-once        Collect and publish one forecast cycle\n    status              Show the latest forecast attempt and publication\n\noptions:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    "status": {
+      "command": "PYTHONPATH=src RUN_MODE=production ARTIFACTS_DIR=artifacts /home/amalt/.venvs/saudi-weather-monitor/bin/python -B -m weather_project.cli status",
+      "exit_code": 0,
+      "stdout": "{\n  \"latest_attempt\": {\n    \"run_id\": 2,\n    \"status\": \"published\",\n    \"reference_hour\": \"2026-11-24T20:00:00+00:00\",\n    \"started_at\": \"2026-11-24T20:21:29.901019+00:00\",\n    \"finished_at\": \"2026-11-24T20:21:32.772722+00:00\",\n    \"error_type\": null,\n    \"error_code\": null,\n    \"next_allowed_at\": null\n  },\n  \"latest_publication\": {\n    \"run_id\": 2,\n    \"status\": \"published\",\n    \"reference_hour\": \"2026-11-24T20:00:00+00:00\",\n    \"published_at\": \"2026-11-24T20:21:32.772722+00:00\",\n    \"manifest_path\": \"manifests/forecast-2.json\",\n    \"expected_cells\": 576,\n    \"accepted_cells\": 576,\n    \"rejected_cells\": 0,\n    \"inserted_cells\": 576,\n    \"changed_cells\": 0,\n    \"unchanged_cells\": 0,\n    \"artifact_export_warning\": null\n  }\n}\n",
+      "stderr": ""
     }
   }
 }
