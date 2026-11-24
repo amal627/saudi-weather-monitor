@@ -1,0 +1,385 @@
+C03 FINAL AUDIT
+Date: Tue Nov 24 00:11:28 UTC 2026
+Project: /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02
+
+===== 1. REQUIRED PROVENANCE FIELDS =====
+213:def validate_cells(
+214-    cells: Iterable[ValueCellInput],
+215-) -> dict[str, Any]:
+216-    """Separate accepted cells from rejected cells."""
+217-
+218-    accepted = []
+219-    quarantine = []
+220-    counts = Counter()
+221-
+222-    for item in cells:
+223-        try:
+224-            cell = ValueCell(
+225-                city_id=item.city_id,
+226-                variable_id=item.variable_id,
+227-                valid_at_utc=item.valid_at_utc,
+228-                value=item.raw_value,
+229-                unit=item.unit,
+230-                retrieved_at_utc=item.retrieved_at_utc,
+231-                raw_path=item.raw_path,
+232-                raw_sha256=item.raw_sha256,
+233-                json_pointer=item.json_pointer,
+234-                run_id=item.run_id,
+235-            )
+236-
+237-            accepted.append(cell)
+238-            counts["accepted"] += 1
+239-
+240-        except ValidationError as exc:
+241-            message = str(exc)
+242-
+243-            record = QuarantineRecord(
+244-                run_id=item.run_id,
+245-                is_test=item.is_test,
+246-                city_id=item.city_id,
+247-                variable_id=item.variable_id,
+248-                valid_at_utc=item.valid_at_utc,
+249-                raw_value=item.raw_value,
+250-                error_code=_error_code(exc.errors()[0]["msg"]),
+251-                error_message=message,
+252-                raw_path=item.raw_path,
+253-                raw_sha256=item.raw_sha256,
+254-                json_pointer=item.json_pointer,
+255-            )
+256-
+257-            quarantine.append(record)
+258-            counts["quarantined"] += 1
+259-
+260-    return {
+261-        "accepted": accepted,
+262-        "quarantine": quarantine,
+263-        "counts": dict(counts),
+264-    }
+265-
+266-
+267-def _json_safe(value: Any) -> Any:
+268-    """Convert non-standard floating values to explicit JSON markers."""
+269-
+270-    if isinstance(value, float) and not math.isfinite(value):
+271-        if math.isnan(value):
+272-            return {"__float__": "NaN"}
+273-
+274-        if value > 0:
+275-            return {"__float__": "Infinity"}
+276-
+277-        return {"__float__": "-Infinity"}
+278-
+
+31:class ValueCell(BaseModel):
+32-    """Validated weather value cell."""
+33-
+34-    model_config = ConfigDict(extra="forbid")
+35-
+36-    city_id: StrictInt
+37-    variable_id: StrictInt
+38-    valid_at_utc: datetime
+39-    value: float
+40-    unit: StrictStr
+41-    retrieved_at_utc: datetime
+42-    raw_path: StrictStr
+43-    raw_sha256: StrictStr
+44-    json_pointer: StrictStr
+45-    run_id: StrictStr
+46-
+47-    @field_validator("value", mode="before")
+48-    @classmethod
+49-    def normalize_value(cls, value: Any) -> float:
+50-        if type(value) not in (int, float):
+51-            raise ValueError("value must be a real integer or float")
+52-
+53-        try:
+54-            return float(value)
+55-        except OverflowError as exc:
+56-            raise ValueError("value must fit a finite float") from exc
+57-
+58-    @field_validator("value")
+59-    @classmethod
+60-    def validate_finite(cls, value: float) -> float:
+61-        if not math.isfinite(value):
+62-            raise ValueError("value must be finite")
+63-
+64-        return value
+65-
+66-    @field_validator("valid_at_utc")
+--
+104:class ValueCellInput(BaseModel):
+105-    """Raw cell input with provenance."""
+106-
+107-    model_config = ConfigDict(extra="forbid")
+108-
+109-    run_id: StrictStr
+110-    is_test: StrictBool
+111-    city_id: StrictInt
+112-    variable_id: StrictInt
+113-    valid_at_utc: datetime
+114-    raw_value: Any
+115-    unit: StrictStr
+116-    retrieved_at_utc: datetime
+117-    raw_path: StrictStr
+118-    raw_sha256: StrictStr
+119-    json_pointer: StrictStr
+120-
+121-
+122-def flatten_cells(
+123-    envelope: Any,
+124-    *,
+125-    run_id: str,
+126-    is_test: bool,
+127-    retrieved_at_utc: datetime,
+128-) -> list[ValueCellInput]:
+129-    """Flatten a validated envelope using its archived response retrieval time."""
+130-
+131-    if not isinstance(run_id, str) or not run_id:
+132-        raise ValueError("run_id must be a non-empty string")
+133-
+134-    if type(is_test) is not bool:
+135-        raise ValueError("is_test must be a boolean")
+136-
+137-    if not envelope.raw_path or not envelope.raw_sha256:
+138-        raise ValueError("Raw response provenance is missing")
+139-
+
+104:class ValueCellInput(BaseModel):
+105-    """Raw cell input with provenance."""
+106-
+107-    model_config = ConfigDict(extra="forbid")
+108-
+109-    run_id: StrictStr
+110-    is_test: StrictBool
+111-    city_id: StrictInt
+112-    variable_id: StrictInt
+113-    valid_at_utc: datetime
+114-    raw_value: Any
+115-    unit: StrictStr
+116-    retrieved_at_utc: datetime
+117-    raw_path: StrictStr
+118-    raw_sha256: StrictStr
+119-    json_pointer: StrictStr
+120-
+121-
+122-def flatten_cells(
+123-    envelope: Any,
+124-    *,
+125-    run_id: str,
+126-    is_test: bool,
+127-    retrieved_at_utc: datetime,
+128-) -> list[ValueCellInput]:
+129-    """Flatten a validated envelope using its archived response retrieval time."""
+130-
+131-    if not isinstance(run_id, str) or not run_id:
+132-        raise ValueError("run_id must be a non-empty string")
+133-
+134-    if type(is_test) is not bool:
+135-        raise ValueError("is_test must be a boolean")
+136-
+137-    if not envelope.raw_path or not envelope.raw_sha256:
+138-        raise ValueError("Raw response provenance is missing")
+139-
+140-    cells = []
+141-
+142-    for variable_id, (field_name, unit) in EXPECTED_VARIABLES.items():
+143-        values = getattr(envelope.hourly, field_name)
+144-
+145-        if len(values) != len(envelope.timestamps_utc):
+146-            raise ValueError(
+147-                f"Timestamp and {field_name} lengths do not match"
+148-            )
+149-
+
+===== 2. ARCHIVE TO FLATTEN INTEGRATION =====
+src/weather_project/archive.py:24:class ArchivedResponse:
+src/weather_project/archive.py:65:def archive_attempt(
+src/weather_project/archive.py:81:) -> ArchivedResponse:
+src/weather_project/archive.py:166:    return ArchivedResponse(
+src/weather_project/clients.py:16:from .archive import ArchivedResponse, archive_attempt
+src/weather_project/clients.py:31:    def __init__(self, message: str, attempts: list[ArchivedResponse]):
+src/weather_project/clients.py:38:        self, next_allowed_at: datetime, attempts: list[ArchivedResponse]
+src/weather_project/clients.py:154:) -> ArchivedResponse:
+src/weather_project/clients.py:162:    attempts: list[ArchivedResponse] = []
+src/weather_project/clients.py:208:            record = archive_attempt(
+src/weather_project/clients.py:262:) -> ArchivedResponse:
+src/weather_project/quality.py:122:def flatten_cells(
+src/weather_project/schemas.py:10:from .archive import ArchivedResponse
+src/weather_project/schemas.py:85:    response: ArchivedResponse,
+
+===== 3. CLI AVAILABILITY =====
+BLOCKED: src/weather_project/cli.py is missing
+
+===== 4. T18 SECURITY TESTS =====
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_quality.py ____________________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_quality.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_quality.py:10: in <module>
+    from weather_project.quality import (
+E   ModuleNotFoundError: No module named 'weather_project'
+_______________ ERROR collecting tests/test_c03_path_security.py _______________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_c03_path_security.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_c03_path_security.py:8: in <module>
+    from weather_project.archive import ArchivedResponse
+E   ModuleNotFoundError: No module named 'weather_project'
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487
+  /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:439
+  /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:439: PytestCacheWarning: could not create cache path /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache'
+    config.cache.set("cache/lastfailed", current_lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_quality.py
+ERROR tests/test_c03_path_security.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 warnings, 2 errors in 3.31s
+T18_TEST_EXIT_CODE=2
+
+===== 5. FULL TEST SUITE =====
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_c03_path_security.py _______________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_c03_path_security.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_c03_path_security.py:8: in <module>
+    from weather_project.archive import ArchivedResponse
+E   ModuleNotFoundError: No module named 'weather_project'
+____________________ ERROR collecting tests/test_clients.py ____________________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_clients.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_clients.py:17: in <module>
+    from weather_project.clients import RequestDeferred, RequestFailed, fetch_city_forecast
+E   ModuleNotFoundError: No module named 'weather_project'
+____________________ ERROR collecting tests/test_quality.py ____________________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_quality.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_quality.py:10: in <module>
+    from weather_project.quality import (
+E   ModuleNotFoundError: No module named 'weather_project'
+____________________ ERROR collecting tests/test_schemas.py ____________________
+ImportError while importing test module '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/tests/test_schemas.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.14/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_schemas.py:9: in <module>
+    from weather_project.archive import ArchivedResponse
+E   ModuleNotFoundError: No module named 'weather_project'
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487
+  /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:439
+  /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:439: PytestCacheWarning: could not create cache path /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache'
+    config.cache.set("cache/lastfailed", current_lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/test_c03_path_security.py
+ERROR tests/test_clients.py
+ERROR tests/test_quality.py
+ERROR tests/test_schemas.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 warnings, 4 errors in 5.47s
+FULL_TEST_EXIT_CODE=2
+
+===== 6. GIT STATUS =====
+feature/C03-quality
+e24f0f5 Allow missing returned forecast coordinates
+M  .dockerignore
+M  .env.collector.example
+M  .env.dashboard.example
+M  .env.db.example
+M  .gitignore
+M  README.md
+M  config/variables.json
+M  docs/contracts.md
+M  docs/decisions.md
+M  docs/environment.md
+M  docs/evidence/a02-live-sample.json
+M  docs/evidence/a02-mock-attempts.json
+M  docs/evidence/a02-tests.txt
+M  docs/evidence/environment.txt
+M  docs/review-log.md
+M  docs/test-plan.md
+M  evidence/E-C02-negative.json
+M  evidence/E-C02-positive.json
+M  evidence/E-C02-schema.json
+M  evidence/E-C02-tests.txt
+A  evidence/E-C03-accepted-exclusion.txt
+A  evidence/E-C03-grid-makkah.txt
+A  evidence/E-C03-grid-tests.txt
+A  evidence/E-C03-isolation-tests.txt
+A  evidence/E-C03-negative.json
+A  evidence/E-C03-quarantine.json
+A  evidence/E-C03-result.txt
+A  evidence/E-C03-schemas/quarantine-record.schema.json
+AM evidence/E-C03-schemas/value-cell-input.schema.json
+AM evidence/E-C03-schemas/value-cell.schema.json
+A  evidence/E-C03-tests.txt
+M  requirements.txt
+M  src/weather_project/archive.py
+M  src/weather_project/clients.py
+AM src/weather_project/quality.py
+M  src/weather_project/schemas.py
+M  src/weather_project/settings.py
+M  tests/fixtures/generated/baseline.json
+M  tests/fixtures/generated/humidity-150.json
+M  tests/fixtures/generated/missing-array.json
+M  tests/fixtures/generated/null-value.json
+M  tests/fixtures/generated/revision.json
+M  tests/fixtures/generated/timestamp-gap.json
+M  tests/fixtures/generated/wrong-units.json
+M  tests/fixtures/manifest.json
+M  tests/fixtures/manifest.md
+M  tests/test_clients.py
+AM tests/test_quality.py
+M  tests/test_schemas.py
+?? evidence/E-C03-T06.txt
+?? evidence/E-C03-branch.txt
+?? evidence/E-C03-final-audit.txt
+?? evidence/E-C03-final-tests.txt
+?? evidence/E-C03-git-status.txt
+?? evidence/E-C03-schema-export.txt
+?? member-c03.bundle
+?? tests/test_c03_path_security.py
+
+===== 7. GIT BUNDLE CHECK =====
+member-c03.bundle: POSIX tar archive (GNU)
+error: 'member-c03.bundle' does not look like a v2 or v3 bundle file
+BUNDLE_VERIFY_EXIT_CODE=1
+
+===== 8. T06 EVIDENCE STATUS =====
+A real T06 run requires demo-invalid, swm_test and database verification.
+Do not treat synthetic quarantine fixtures as live T06 evidence.
+
+===== AUDIT FINISHED =====

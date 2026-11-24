@@ -1,0 +1,16 @@
+{
+  "source": "synthetic_test_data",
+  "classification": "generated",
+  "is_test": true,
+  "fixture_name": "humidity-out-of-range",
+  "description": "Humidity value exceeds the allowed maximum",
+  "city_id": 104515,
+  "variable_id": 2,
+  "valid_at_utc": "2026-01-01T00:00:00Z",
+  "raw_value": 150,
+  "raw_path": "synthetic://E-C03-negative",
+  "raw_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "json_pointer": "/hourly/relative_humidity_2m/0",
+  "expected": "quarantined",
+  "expected_error": "humidity_out_of_range"
+}

@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "description": "Validated weather value cell.",
+  "properties": {
+    "city_id": {
+      "title": "City Id",
+      "type": "integer"
+    },
+    "variable_id": {
+      "title": "Variable Id",
+      "type": "integer"
+    },
+    "valid_at_utc": {
+      "format": "date-time",
+      "title": "Valid At Utc",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "retrieved_at_utc": {
+      "format": "date-time",
+      "title": "Retrieved At Utc",
+      "type": "string"
+    },
+    "raw_path": {
+      "title": "Raw Path",
+      "type": "string"
+    },
+    "raw_sha256": {
+      "title": "Raw Sha256",
+      "type": "string"
+    },
+    "json_pointer": {
+      "title": "Json Pointer",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "city_id",
+    "variable_id",
+    "valid_at_utc",
+    "value",
+    "unit",
+    "retrieved_at_utc",
+    "raw_path",
+    "raw_sha256",
+    "json_pointer",
+    "run_id"
+  ],
+  "title": "ValueCell",
+  "type": "object"
+}

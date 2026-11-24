@@ -1,0 +1,3 @@
+PASS: rejected value 150 is absent from accepted records
+Accepted: 0
+Quarantined: 1

@@ -1,0 +1,3 @@
+EXPORTED: evidence/E-C03-schemas/value-cell.schema.json
+EXPORTED: evidence/E-C03-schemas/value-cell-input.schema.json
+EXPORTED: evidence/E-C03-schemas/quarantine-record.schema.json
