@@ -1,0 +1,56 @@
+E-A05 — Local containers
+Recorded at 2026-11-24T23:15:50+00:00
+
+Build pins and implementation file hashes
+FROM python:3.12.16-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
+db_image='postgres:17-bookworm@sha256:837bed18782820fe967067cb5328b02b0d9992c1be9a37ee0c9c492cfc03af3b'
+e6c4f3341066f1f71cec0bbdbf2f7c3e0469df7e6b561e1a262f1c6ec15d861b  Dockerfile
+274284376818694eded9e042ae6368bf82bda0c7d363f794b1c60eb89aa490d1  requirements.lock.txt
+18970a24333987c7820f5f1338637bc0784292a0f6a5bff9db4db7e3374749b5  scripts/start-local.sh
+7f8184cf667a0372721e60b99e68f51452ac1fea1446e40ccb8401c5703c125e  scripts/stop-local.sh
+6b1d66cec0414f1b83d13420474d7ed9841b3d91fd692420131352eb623f938e  .dockerignore
+
+Docker state (selected fields only)
+29.10.0 linux/amd64
+NAMES           IMAGE                  STATUS                      PORTS
+swm-collector   e05e07ac0ef0           Exited (0) 12 minutes ago
+swm-db          postgres:17-bookworm   Up 33 minutes               127.0.0.1:5432->5432/tcp
+/swm-db image=postgres:17-bookworm image_id=sha256:837bed18782820fe967067cb5328b02b0d9992c1be9a37ee0c9c492cfc03af3b platform_manifest=sha256:8d174ddfb292f26b6ec8d97f55d944ccab547fa8bfe9e4fd3c24afdc819ee423
+/swm-collector image=swm-app:a05 image_id=sha256:e05e07ac0ef0fb4ebb372107a470384b089698275e5771eb2bcebc59c1740e19 platform_manifest=sha256:1da8e57cc66d80946a80b56cb81314880d0882e338ab71ed549109696ff7d6d0
+Database port bindings: {"5432/tcp": [{"HostIp": "127.0.0.1", "HostPort": "5432"}]}
+Database mount: swm-pgdata -> /var/lib/postgresql/data
+Collector mount: project artifacts -> /data (read/write)
+
+Production collection — actual container output
+{
+  "run_id": 3,
+  "status": "published",
+  "expected_cells": 576,
+  "accepted_cells": 576,
+  "rejected_cells": 0,
+  "inserted_cells": 36,
+  "changed_cells": 87,
+  "unchanged_cells": 453,
+  "replayed": false,
+  "reference_hour": "2026-11-24T23:00:00+00:00",
+  "manifest_path": "manifests/forecast-3.json",
+  "request_count": 4,
+  "manifest_exported": true,
+  "artifact_export_warning": false
+}
+Manifest SHA-256: bff2e172a797cdaf1423a09c6f66d6b57076e67c190a4a95d3a5c5350d00045a
+Verified responses and companion request and metadata files:
+City 104515 | raw/source=forecast/city=104515/date=2026-11-24/run_id=3/attempt=1/response.bin | 7de236908236dc2e0808056517b19237b2d2b8cd3d9a9f95b34358d337d79183
+City 105343 | raw/source=forecast/city=105343/date=2026-11-24/run_id=3/attempt=1/response.bin | 00d35dc03ccc3ae091d6e19565c0ca4b64eddcaeddcfaba74bb10ec5134325fd
+City 108410 | raw/source=forecast/city=108410/date=2026-11-24/run_id=3/attempt=1/response.bin | ac726ef025f59be8ad78057316ab6fb8c3a275aa3b07fc48f39069f3c7cb69c2
+City 110336 | raw/source=forecast/city=110336/date=2026-11-24/run_id=3/attempt=1/response.bin | 248f0bec704af4cab507189560cc704fad08b269086ec79ccbe1d41172882ba5
+
+Observed execution checks
+Image build: pip check passed and the CLI displayed its help.
+Restart of existing database: run 2 remained published with 576 accepted, 0 rejected.
+Run 2 row SHA-256 before and after restart: 9ac869606b7247e679bdb8d27eac819e45364b1b9ebad6e3eed60cd7c16cd2be
+All 12 run 2 raw files and its manifest matched byte-for-byte after restart.
+Isolated PostgreSQL: swm and swm_test initialized; repeat initialization and B02 role checks passed.
+Isolated container test: rebuilding the same image reused the container.
+Isolated container test: changing the image started a new container and kept the previous logs.
+Dashboard startup deferred to D03.
