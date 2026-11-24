@@ -96,7 +96,7 @@ def make_cells(run_id, capture, reference=BASE, change=False):
                 value = 50.0 if variable == 2 else 30.0
 
                 if change and not cells:
-                    value = 31.0
+                    value = 32.0
 
                 cells.append(ValueCell(
                     city_id=city,
@@ -202,17 +202,42 @@ def test_new_acquisition_same_values(conn):
     )
 
     assert counts(result) == (0, 0, 576)
-    assert len(snapshot(conn)) == 576
-    assert first_row(conn) == (
-        30.0, old_id, new_id, old_id,
-        BASE, capture, BASE,
-    )
 
-    print("Unchanged runs:", old_id, new_id, counts(result))
+    verified = conn.execute("""
+        SELECT
+            COUNT(*),
+            COUNT(*) FILTER (
+                WHERE last_seen_run_id = %s
+                  AND last_seen_at = %s
+            ),
+            COUNT(*) FILTER (
+                WHERE last_changed_run_id = %s
+                  AND last_changed_at = %s
+            ),
+            COUNT(*) FILTER (
+                WHERE first_seen_run_id = %s
+                  AND first_seen_at = %s
+            )
+        FROM public.weather_values
+    """, (
+        new_id, capture,
+        old_id, BASE,
+        old_id, BASE,
+    )).fetchone()
+
+    assert verified == (576, 576, 576, 576)
+
+    print("T04 Unchanged runs:", old_id, new_id, counts(result))
+    print("T04 Total cells:", verified[0])
+    print("T04 last_seen advanced:", verified[1])
+    print("T04 last_changed preserved:", verified[2])
+    print("T04 first_seen preserved:", verified[3])
 
 
 def test_one_changed_value(conn):
     old_id, _, _ = seed(conn)
+
+    before = first_row(conn)
 
     new_id = create_run(conn)
     capture = BASE + timedelta(minutes=20)
@@ -223,13 +248,57 @@ def test_one_changed_value(conn):
         is_test=True,
     )
 
+    after = first_row(conn)
+
     assert counts(result) == (0, 1, 575)
-    assert first_row(conn) == (
-        31.0, old_id, new_id, new_id,
+
+    assert before[0] == 30.0
+    assert after[0] == 32.0
+    assert after[0] - before[0] == 2.0
+
+    assert after == (
+        32.0, old_id, new_id, new_id,
         BASE, capture, capture,
     )
 
-    print("Changed runs:", old_id, new_id, counts(result))
+    verified = conn.execute("""
+        SELECT
+            COUNT(*),
+            COUNT(*) FILTER (
+                WHERE last_seen_run_id = %s
+                  AND last_seen_at = %s
+            ),
+            COUNT(*) FILTER (
+                WHERE last_changed_run_id = %s
+                  AND last_changed_at = %s
+            ),
+            COUNT(*) FILTER (
+                WHERE last_changed_run_id = %s
+                  AND last_changed_at = %s
+            ),
+            COUNT(*) FILTER (
+                WHERE first_seen_run_id = %s
+                  AND first_seen_at = %s
+            )
+        FROM public.weather_values
+    """, (
+        new_id, capture,
+        new_id, capture,
+        old_id, BASE,
+        old_id, BASE,
+    )).fetchone()
+
+    assert verified == (576, 576, 1, 575, 576)
+
+    print("T03 Changed runs:", old_id, new_id, counts(result))
+    print("T03 SQL BEFORE:", before)
+    print("T03 SQL AFTER:", after)
+    print("T03 Temperature increase:", after[0] - before[0])
+    print("T03 Total cells:", verified[0])
+    print("T03 last_seen advanced:", verified[1])
+    print("T03 last_changed advanced:", verified[2])
+    print("T03 last_changed preserved:", verified[3])
+    print("T03 first_seen preserved:", verified[4])
 
 
 def test_shifted_window(conn):
@@ -247,15 +316,23 @@ def test_shifted_window(conn):
     assert counts(result) == (12, 0, 564)
     assert len(snapshot(conn)) == 588
 
-    current = conn.execute("""
-        SELECT COUNT(*) FROM public.weather_values
+    current, first_hour, last_hour = conn.execute("""
+        SELECT COUNT(*), MIN(valid_at), MAX(valid_at)
+        FROM public.weather_values
         WHERE last_seen_run_id = %s
-    """, (new_id,)).fetchone()[0]
+    """, (new_id,)).fetchone()
 
     assert current == 576
+    assert first_hour == reference
+    assert last_hour == reference + timedelta(hours=47)
 
-    print("Shifted run:", new_id, counts(result))
-    print("Total keys: 588; current keys: 576")
+    print("T05 Shifted run:", new_id, counts(result))
+    print("T05 Historical keys:", len(snapshot(conn)))
+    print("T05 Current keys:", current)
+    print("T05 First hour UTC:",
+          first_hour.astimezone(timezone.utc).isoformat())
+    print("T05 Last hour UTC:",
+          last_hour.astimezone(timezone.utc).isoformat())
 
 
 def test_older_capture_rejects_batch(conn):
@@ -332,7 +409,7 @@ def test_modified_published_replay(conn):
 
     before = snapshot(conn)
 
-    cells[0].value = 31.0
+    cells[0].value = 32.0
 
     with pytest.raises(
         BatchConflictError, match="Conflicting published replay"
@@ -393,7 +470,7 @@ def test_replay_after_new_acquisition(conn):
     assert replay.replayed
     assert counts(replay) == (0, 0, 0)
     assert snapshot(conn) == before
-    assert first_row(conn)[0] == 31.0
+    assert first_row(conn)[0] == 32.0
 
 
 def test_writer_role_upsert(conn):
@@ -429,7 +506,7 @@ def test_writer_role_upsert(conn):
 
     assert counts(result) == (0, 1, 575)
     assert after == (
-        31.0, old_id, new_id, new_id,
+        32.0, old_id, new_id, new_id,
         BASE, capture, capture,
     )
 
@@ -439,3 +516,127 @@ def test_writer_role_upsert(conn):
     print("Changed run:", new_id, counts(result))
     print("Total keys:", len(snapshot(conn)))
     print("WRITER ROLE: PASSED")
+
+
+def test_t13_modified_test_batch_rejected_on_production_name():
+    if os.environ.get("SWM_B04_INTEGRATION") != "1":
+        pytest.skip("Explicit B04 integration opt-in required")
+
+    if os.environ.get("SWM_B04_T13_ISOLATED") != "1":
+        pytest.skip("Explicit isolated T13 opt-in required")
+
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=55432,
+        dbname="swm",
+        user="b04_t13_admin",
+        connect_timeout=5,
+    ) as connection:
+        try:
+            identity = connection.execute("""
+                SELECT current_database(),
+                       current_user,
+                       inet_server_port()
+            """).fetchone()
+
+            assert identity == ("swm", "b04_t13_admin", 55432)
+            assert snapshot(connection) == []
+
+            print("T13 Isolated target:", identity)
+
+            for city_id in CITIES:
+                connection.execute("""
+                    INSERT INTO public.cities (
+                        city_id, name, latitude, longitude,
+                        timezone, country_code, feature_code,
+                        source_record
+                    )
+                    VALUES (
+                        %s, %s, 21.0, 39.0,
+                        'Asia/Riyadh', 'SA', 'PPL',
+                        '{"synthetic": true}'::jsonb
+                    )
+                """, (city_id, f"Test city {city_id}"))
+
+            # Seed a simulated production baseline.
+            old_id = create_run(connection)
+
+            connection.execute("""
+                UPDATE public.ingestion_runs
+                SET is_test = FALSE
+                WHERE run_id = %s
+            """, (old_id,))
+
+            initial = upsert_batch(
+                connection,
+                old_id,
+                make_cells(old_id, BASE),
+                is_test=False,
+            )
+
+            assert counts(initial) == (576, 0, 0)
+            mark_published(connection, old_id, initial)
+
+            # Attempt to send a modified test batch to swm.
+            test_id = create_run(connection)
+
+            cells = make_cells(
+                test_id,
+                BASE + timedelta(minutes=20),
+                change=True,
+            )
+
+            assert cells[0].value == 32.0
+
+            before = snapshot(connection)
+            before_row = first_row(connection)
+
+            runs_before = connection.execute("""
+                SELECT * FROM public.ingestion_runs
+                ORDER BY run_id
+            """).fetchall()
+
+            assert len(before) == 576
+            assert before_row[0] == 30.0
+
+            print("T13 Baseline run:", old_id)
+            print("T13 Modified test run:", test_id)
+            print("T13 Incoming modified value:", cells[0].value)
+            print("T13 Rows BEFORE:", len(before))
+            print("T13 SQL BEFORE:", before_row)
+
+            with pytest.raises(
+                ValueError,
+                match="Database does not match run mode",
+            ) as rejected:
+                upsert_batch(
+                    connection,
+                    test_id,
+                    cells,
+                    is_test=True,
+                )
+
+            after = snapshot(connection)
+            after_row = first_row(connection)
+
+            runs_after = connection.execute("""
+                SELECT * FROM public.ingestion_runs
+                ORDER BY run_id
+            """).fetchall()
+
+            assert after == before
+            assert after_row == before_row
+            assert runs_after == runs_before
+            assert len(after) == 576
+
+            print("T13 Rejection:", str(rejected.value))
+            print("T13 Rows AFTER:", len(after))
+            print("T13 SQL AFTER:", after_row)
+            print("T13 All weather rows unchanged:", after == before)
+            print("T13 All ingestion runs unchanged:",
+                  runs_after == runs_before)
+            print("T13 PRODUCTION PROTECTION: PASSED")
+
+        finally:
+            connection.rollback()
+            print("T13 Synthetic transaction rolled back")

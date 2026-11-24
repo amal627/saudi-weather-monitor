@@ -2,22 +2,37 @@
 platform win32 -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\شادن\.venvs\swm-b04\Scripts\python.exe
 cachedir: .pytest_cache
 rootdir: C:\Users\شادن\Desktop\saudi-weather-monitor-team
-collecting ... collected 14 items
+collecting ... collected 15 items
 
-tests/test_database.py::test_initial_insert Initial run: 37 (576, 0, 0)
+tests/test_database.py::test_initial_insert Initial run: 64 (576, 0, 0)
 PASSED
-tests/test_database.py::test_same_acquisition_replay Replay run: 38 (0, 0, 0)
+tests/test_database.py::test_same_acquisition_replay Replay run: 65 (0, 0, 0)
 PASSED
-tests/test_database.py::test_new_acquisition_same_values Unchanged runs: 39 40 (0, 0, 576)
+tests/test_database.py::test_new_acquisition_same_values T04 Unchanged runs: 66 67 (0, 0, 576)
+T04 Total cells: 576
+T04 last_seen advanced: 576
+T04 last_changed preserved: 576
+T04 first_seen preserved: 576
 PASSED
-tests/test_database.py::test_one_changed_value Changed runs: 41 42 (0, 1, 575)
+tests/test_database.py::test_one_changed_value T03 Changed runs: 68 69 (0, 1, 575)
+T03 SQL BEFORE: (30.0, 68, 68, 68, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+T03 SQL AFTER: (32.0, 68, 69, 69, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+T03 Temperature increase: 2.0
+T03 Total cells: 576
+T03 last_seen advanced: 576
+T03 last_changed advanced: 1
+T03 last_changed preserved: 575
+T03 first_seen preserved: 576
 PASSED
-tests/test_database.py::test_shifted_window Shifted run: 44 (12, 0, 564)
-Total keys: 588; current keys: 576
+tests/test_database.py::test_shifted_window T05 Shifted run: 71 (12, 0, 564)
+T05 Historical keys: 588
+T05 Current keys: 576
+T05 First hour UTC: 2026-01-01T01:00:00+00:00
+T05 Last hour UTC: 2026-01-03T00:00:00+00:00
 PASSED
-tests/test_database.py::test_older_capture_rejects_batch Older capture rejected: 46
+tests/test_database.py::test_older_capture_rejects_batch Older capture rejected: 73
 PASSED
-tests/test_database.py::test_conflicting_capture_rejects_batch Conflicting capture rejected: 48
+tests/test_database.py::test_conflicting_capture_rejects_batch Conflicting capture rejected: 75
 PASSED
 tests/test_database.py::test_wrong_database_mode_rejected PASSED
 tests/test_database.py::test_reordered_replay PASSED
@@ -26,12 +41,28 @@ tests/test_database.py::test_incomplete_published_replay PASSED
 tests/test_database.py::test_raw_path_conflict PASSED
 tests/test_database.py::test_replay_after_new_acquisition PASSED
 tests/test_database.py::test_writer_role_upsert Effective role: swm_writer
-SQL BEFORE: (30.0, 56, 56, 56, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
-Initial run: 56 (576, 0, 0)
-SQL AFTER: (31.0, 56, 57, 57, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
-Changed run: 57 (0, 1, 575)
+SQL BEFORE: (30.0, 83, 83, 83, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+Initial run: 83 (576, 0, 0)
+SQL AFTER: (32.0, 83, 84, 84, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+Changed run: 84 (0, 1, 575)
 Total keys: 576
 WRITER ROLE: PASSED
 PASSED
+tests/test_database.py::test_t13_modified_test_batch_rejected_on_production_name T13 Isolated target: ('swm', 'b04_t13_admin', 55432)
+T13 Baseline run: 3
+T13 Modified test run: 4
+T13 Incoming modified value: 32.0
+T13 Rows BEFORE: 576
+T13 SQL BEFORE: (30.0, 3, 3, 3, datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc))
+T13 Rejection: Database does not match run mode
+T13 Rows AFTER: 576
+T13 SQL AFTER: (30.0, 3, 3, 3, datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=datetime.timezone.utc))
+T13 All weather rows unchanged: True
+T13 All ingestion runs unchanged: True
+T13 PRODUCTION PROTECTION: PASSED
+T13 Synthetic transaction rolled back
+PASSED
 
-============================= 14 passed in 6.00s ==============================
+============================= 15 passed in 6.61s ==============================
+
+PYTEST EXIT CODE: 0

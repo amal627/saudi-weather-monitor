@@ -1,96 +1,193 @@
 # E-B04 — Upsert and Recollection Evidence
 
-## Execution environment
+## Execution information
 
-- Database: swm_test
-- PostgreSQL: 18.7
-- Integration Python: Windows Python 3.13.17
-- Regression Python: WSL Python 3.14.4
-- pytest: 9.2.0
-- Data: isolated synthetic fixtures
-- Production database: not modified
-- Test transactions: rolled back
+- Owner: Member B (Shaden)
+- Execution date: 2026-11-24
+- Branch: member-b-storage
+- Previous revision: 31bfaae4d20cd5fe87cda92726f2d969a02ea8c8
+- Scope: B04 implementation and reviewer-requested corrections.
 
-## Verified scenarios
+## Final test results
 
-| Scenario | Run IDs | Inserted | Changed | Unchanged |
-|---|---|---:|---:|---:|
-| Initial insertion | 37 | 576 | 0 | 0 |
-| Same acquisition replay | 38 | 0 | 0 | 0 |
-| New acquisition, same values | 39, 40 | 0 | 0 | 576 |
-| One changed value | 41, 42 | 0 | 1 | 575 |
-| Shifted window | 44 | 12 | 0 | 564 |
-| Writer initial insertion | 56 | 576 | 0 | 0 |
-| Writer changed value | 57 | 0 | 1 | 575 |
+- PostgreSQL integration: 15 passed in 6.61s.
+- Regression: 73 passed, 6 subtests passed in 3.03s.
+- Both test exit codes: 0.
+- Effective writer role: swm_writer.
 
-- Shifted window: 588 historical keys, 576 current keys.
-- Older acquisition: run 46 rejected.
-- Conflicting acquisition: run 48 rejected.
-- Reordered replay: accepted without changes.
-- Modified published replay: rejected.
-- Incomplete published replay: rejected.
-- Conflicting raw path: rejected.
-- Replay after newer acquisition: no overwrite.
-- Wrong database mode: rejected.
+## T02 — Same acquisition replay
 
-## SQL before and after
+- Run ID: 65.
+- Inserted: 0.
+- Changed: 0.
+- Unchanged: 0.
+- Stored snapshot remained identical.
+- Result: PASSED.
 
-Effective role: swm_writer
+## T03 — One changed value
 
-Query:
+- Baseline run: 68.
+- New acquisition run: 69.
+- Original temperature: 30.0 C.
+- Modified temperature: 32.0 C.
+- Temperature increase: exactly 2.0 C.
+- Inserted: 0.
+- Changed: 1.
+- Unchanged: 575.
+- Total cells: 576.
 
-    SELECT value, first_seen_run_id,
-           last_seen_run_id, last_changed_run_id,
-           first_seen_at, last_seen_at, last_changed_at
+SQL verification across all cells:
+
+- last_seen advanced: 576.
+- last_changed advanced: 1.
+- last_changed preserved: 575.
+- first_seen preserved: 576.
+
+Changed cell before:
+
+- Value: 30.0.
+- first_seen_run_id: 68.
+- last_seen_run_id: 68.
+- last_changed_run_id: 68.
+- All lineage timestamps: 2026-01-01T00:00:00Z.
+
+Changed cell after:
+
+- Value: 32.0.
+- first_seen_run_id: 68.
+- last_seen_run_id: 69.
+- last_changed_run_id: 69.
+- first_seen_at: 2026-01-01T00:00:00Z.
+- last_seen_at: 2026-01-01T00:20:00Z.
+- last_changed_at: 2026-01-01T00:20:00Z.
+
+Result: PASSED.
+
+## T04 — New acquisition with unchanged values
+
+- Baseline run: 66.
+- New acquisition run: 67.
+- Inserted: 0.
+- Changed: 0.
+- Unchanged: 576.
+- last_seen advanced: 576.
+- last_changed preserved: 576.
+- first_seen preserved: 576.
+
+Result: PASSED.
+
+## T05 — Shifted forecast window
+
+- Run ID: 71.
+- Inserted: 12.
+- Changed: 0.
+- Unchanged: 564.
+- Historical keys: 588.
+- Current window keys: 576.
+
+SQL verification:
+
+    SELECT COUNT(*), MIN(valid_at), MAX(valid_at)
     FROM public.weather_values
-    WHERE city_id = 104515
-      AND variable_id = 1
-      AND valid_at = '2026-01-01T00:00:00Z';
+    WHERE last_seen_run_id = 71;
 
-Observed results, normalized to UTC:
+Observed UTC boundaries:
 
-| Field | Before | After |
-|---|---|---|
-| value | 30.0 | 31.0 |
-| first_seen_run_id | 56 | 56 |
-| last_seen_run_id | 56 | 57 |
-| last_changed_run_id | 56 | 57 |
-| first_seen_at | 2026-01-01T00:00:00Z | 2026-01-01T00:00:00Z |
-| last_seen_at | 2026-01-01T00:00:00Z | 2026-01-01T00:20:00Z |
-| last_changed_at | 2026-01-01T00:00:00Z | 2026-01-01T00:20:00Z |
+- First hour: 2026-01-01T01:00:00Z.
+- Last hour: 2026-01-03T00:00:00Z.
 
-Total keys after update: 576.
+Result: PASSED.
 
-The original SQL output displays Asia/Riyadh timestamps.
-The timestamps above represent the same instants in UTC.
+## T13 — Production protection
 
-## Test results
+A separate local PostgreSQL cluster was initialized
+using a dedicated data directory and loopback port.
 
-- B04 integration: 14 passed in 6.00s.
-- Existing regression suite: 73 passed in 2.80s.
-- Additional subtests: 6 passed.
-- Both successful executions returned exit code 0.
-- Combined successful tests: 87, plus 6 subtests.
+- Database: swm.
+- Host: 127.0.0.1.
+- Port: 55432.
+- User: b04_t13_admin.
+- Baseline synthetic production run: 3.
+- Modified test run: 4.
+- Original value: 30.0 C.
+- Incoming modified test value: 32.0 C.
 
-## Limitations and implementation decisions
+The modified test batch was submitted with is_test=True
+to the isolated database named swm.
 
-- Windows full-suite collection failed because fcntl
-  is unavailable on Windows.
-- Existing tests were therefore executed under WSL.
-- Database integration was executed under Windows
-  because WSL could not reach Windows PostgreSQL.
-- Writer permissions were verified using SET LOCAL ROLE,
-  not a separate writer login.
-- Synthetic acquisition timestamps were preserved.
-- Run IDs are test evidence from rolled-back transactions.
-- Replay protection stores a deterministic SHA-256
-  fingerprint in manifest.b04_batch_sha256.
-- B05 must preserve this fingerprint when finalizing
-  the manifest and atomic publication transaction.
-- Full publication orchestration remains B05 scope.
-- Independent reviewer approval is pending.
+Observed rejection:
 
-## Supporting evidence
+    Database does not match run mode
+
+Before rejection:
+
+- Weather rows: 576.
+- Selected value: 30.0.
+- first_seen_run_id: 3.
+- last_seen_run_id: 3.
+- last_changed_run_id: 3.
+
+After rejection:
+
+- Weather rows: 576.
+- Selected value: 30.0.
+- All weather rows unchanged: True.
+- All ingestion runs unchanged: True.
+
+The complete synthetic transaction was rolled back.
+
+Independent post-test SQL verification:
+
+- Weather rows: 0.
+- Ingestion runs: 0.
+- Cities: 0.
+
+The isolated PostgreSQL server was stopped successfully.
+The original production database was not used.
+
+Older acquisition rejection also passed (run 73).
+Conflicting acquisition rejection passed (run 75).
+
+Result: PASSED.
+
+## Writer role verification
+
+- Effective role: swm_writer.
+- Baseline run: 83.
+- Changed run: 84.
+- Original value: 30.0 C.
+- New value: 32.0 C.
+- Inserted: 0.
+- Changed: 1.
+- Unchanged: 575.
+- Total keys: 576.
+
+Result: PASSED.
+
+## Implementation and B05 handoff
+
+- PostgreSQL ON CONFLICT prevents duplicate keys.
+- IS DISTINCT FROM identifies numeric value changes.
+- Batch validation occurs before weather-value writes.
+- Replay protection uses a deterministic SHA-256 hash.
+- B05 must preserve manifest.b04_batch_sha256.
+- B05 must keep upsert and publication within the same
+  outer transaction.
+
+## Evidence files
 
 - docs/evidence/E-B04-tests.txt
 - docs/evidence/E-B04-regression.txt
+- docs/evidence/RV-B04.md
+
+## Limitations
+
+- Database tests use synthetic data.
+- Standard integration tests run against swm_test.
+- T13 uses an isolated cluster with a database named swm.
+- Temporary trust authentication is restricted to the
+  isolated loopback server, which was stopped after testing.
+- Windows integration and WSL regression run separately
+  because some existing modules require Linux fcntl.
+- Full atomic publication orchestration remains B05 scope.
+- Independent reviewer acceptance remains pending.

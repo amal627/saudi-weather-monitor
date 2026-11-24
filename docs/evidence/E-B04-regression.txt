@@ -79,4 +79,5 @@ tests/test_transform.py::test_test_archive_cannot_be_used_as_production PASSED [
 tests/test_transform.py::test_naive_reference_hour_is_rejected PASSED    [ 98%]
 tests/test_transform.py::test_non_hour_reference_is_rejected PASSED      [100%]
 
-==================== 73 passed, 6 subtests passed in 2.80s =====================
+==================== 73 passed, 6 subtests passed in 3.03s =====================
+PYTEST EXIT CODE: 0
