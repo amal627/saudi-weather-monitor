@@ -1,0 +1,29 @@
+..................................................                 [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487
+  /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/lib/python3.14/site-packages/_pytest/cacheprovider.py:487: PytestCacheWarning: could not create cache path /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.pytest_cache/v/cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+50 passed, 1 warning, 6 subtests passed in 3.83s
+
+C03 FINAL AUTOMATED TEST RESULTS
+================================
+Platform: Windows
+Python: 3.13.14
+Pytest: 9.2.0
+
+Command:
+python -m pytest -v -p no:cacheprovider tests/test_quality.py tests/test_c03_path_security.py
+
+Result:
+26 passed, 6 subtests passed in 0.64s
+
+Status: PASS
+
+Included:
+- test_production_rejection_happens_before_any_write
+- test_test_data_cannot_be_written_to_production
+- test_production_data_cannot_be_written_to_test
+- C03 quality validation tests
+- C03 path security tests

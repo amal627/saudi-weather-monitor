@@ -1,0 +1,58 @@
+{
+  "$defs": {
+    "HourlyEnvelope": {
+      "additionalProperties": true,
+      "properties": {
+        "time": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Time",
+          "type": "array"
+        },
+        "temperature_2m": {
+          "items": {},
+          "title": "Temperature 2M",
+          "type": "array"
+        },
+        "relative_humidity_2m": {
+          "items": {},
+          "title": "Relative Humidity 2M",
+          "type": "array"
+        },
+        "apparent_temperature": {
+          "items": {},
+          "title": "Apparent Temperature",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "apparent_temperature"
+      ],
+      "title": "HourlyEnvelope",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "hourly": {
+      "$ref": "#/$defs/HourlyEnvelope"
+    },
+    "hourly_units": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Hourly Units",
+      "type": "object"
+    }
+  },
+  "required": [
+    "hourly",
+    "hourly_units"
+  ],
+  "title": "ForecastEnvelope",
+  "type": "object"
+}

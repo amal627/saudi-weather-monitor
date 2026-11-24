@@ -1,0 +1,22 @@
+test_boolean_timestamp (test_schemas.TestForecastEnvelope.test_boolean_timestamp) ... ok
+test_c01_baseline_fixture (test_schemas.TestForecastEnvelope.test_c01_baseline_fixture) ... ok
+test_c01_missing_array_fixture (test_schemas.TestForecastEnvelope.test_c01_missing_array_fixture) ... ok
+test_c01_timestamp_gap_fixture (test_schemas.TestForecastEnvelope.test_c01_timestamp_gap_fixture) ... ok
+test_c01_wrong_units_fixture (test_schemas.TestForecastEnvelope.test_c01_wrong_units_fixture) ... ok
+test_integer_humidity_is_allowed_structurally (test_schemas.TestForecastEnvelope.test_integer_humidity_is_allowed_structurally) ... ok
+test_missing_array (test_schemas.TestForecastEnvelope.test_missing_array) ... ok
+test_missing_returned_coordinates_is_allowed (test_schemas.TestForecastEnvelope.test_missing_returned_coordinates_is_allowed) ... ok
+test_null_value_is_allowed_structurally (test_schemas.TestForecastEnvelope.test_null_value_is_allowed_structurally) ... ok
+test_out_of_range_timestamp (test_schemas.TestForecastEnvelope.test_out_of_range_timestamp) ... ok
+test_real_makkah_a02_sample (test_schemas.TestForecastEnvelope.test_real_makkah_a02_sample) ... ok
+test_returned_coordinates_are_preserved_separately (test_schemas.TestForecastEnvelope.test_returned_coordinates_are_preserved_separately) ... ok
+test_timestamp_gap (test_schemas.TestForecastEnvelope.test_timestamp_gap) ... ok
+test_valid_envelope (test_schemas.TestForecastEnvelope.test_valid_envelope) ... ok
+test_wrong_city_coordinates (test_schemas.TestForecastEnvelope.test_wrong_city_coordinates) ... ok
+test_wrong_time_unit (test_schemas.TestForecastEnvelope.test_wrong_time_unit) ... ok
+test_wrong_units (test_schemas.TestForecastEnvelope.test_wrong_units) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.309s
+
+OK

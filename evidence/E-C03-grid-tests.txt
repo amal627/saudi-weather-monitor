@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/bin/python
+rootdir: /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02
+collecting ... collected 17 items / 14 deselected / 3 selected
+
+tests/test_schemas.py::TestForecastEnvelope::test_missing_returned_coordinates_is_allowed PASSED [ 33%]
+tests/test_schemas.py::TestForecastEnvelope::test_returned_coordinates_are_preserved_separately PASSED [ 66%]
+tests/test_schemas.py::TestForecastEnvelope::test_wrong_city_coordinates PASSED [100%]
+
+======================= 3 passed, 14 deselected in 0.74s =======================

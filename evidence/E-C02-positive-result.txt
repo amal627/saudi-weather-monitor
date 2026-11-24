@@ -1,0 +1,29 @@
+﻿C02 Positive Validation Evidence
+
+Source fixture: docs/evidence/a02-live-sample.json
+
+Source type: Real archived Open-Meteo response for Makkah.
+
+Validation test:
+test_real_makkah_a02_sample
+
+Validation result: ACCEPTED
+
+Expected city: Makkah
+Expected city identity: Based on archived request coordinates.
+
+Archived request coordinates:
+Latitude: 21.42664
+Longitude: 39.82563
+
+Returned forecast grid-cell coordinates:
+Latitude: 21.405973
+Longitude: 39.857143
+
+Validation behavior:
+- City identity is verified using archived request coordinates.
+- Returned forecast grid-cell coordinates are preserved separately.
+- Exact equality between requested and returned coordinates is not required.
+- The 48-hour forecast structure and UTC timestamps are validated.
+
+Expected result: ValidEnvelope

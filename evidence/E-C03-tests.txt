@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02/.venv/bin/python
+rootdir: /mnt/c/Users/wasan_t42rki1/Downloads/SaudiWeather-C02
+collecting ... collected 20 items
+
+tests/test_quality.py::TestValueCellQuality::test_reject_boolean PASSED  [  5%]
+tests/test_quality.py::TestValueCellQuality::test_reject_humidity_above_100 PASSED [ 10%]
+tests/test_quality.py::TestValueCellQuality::test_reject_negative_humidity PASSED [ 15%]
+tests/test_quality.py::TestValueCellQuality::test_reject_non_finite PASSED [ 20%]
+tests/test_quality.py::TestValueCellQuality::test_reject_null PASSED     [ 25%]
+tests/test_quality.py::TestValueCellQuality::test_reject_text PASSED     [ 30%]
+tests/test_quality.py::TestValueCellQuality::test_valid_humidity PASSED  [ 35%]
+tests/test_quality.py::TestQuarantineIsolation::test_existing_quarantine_file_is_not_overwritten PASSED [ 40%]
+tests/test_quality.py::TestQuarantineIsolation::test_production_data_cannot_be_written_to_test PASSED [ 45%]
+tests/test_quality.py::TestQuarantineIsolation::test_quarantine_does_not_modify_raw_file PASSED [ 50%]
+tests/test_quality.py::TestQuarantineIsolation::test_quarantine_records_are_saved_to_jsonl PASSED [ 55%]
+tests/test_quality.py::TestQuarantineIsolation::test_test_data_cannot_be_written_to_production PASSED [ 60%]
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity PASSED [ 65%]
+tests/test_quality.py::TestFlattenCells::test_json_pointers_are_correct PASSED [ 70%]
+tests/test_quality.py::TestFlattenCells::test_preserves_provenance PASSED [ 75%]
+tests/test_quality.py::TestFlattenCells::test_produces_144_cells PASSED  [ 80%]
+tests/test_quality.py::TestFlattenCells::test_rejects_mismatched_array_length PASSED [ 85%]
+tests/test_quality.py::TestFlattenCells::test_rejects_missing_raw_provenance PASSED [ 90%]
+tests/test_quality.py::TestFlattenCells::test_variable_ids_are_correct PASSED [ 95%]
+tests/test_quality.py::TestSchemaExport::test_exports_all_quality_schemas PASSED [100%]
+
+============================== 20 passed in 0.64s ==============================

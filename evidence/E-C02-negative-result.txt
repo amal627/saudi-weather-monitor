@@ -1,0 +1,42 @@
+﻿
+C02 Negative Validation Evidence
+
+CASE 1: Wrong Units
+
+Source fixture: wrong-units.json
+Source field path: $.cities[0].hourly_units.temperature_2m
+Source value: F
+Expected value: °C
+
+Validation test:
+test_c01_wrong_units_fixture
+
+Validation result: REJECTED
+
+Error code: wrong_unit
+Adapted envelope field path: $.hourly_units.temperature_2m
+
+Reason:
+The temperature unit does not match the expected unit (°C).
+
+
+CASE 2: Wrong City Request
+
+Validation test:
+test_wrong_city_coordinates
+
+Expected city: Jeddah
+Archived request coordinates: Makkah coordinates
+
+Validation result: REJECTED
+
+Error code: wrong_city
+Field path: $.request
+
+Reason:
+Archived request coordinates do not match the expected city.
+
+Note:
+City identity is determined using archived request coordinates.
+Returned forecast grid-cell coordinates are preserved separately
+and are not used to reject a valid city request.
