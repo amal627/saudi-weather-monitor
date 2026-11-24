@@ -24,15 +24,17 @@
 
 ## Verified execution results
 
-- B04 PostgreSQL integration: 14 passed
-- Existing regression suite: 73 passed
+- B04 PostgreSQL integration: 15 passed in 6.61s
+- Standard integration tests: 14 passed on swm_test
+- T13 production protection: 1 passed on isolated swm (port 55432)
+- Existing regression suite: 73 passed in 3.03s
 - Additional subtests: 6 passed
 - Successful test exit codes: 0
 - Effective database role: swm_writer
 - Initial insertion: 576 cells
 - Same acquisition replay: no changes
 - New acquisition: 576 unchanged cells
-- Single value change: 1 changed, 575 unchanged
+- Single value change: +2.0 C, 1 changed, 575 unchanged
 - Shifted window: 12 inserted, 564 unchanged
 - Historical keys after shift: 588
 - Current window keys: 576
@@ -83,7 +85,11 @@ B05 must:
 
 ## Limitations
 
-- All database tests used synthetic data in swm_test.
+- All database tests used synthetic data.
+- 14 integration tests used swm_test.
+- T13 used a separate isolated database named swm
+  on loopback port 55432.
+- The original production database was not used.
 - Test transactions were rolled back.
 - Writer permissions were tested using SET LOCAL ROLE.
 - Windows integration and WSL regression tests were
@@ -93,11 +99,11 @@ B05 must:
 
 ## Reviewer findings
 
-Pending.
+Findings 1, 3 and 4 received; see corrections below.
 
 ## Owner corrections
 
-Pending reviewer feedback.
+Completed; pending independent re-review.
 
 ## Final review decision
 
