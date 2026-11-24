@@ -1,0 +1,203 @@
+{
+  "task": "A04",
+  "evidence_id": "E-A04",
+  "command": "PYTHONPATH=src RUN_MODE=production ARTIFACTS_DIR=artifacts python -B -m weather_project.cli collect-once",
+  "database": "swm",
+  "sql_audit": {
+    "run_id": 2,
+    "kind": "forecast",
+    "status": "published",
+    "is_test": false,
+    "reference_hour": "2026-11-24T20:00:00+00:00",
+    "started_at": "2026-11-24T20:21:29.901019+00:00",
+    "finished_at": "2026-11-24T20:21:32.772722+00:00",
+    "published_at": "2026-11-24T20:21:32.772722+00:00",
+    "code_revision": "bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c",
+    "manifest_path": "manifests/forecast-2.json",
+    "expected_cells": 576,
+    "accepted_cells": 576,
+    "rejected_cells": 0,
+    "inserted_cells": 576,
+    "changed_cells": 0,
+    "unchanged_cells": 0
+  },
+  "sql_snapshot": {
+    "cells": 576,
+    "cities": 4,
+    "utc_hours": 48
+  },
+  "manifest": {
+    "accepted_cells": 576,
+    "b04_batch_sha256": "f228c2494ecc08b5f350c91e358203c01107e299040cf177b7a6f40bcc93d8cd",
+    "b05_batch_sha256": "cd744a66c6ca249158a53c2e86f87eeb70597e826d5d0b0ff99c9e6ddb58c786",
+    "changed_cells": 0,
+    "cities": [
+      {
+        "accepted_cells": 144,
+        "attempt_metadata_paths": [
+          "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json"
+        ],
+        "city_id": 104515,
+        "city_name": "Makkah",
+        "expected_cells": 144,
+        "metadata_path": "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+        "raw_path": "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin",
+        "raw_sha256": "3e7342f37db3610c353291688840032532c8154da749521b7b2219644d79a1b3",
+        "rejected_cells": 0,
+        "requested_coordinates": {
+          "latitude": 21.42664,
+          "longitude": 39.82563
+        },
+        "retrieved_at_utc": "2026-11-24T20:21:30.312434+00:00",
+        "returned_coordinates": {
+          "latitude": 21.405973,
+          "longitude": 39.857143
+        }
+      },
+      {
+        "accepted_cells": 144,
+        "attempt_metadata_paths": [
+          "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json"
+        ],
+        "city_id": 105343,
+        "city_name": "Jeddah",
+        "expected_cells": 144,
+        "metadata_path": "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+        "raw_path": "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin",
+        "raw_sha256": "5dda8bfae9120ea4cc47d6c840871f0a9570af64283848520715627b865c92c9",
+        "rejected_cells": 0,
+        "requested_coordinates": {
+          "latitude": 21.49012,
+          "longitude": 39.18624
+        },
+        "retrieved_at_utc": "2026-11-24T20:21:31.547555+00:00",
+        "returned_coordinates": {
+          "latitude": 21.476273,
+          "longitude": 39.16241
+        }
+      },
+      {
+        "accepted_cells": 144,
+        "attempt_metadata_paths": [
+          "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json"
+        ],
+        "city_id": 108410,
+        "city_name": "Riyadh",
+        "expected_cells": 144,
+        "metadata_path": "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+        "raw_path": "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin",
+        "raw_sha256": "7f6a4f62bd740b7c3b92f35937f44758d2c846b230f33eef9000ef1741387837",
+        "rejected_cells": 0,
+        "requested_coordinates": {
+          "latitude": 24.68773,
+          "longitude": 46.72185
+        },
+        "retrieved_at_utc": "2026-11-24T20:21:31.911592+00:00",
+        "returned_coordinates": {
+          "latitude": 24.710016,
+          "longitude": 46.688103
+        }
+      },
+      {
+        "accepted_cells": 144,
+        "attempt_metadata_paths": [
+          "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json"
+        ],
+        "city_id": 110336,
+        "city_name": "Dammam",
+        "expected_cells": 144,
+        "metadata_path": "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+        "raw_path": "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin",
+        "raw_sha256": "1cec3589d4338062d6ef476e1930f28f6338eb62f0e7deaa9646c594dca878b0",
+        "rejected_cells": 0,
+        "requested_coordinates": {
+          "latitude": 26.43442,
+          "longitude": 50.10326
+        },
+        "retrieved_at_utc": "2026-11-24T20:21:32.201761+00:00",
+        "returned_coordinates": {
+          "latitude": 26.430227,
+          "longitude": 50.117645
+        }
+      }
+    ],
+    "code_revision": "bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c",
+    "config_hash": "7a63401d58476f3e3995b187a4bc1b30d7dd90fce8e740e75e0992f46fbdf982",
+    "config_snapshot": {
+      "alert_threshold_c": 40.0,
+      "alert_variable_id": 1,
+      "api_internal_daily_budget": 500,
+      "api_internal_hourly_budget": 60,
+      "display_timezone": "Asia/Riyadh",
+      "forecast_hours": 48,
+      "forecast_variables": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "apparent_temperature"
+      ],
+      "http_connect_timeout_seconds": 5,
+      "http_read_timeout_seconds": 20,
+      "max_http_attempts": 3,
+      "run_mode": "production",
+      "source": "Open-Meteo Forecast API"
+    },
+    "expected_cells": 576,
+    "finished_at": "2026-11-24T20:21:32.772722+00:00",
+    "inserted_cells": 576,
+    "is_test": false,
+    "kind": "forecast",
+    "manifest_path": "manifests/forecast-2.json",
+    "published_at": "2026-11-24T20:21:32.772722+00:00",
+    "quarantine": [],
+    "reference_hour": "2026-11-24T20:00:00+00:00",
+    "rejected_cells": 0,
+    "request_count": 4,
+    "run_id": 2,
+    "started_at": "2026-11-24T20:21:29.901019+00:00",
+    "status": "published",
+    "unchanged_cells": 0
+  },
+  "raw_tree": [
+    {
+      "city_id": 104515,
+      "request": "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/request.json",
+      "response": "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin",
+      "response_metadata": "raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+      "response_sha256": "3e7342f37db3610c353291688840032532c8154da749521b7b2219644d79a1b3"
+    },
+    {
+      "city_id": 105343,
+      "request": "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/request.json",
+      "response": "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin",
+      "response_metadata": "raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+      "response_sha256": "5dda8bfae9120ea4cc47d6c840871f0a9570af64283848520715627b865c92c9"
+    },
+    {
+      "city_id": 108410,
+      "request": "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/request.json",
+      "response": "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin",
+      "response_metadata": "raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+      "response_sha256": "7f6a4f62bd740b7c3b92f35937f44758d2c846b230f33eef9000ef1741387837"
+    },
+    {
+      "city_id": 110336,
+      "request": "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/request.json",
+      "response": "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin",
+      "response_metadata": "raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json",
+      "response_sha256": "1cec3589d4338062d6ef476e1930f28f6338eb62f0e7deaa9646c594dca878b0"
+    }
+  ],
+  "test_results": {
+    "T01": {
+      "database": "isolated swm_test",
+      "status": "published",
+      "accepted_cells": 576,
+      "rejected_cells": 0
+    },
+    "regression": {
+      "passed": 79,
+      "skipped": 28,
+      "subtests_passed": 6
+    }
+  }
+}
