@@ -1,20 +1,21 @@
-===== B05 PUBLICATION EVIDENCE =====
+===== B05 REVISED PUBLICATION EVIDENCE =====
 Task: B05
 Branch: member-b-storage
-Base commit: 59b2ee8f50c305a0bcfe66b9776d4e782e79e9a0
-Date UTC: 2026-11-24T18:29:51Z
+Base commit: 9002308c91b95c11a4eb5235470c7ceb9a566f7a
+Date UTC: 2026-11-24T19:02:34Z
 Database: isolated swm_test
 PostgreSQL: 18.7
 Port: 55433
 Data: synthetic C01 fixtures
 Production database: not used
+Live API requests: not used
 
 ===== B05 INTEGRATION TESTS =====
 ============================= test session starts ==============================
 platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/shaden/.venvs/swm-b03/bin/python
 cachedir: .pytest_cache
 rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
-collecting ... collected 16 items
+collecting ... collected 19 items
 
 tests/test_publication.py::test_publication_environment PASSED
 tests/test_publication.py::test_publication_fixture_available[baseline] PASSED
@@ -25,30 +26,112 @@ tests/test_publication.py::test_publication_fixture_available[wrong-units] PASSE
 tests/test_publication.py::test_publication_fixture_available[timestamp-gap] PASSED
 tests/test_publication.py::test_full_atomic_publication B05 BASELINE: published, expected=576, accepted=576, rejected=0, inserted=576
 PASSED
-tests/test_publication.py::test_t06_scalar_rejection[humidity-150] T06 humidity-150: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
+tests/test_publication.py::test_t06_scalar_rejection[humidity-150] T06 humidity-150 quarantine evidence:
+  error_code=humidity_out_of_range
+  city_id=104515
+  variable_id=2
+  valid_at_utc=2026-01-01T07:00:00Z
+  json_pointer=/hourly/relative_humidity_2m/7
+  raw_value=150
+  raw_path=raw/run_id=115/104515/response.json
+  Quarantined cell provenance: VERIFIED
+T06 humidity-150: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
 PASSED
-tests/test_publication.py::test_t06_scalar_rejection[null-value] T06 null-value: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
+tests/test_publication.py::test_t06_scalar_rejection[null-value] T06 null-value quarantine evidence:
+  error_code=invalid_numeric_type
+  city_id=104515
+  variable_id=1
+  valid_at_utc=2026-01-01T00:00:00Z
+  json_pointer=/hourly/temperature_2m/0
+  raw_value=None
+  raw_path=raw/run_id=117/104515/response.json
+  Quarantined cell provenance: VERIFIED
+T06 null-value: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
 PASSED
-tests/test_publication.py::test_t07_structural_failure[missing-array] T07 missing-array: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+tests/test_publication.py::test_t07_structural_failure[missing-array] T07 missing-array failure audit:
+  error_code=invalid_envelope_structure
+  field_path=$.hourly.relative_humidity_2m
+  city_id=104515
+  raw_path=raw/run_id=119/104515/response.json
+  raw_sha256=8babdd54f0ecb5c172c9b5ed92b29eae8464c0ace60dbf4b83472bd3c6c64bf8
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 missing-array: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
 PASSED
-tests/test_publication.py::test_t07_structural_failure[wrong-units] T07 wrong-units: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+tests/test_publication.py::test_t07_structural_failure[wrong-units] T07 wrong-units failure audit:
+  error_code=wrong_unit
+  field_path=$.hourly_units.temperature_2m
+  city_id=104515
+  raw_path=raw/run_id=121/104515/response.json
+  raw_sha256=b85f54130e2eb5e1ba47ca0e143ee7b4f66a32d78e92cdb38c64a7872fa5cdf5
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 wrong-units: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
 PASSED
-tests/test_publication.py::test_t07_structural_failure[timestamp-gap] T07 timestamp-gap: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+tests/test_publication.py::test_t07_structural_failure[timestamp-gap] T07 timestamp-gap failure audit:
+  error_code=wrong_array_length
+  field_path=$.hourly.time
+  city_id=104515
+  raw_path=raw/run_id=123/104515/response.json
+  raw_sha256=1e67b80a040f4b3705666c31bec7e087b3b68c9c3747610855510dc62262d7ce
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 timestamp-gap: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
 PASSED
-tests/test_publication.py::test_t07_structural_failure[timeout] T07 timeout: failed, error=RequestFailed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+tests/test_publication.py::test_t07_structural_failure[timeout] Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 timeout: failed, error=RequestFailed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
 PASSED
-tests/test_publication.py::test_t09_database_rollback T09 database failure: injected after prior writes, full rollback, status=failed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+tests/test_publication.py::test_t09_database_rollback Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T09 database failure: injected after prior writes, full rollback, status=failed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
 PASSED
 tests/test_publication.py::test_t09_export_failure_and_retry T09 export failure: status=published, committed_cells=576, warning_recorded, export=False
 T09 export retry: export=True, warning_cleared, manifest_restored, no_republication, snapshot_unchanged=576
 PASSED
+tests/test_publication.py::test_invalid_settings_stop_before_collection[wrong-run-mode] PASS: Artifact mode mismatch
+Collection calls: 0
+New audit records: 0
+Weather snapshot: unchanged
+PASSED
+tests/test_publication.py::test_invalid_settings_stop_before_collection[wrong-artifact-directory] PASS: Artifact directory mode mismatch
+Collection calls: 0
+New audit records: 0
+Weather snapshot: unchanged
+PASSED
+tests/test_publication.py::test_collector_lock_before_collection Running audit visible before collection: VERIFIED
+Independent connection: VERIFIED
+Open business transaction before collection: NONE
+Second collector blocked before fetching: VERIFIED
+Second collector fetch calls: 0
+Second collector new audit records: 0
+First collector publication: 576 cells
+Session lock released after completion: VERIFIED
+PASSED
 
-============================= 16 passed in 10.60s ==============================
+============================= 19 passed in 11.14s ==============================
 
 ===== REGRESSION TESTS =====
-.................ssssssssssssssss......sssssssss.................. [ 63%]
-......................................                                   [100%]
-79 passed, 25 skipped, 6 subtests passed in 5.21s
+.................ssssssssssssssss......ssssssssssss........................................................                                [100%]
+79 passed, 28 skipped, 6 subtests passed in 5.17s
 
 ===== DIFF CHECK =====
+warning: in the working copy of 'docs/evidence/E-B05-publication.txt', LF will be replaced by CRLF the next time Git touches it
 warning: in the working copy of 'src/weather_project/db.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/weather_project/transforms.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_publication.py', LF will be replaced by CRLF the next time Git touches it
+
+===== ALL CHECKS COMPLETED =====

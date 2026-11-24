@@ -15,7 +15,7 @@ from .quality import (
     flatten_cells,
     validate_cells,
 )
-from .schemas import FORECAST_HOURS, validate_envelope
+from .schemas import EnvelopeError, FORECAST_HOURS, validate_envelope
 from .settings import EXPECTED_VARIABLES
 
 
@@ -140,12 +140,19 @@ def transform_batch(
 
         verify_raw_response(response, artifacts_dir)
 
-        envelope = validate_envelope(
-            response,
-            city,
-            anchor,
-            artifacts_dir,
-        )
+        try:
+            envelope = validate_envelope(
+                response,
+                city,
+                anchor,
+                artifacts_dir,
+            )
+        except EnvelopeError as exc:
+            exc.city_id = city_id
+            exc.raw_path = response.raw_path
+            exc.raw_sha256 = response.raw_sha256
+            exc.metadata_path = response.metadata_path
+            raise
 
         city_cells = flatten_cells(
             envelope,

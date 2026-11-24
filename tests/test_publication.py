@@ -487,10 +487,62 @@ def test_t06_scalar_rejection(
 
     rejected = manifest["quarantine"][0]
 
+    assert rejected["city_id"] == 104515
+
     if name == "humidity-150":
         assert rejected["raw_value"] == 150
+        assert rejected["error_code"] == "humidity_out_of_range"
+        assert rejected["variable_id"] == 2
+        assert rejected["json_pointer"] == (
+            "/hourly/relative_humidity_2m/7"
+        )
+        expected_time = ANCHOR + timedelta(hours=7)
     else:
         assert rejected["raw_value"] is None
+        assert rejected["error_code"] == "invalid_numeric_type"
+        assert rejected["variable_id"] == 1
+        assert rejected["json_pointer"] == (
+            "/hourly/temperature_2m/0"
+        )
+        expected_time = ANCHOR
+
+    actual_time = datetime.fromisoformat(
+        rejected["valid_at_utc"].replace("Z", "+00:00")
+    )
+
+    assert actual_time == expected_time
+
+    raw_file = (
+        publication_settings.artifacts_dir
+        / rejected["raw_path"]
+    )
+
+    assert raw_file.is_file()
+
+    assert hashlib.sha256(
+        raw_file.read_bytes()
+    ).hexdigest() == rejected["raw_sha256"]
+
+    raw_payload = json.loads(
+        raw_file.read_text(encoding="utf-8")
+    )
+
+    _, group, field, index = rejected["json_pointer"].split("/")
+
+    assert (
+        raw_payload[group][field][int(index)]
+        == rejected["raw_value"]
+    )
+
+    print(f"T06 {name} quarantine evidence:")
+    print(f"  error_code={rejected['error_code']}")
+    print(f"  city_id={rejected['city_id']}")
+    print(f"  variable_id={rejected['variable_id']}")
+    print(f"  valid_at_utc={rejected['valid_at_utc']}")
+    print(f"  json_pointer={rejected['json_pointer']}")
+    print(f"  raw_value={rejected['raw_value']!r}")
+    print(f"  raw_path={rejected['raw_path']}")
+    print("  Quarantined cell provenance: VERIFIED")
 
     stale_run = conn.execute(
         """
@@ -535,7 +587,68 @@ def test_t06_scalar_rejection(
     )
 
 
+def assert_previous_publication_independent(
+    conn, previous_id, previous_audit, before, failed_id
+):
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=55433,
+        dbname="swm_test",
+        user="b05_admin",
+        password=os.environ["SWM_B05_TEST_PASSWORD"],
+        autocommit=True,
+    ) as observer:
+        assert observer.info.backend_pid != conn.info.backend_pid
+
+        assert weather_snapshot(observer) == before
+        assert len(before) == 576
+
+        assert observer.execute(
+            "SELECT * FROM ingestion_runs WHERE run_id = %s",
+            (previous_id,),
+        ).fetchone() == previous_audit
+
+        assert observer.execute(
+            """
+            SELECT run_id
+            FROM ingestion_runs
+            WHERE kind = 'forecast'
+              AND is_test = TRUE
+              AND status IN (
+                  'published',
+                  'published_with_quarantine'
+              )
+            ORDER BY published_at DESC, run_id DESC
+            LIMIT 1
+            """
+        ).fetchone()[0] == previous_id
+
+        assert observer.execute(
+            """
+            SELECT status, published_at
+            FROM ingestion_runs
+            WHERE run_id = %s
+            """,
+            (failed_id,),
+        ).fetchone() == ("failed", None)
+
+        assert observer.execute(
+            """
+            SELECT COUNT(*)
+            FROM weather_values
+            WHERE last_seen_run_id = %s
+            """,
+            (failed_id,),
+        ).fetchone()[0] == 0
+
+    print("Independent connection: VERIFIED")
+    print("Previous snapshot: 576 unchanged cells")
+    print("Previous publication marker: unchanged")
+    print("Failed run: visible, no publication, zero new cells")
+
+
 from weather_project.clients import RequestFailed
+from weather_project.schemas import EnvelopeError
 
 
 @pytest.mark.parametrize(
@@ -604,7 +717,12 @@ def test_t07_structural_failure(
             started_at,
         )
 
-    with pytest.raises(Exception) as error:
+    expected_exception = (
+        RequestFailed if fault == "timeout"
+        else EnvelopeError
+    )
+
+    with pytest.raises(expected_exception) as error:
         db.run_forecast_cycle(
             conn,
             publication_settings,
@@ -640,6 +758,85 @@ def test_t07_structural_failure(
     assert audit[2] is not None
     assert audit[3:8] == (0, 0, 0, 0, 0)
     assert audit[8]["stage"] == "collection_or_validation"
+
+    details = audit[8]
+
+    if fault == "timeout":
+        assert details["error_type"] == "RequestFailed"
+    else:
+        expected_codes = {
+            "missing-array": "invalid_envelope_structure",
+            "wrong-units": "wrong_unit",
+            "timestamp-gap": "wrong_array_length",
+        }
+
+        assert details["error_type"] == "EnvelopeError"
+        assert details["error_code"] == expected_codes[fault]
+        assert details["error_code"] == error.value.code
+        expected_paths = {
+            "missing-array": "$.hourly.relative_humidity_2m",
+            "wrong-units": "$.hourly_units.temperature_2m",
+            "timestamp-gap": "$.hourly.time",
+        }
+
+        assert details["field_path"] == expected_paths[fault]
+        assert details["field_path"] == error.value.field_path
+
+        assert details["city_id"] == 104515
+        assert details["city_id"] in CITY_IDS
+        assert details["city_id"] == error.value.city_id
+
+        expected_raw = (
+            f"raw/run_id={run_id}/"
+            f"{details['city_id']}/response.json"
+        )
+
+        expected_metadata = (
+            f"raw/run_id={run_id}/"
+            f"{details['city_id']}/response-meta.json"
+        )
+
+        assert details["raw_path"] == expected_raw
+        assert details["metadata_path"] == expected_metadata
+
+        raw_file = (
+            publication_settings.artifacts_dir
+            / details["raw_path"]
+        )
+
+        metadata_file = (
+            publication_settings.artifacts_dir
+            / details["metadata_path"]
+        )
+
+        assert raw_file.is_file()
+        assert metadata_file.is_file()
+
+        digest = hashlib.sha256(
+            raw_file.read_bytes()
+        ).hexdigest()
+
+        assert details["raw_sha256"] == digest
+
+        metadata = json.loads(
+            metadata_file.read_text(encoding="utf-8")
+        )
+
+        assert metadata["raw_sha256"] == digest
+        assert metadata["raw_path"] == expected_raw
+        assert metadata["city_id"] == details["city_id"]
+
+        print(f"T07 {fault} failure audit:")
+        print(f"  error_code={details['error_code']}")
+        print(f"  field_path={details['field_path']}")
+        print(f"  city_id={details['city_id']}")
+        print(f"  raw_path={details['raw_path']}")
+        print(f"  raw_sha256={digest}")
+        print("  Raw response provenance: VERIFIED")
+
+    assert_previous_publication_independent(
+        conn, previous_id, previous_audit, before, run_id
+    )
 
     assert weather_snapshot(conn) == before
 
@@ -806,6 +1003,10 @@ def test_t09_database_rollback(
                     pg_temp.b05_injected_failure()
                 """
             )
+
+    assert_previous_publication_independent(
+        conn, previous_id, previous_audit, before, run_id
+    )
 
     assert weather_snapshot(conn) == before
 
@@ -1024,3 +1225,186 @@ def test_t09_export_failure_and_retry(
         "manifest_restored, no_republication, "
         "snapshot_unchanged=576"
     )
+
+
+@pytest.mark.parametrize(
+    "wrong_mode,wrong_directory,error_message",
+    [
+        (True, False, "Artifact mode mismatch"),
+        (False, True, "Artifact directory mode mismatch"),
+    ],
+    ids=["wrong-run-mode", "wrong-artifact-directory"],
+)
+def test_invalid_settings_stop_before_collection(
+    publication_db,
+    publication_settings,
+    tmp_path,
+    wrong_mode,
+    wrong_directory,
+    error_message,
+):
+    from types import SimpleNamespace
+
+    conn = publication_db
+
+    settings = SimpleNamespace(
+        run_mode=(
+            "production"
+            if wrong_mode
+            else publication_settings.run_mode
+        ),
+        artifacts_dir=(
+            tmp_path / "production"
+            if wrong_directory
+            else publication_settings.artifacts_dir
+        ),
+    )
+
+    calls = []
+
+    def collect_and_transform(run_id, reference_hour):
+        calls.append(run_id)
+        pytest.fail("Collection must not start")
+
+    before_runs = conn.execute(
+        "SELECT COUNT(*) FROM ingestion_runs"
+    ).fetchone()[0]
+
+    before_values = weather_snapshot(conn)
+
+    with pytest.raises(ValueError, match=error_message):
+        db.run_forecast_cycle(
+            conn,
+            settings,
+            is_test=True,
+            reference_hour=ANCHOR,
+            started_at=ANCHOR + timedelta(minutes=5),
+            code_revision="b05-integration",
+            config_snapshot={"scenario": "invalid-settings"},
+            collect_and_transform=collect_and_transform,
+        )
+
+    after_runs = conn.execute(
+        "SELECT COUNT(*) FROM ingestion_runs"
+    ).fetchone()[0]
+
+    assert calls == []
+    assert after_runs == before_runs
+    assert weather_snapshot(conn) == before_values
+
+    print(f"PASS: {error_message}")
+    print("Collection calls: 0")
+    print("New audit records: 0")
+    print("Weather snapshot: unchanged")
+
+
+def test_collector_lock_before_collection(
+    publication_db,
+    publication_cities,
+    publication_settings,
+):
+    conn = publication_db
+    first_calls = []
+    second_calls = []
+
+    started_at = ANCHOR + timedelta(minutes=5)
+
+    def second_collector(run_id, reference_hour):
+        second_calls.append(run_id)
+        pytest.fail("Second collector must not start fetching")
+
+    def first_collector(run_id, reference_hour):
+        first_calls.append(run_id)
+
+        with psycopg.connect(
+            host="127.0.0.1",
+            port=55433,
+            dbname="swm_test",
+            user="b05_admin",
+            password=os.environ["SWM_B05_TEST_PASSWORD"],
+            autocommit=True,
+        ) as observer:
+
+            assert observer.info.backend_pid != conn.info.backend_pid
+
+            assert observer.execute(
+                """
+                SELECT status, published_at, expected_cells
+                FROM ingestion_runs
+                WHERE run_id = %s
+                """,
+                (run_id,),
+            ).fetchone() == ("running", None, 576)
+
+            assert conn.info.transaction_status == (
+                psycopg.pq.TransactionStatus.IDLE
+            )
+
+            print("Running audit visible before collection: VERIFIED")
+            print("Independent connection: VERIFIED")
+            print("Open business transaction before collection: NONE")
+
+            before_runs = observer.execute(
+                "SELECT COUNT(*) FROM ingestion_runs"
+            ).fetchone()[0]
+
+            with pytest.raises(db.CollectorBusyError):
+                db.run_forecast_cycle(
+                    observer,
+                    publication_settings,
+                    is_test=True,
+                    reference_hour=ANCHOR,
+                    started_at=started_at,
+                    code_revision="b05-integration",
+                    config_snapshot={"collector": "second"},
+                    collect_and_transform=second_collector,
+                )
+
+            assert second_calls == []
+
+            assert observer.execute(
+                "SELECT COUNT(*) FROM ingestion_runs"
+            ).fetchone()[0] == before_runs
+
+            print("Second collector blocked before fetching: VERIFIED")
+            print("Second collector fetch calls: 0")
+            print("Second collector new audit records: 0")
+
+        return build_fixture_batch(
+            "baseline",
+            run_id,
+            publication_cities,
+            publication_settings,
+            started_at,
+        )
+
+    result, exported = db.run_forecast_cycle(
+        conn,
+        publication_settings,
+        is_test=True,
+        reference_hour=ANCHOR,
+        started_at=started_at,
+        code_revision="b05-integration",
+        config_snapshot={"collector": "first"},
+        collect_and_transform=first_collector,
+    )
+
+    assert len(first_calls) == 1
+    assert second_calls == []
+    assert result.status == "published"
+    assert result.accepted_cells == 576
+    assert exported is True
+
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=55433,
+        dbname="swm_test",
+        user="b05_admin",
+        password=os.environ["SWM_B05_TEST_PASSWORD"],
+        autocommit=True,
+    ) as observer:
+        with db.forecast_cycle_lock(observer, is_test=True):
+            assert len(weather_snapshot(observer)) == 576
+
+    print("First collector publication: 576 cells")
+    print("Session lock released after completion: VERIFIED")

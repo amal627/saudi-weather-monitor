@@ -914,6 +914,21 @@ def export_forecast_artifacts(
     return True
 
 
+def _validate_artifact_settings(settings, *, is_test):
+    """Validate artifact settings before starting collection."""
+
+    if type(is_test) is not bool:
+        raise ValueError("Invalid test flag")
+
+    expected_mode = "test" if is_test else "production"
+
+    if settings.run_mode != expected_mode:
+        raise ValueError("Artifact mode mismatch")
+
+    if (settings.artifacts_dir.resolve().name == "test") != is_test:
+        raise ValueError("Artifact directory mode mismatch")
+
+
 def publish_and_export(
     conn,
     run_id,
@@ -928,13 +943,7 @@ def publish_and_export(
     _require_idle_connection(conn, is_test=is_test)
     _require_forecast_lock(conn)
 
-    expected_mode = "test" if is_test else "production"
-
-    if settings.run_mode != expected_mode:
-        raise ValueError("Artifact mode mismatch")
-
-    if (settings.artifacts_dir.resolve().name == "test") != is_test:
-        raise ValueError("Artifact directory mode mismatch")
+    _validate_artifact_settings(settings, is_test=is_test)
 
     result = publish_batch(
         conn,
@@ -968,6 +977,9 @@ def run_forecast_cycle(
     """Coordinate collection, validation and atomic publication."""
 
     from .clients import RequestDeferred
+    from .schemas import EnvelopeError
+
+    _validate_artifact_settings(settings, is_test=is_test)
 
     with forecast_cycle_lock(conn, is_test=is_test):
 
@@ -996,6 +1008,20 @@ def run_forecast_cycle(
                 "stage": "collection_or_validation",
                 "error_type": type(exc).__name__,
             }
+
+            if isinstance(exc, EnvelopeError):
+                details["error_code"] = exc.code
+                details["field_path"] = exc.field_path
+
+                for key in (
+                    "city_id",
+                    "raw_path",
+                    "raw_sha256",
+                    "metadata_path",
+                ):
+                    value = getattr(exc, key, None)
+                    if value is not None:
+                        details[key] = value
 
             attempts = getattr(exc, "attempts", ())
 
