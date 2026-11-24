@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\شادن\.venvs\swm-b04\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\شادن\Desktop\saudi-weather-monitor-team
+collecting ... collected 14 items
+
+tests/test_database.py::test_initial_insert Initial run: 37 (576, 0, 0)
+PASSED
+tests/test_database.py::test_same_acquisition_replay Replay run: 38 (0, 0, 0)
+PASSED
+tests/test_database.py::test_new_acquisition_same_values Unchanged runs: 39 40 (0, 0, 576)
+PASSED
+tests/test_database.py::test_one_changed_value Changed runs: 41 42 (0, 1, 575)
+PASSED
+tests/test_database.py::test_shifted_window Shifted run: 44 (12, 0, 564)
+Total keys: 588; current keys: 576
+PASSED
+tests/test_database.py::test_older_capture_rejects_batch Older capture rejected: 46
+PASSED
+tests/test_database.py::test_conflicting_capture_rejects_batch Conflicting capture rejected: 48
+PASSED
+tests/test_database.py::test_wrong_database_mode_rejected PASSED
+tests/test_database.py::test_reordered_replay PASSED
+tests/test_database.py::test_modified_published_replay PASSED
+tests/test_database.py::test_incomplete_published_replay PASSED
+tests/test_database.py::test_raw_path_conflict PASSED
+tests/test_database.py::test_replay_after_new_acquisition PASSED
+tests/test_database.py::test_writer_role_upsert Effective role: swm_writer
+SQL BEFORE: (30.0, 56, 56, 56, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+Initial run: 56 (576, 0, 0)
+SQL AFTER: (31.0, 56, 57, 57, datetime.datetime(2026, 1, 1, 3, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')), datetime.datetime(2026, 1, 1, 3, 20, tzinfo=zoneinfo.ZoneInfo(key='Asia/Riyadh')))
+Changed run: 57 (0, 1, 575)
+Total keys: 576
+WRITER ROLE: PASSED
+PASSED
+
+============================= 14 passed in 6.00s ==============================
