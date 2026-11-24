@@ -193,17 +193,17 @@
       "status": "published",
       "accepted_cells": 576,
       "rejected_cells": 0,
-      "command": "A04_T01_PASSWORD=\"$a04_password\" PYTHONPATH=src CODE_REVISION=\"$a04_revision\" A04_T01_EMIT_EVIDENCE=1 /home/amalt/.venvs/saudi-weather-monitor/bin/python -B /mnt/c/Saudi-Weather-Monitor/A04-t01-check.py",
+      "command": "PYTHONPATH=src A04_T01_EMIT_EVIDENCE=1 \"$A04_PYTHON\" -B \"$A04_PACKAGE_DIR/A04-t01-check.py\"",
       "is_test": true,
       "code_revision": "bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c",
       "exit_code": 0,
-      "stdout": "T01: C01 baseline fixture through A04 collector and B05 publisher\nDatabase: isolated swm_test on 127.0.0.1:55434\nSQL: run_id=2 status=published expected=576 accepted=576 rejected=0 inserted=576\nSQL: 576 cells, 4 cities, 48 UTC hours; is_test=True\nSQL: 192 distinct city-hour pairs\nManifest verified: manifests/forecast-2.json\nRaw SHA-256 verified: raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin\nT01_EVIDENCE_JSON {\"manifest\": {\"accepted_cells\": 576, \"b04_batch_sha256\": \"c474ac27222108ace8f0014c9bd562451533fbfd3299acf8d30a8f28789bdef3\", \"b05_batch_sha256\": \"3caee2d5fa48b435be533630591d191c164abb3724e10d687ba58115de8f62e3\", \"changed_cells\": 0, \"cities\": [{\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 104515, \"city_name\": \"Makkah\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"433de92e96820555f517978d4985c36ae986d66d2ddc92c93866b6ae219b6e32\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 21.42664, \"longitude\": 39.82563}, \"retrieved_at_utc\": \"2026-11-24T21:21:50.989437+00:00\", \"returned_coordinates\": {\"latitude\": 21.42664, \"longitude\": 39.82563}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 105343, \"city_name\": \"Jeddah\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"37463e257f7e26d8b8f8da726f132c09978c4d44764d08c8b0bb98d6c8a83e8f\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 21.49012, \"longitude\": 39.18624}, \"retrieved_at_utc\": \"2026-11-24T21:21:50.990800+00:00\", \"returned_coordinates\": {\"latitude\": 21.49012, \"longitude\": 39.18624}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 108410, \"city_name\": \"Riyadh\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"d236fe4428f1839cbbf9d25a7008ff1f92a3c82bad5878a76f0c045fa6359d01\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 24.68773, \"longitude\": 46.72185}, \"retrieved_at_utc\": \"2026-11-24T21:21:50.991357+00:00\", \"returned_coordinates\": {\"latitude\": 24.68773, \"longitude\": 46.72185}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 110336, \"city_name\": \"Dammam\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"d8a0465b662e3e28bc659b4e72362177d8cad4620d808658ebb0eab006f4edca\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 26.43442, \"longitude\": 50.10326}, \"retrieved_at_utc\": \"2026-11-24T21:21:50.992063+00:00\", \"returned_coordinates\": {\"latitude\": 26.43442, \"longitude\": 50.10326}}], \"code_revision\": \"bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c\", \"config_hash\": \"3f3fca4f1d0385e501d66ef0a58e4d7bdb4b70f529b04ca469d15c656e594d6e\", \"config_snapshot\": {\"alert_threshold_c\": 40.0, \"alert_variable_id\": 1, \"api_internal_daily_budget\": 500, \"api_internal_hourly_budget\": 60, \"display_timezone\": \"Asia/Riyadh\", \"forecast_hours\": 48, \"forecast_variables\": [\"temperature_2m\", \"relative_humidity_2m\", \"apparent_temperature\"], \"http_connect_timeout_seconds\": 5, \"http_read_timeout_seconds\": 20, \"max_http_attempts\": 3, \"run_mode\": \"test\", \"source\": \"Open-Meteo Forecast API\"}, \"expected_cells\": 576, \"finished_at\": \"2026-11-24T21:21:51.256990+00:00\", \"inserted_cells\": 576, \"is_test\": true, \"kind\": \"forecast\", \"manifest_path\": \"manifests/forecast-2.json\", \"published_at\": \"2026-11-24T21:21:51.256990+00:00\", \"quarantine\": [], \"reference_hour\": \"2026-01-01T00:00:00+00:00\", \"rejected_cells\": 0, \"request_count\": 4, \"run_id\": 2, \"started_at\": \"2026-01-01T00:00:00+00:00\", \"status\": \"published\", \"unchanged_cells\": 0}, \"sql_snapshot\": {\"cells\": 576, \"cities\": 4, \"utc_hours\": 48, \"city_hour_pairs\": 192}}\nPASS T01: published, 576 accepted, 0 rejected, four fixture responses\n",
+      "stdout": "T01: C01 baseline fixture through A04 collector and B05 publisher\nDatabase: isolated swm_test on 127.0.0.1:55434\nSQL: run_id=2 status=published expected=576 accepted=576 rejected=0 inserted=576\nSQL: 576 cells, 4 cities, 48 UTC hours; is_test=True\nSQL: 192 distinct city-hour pairs\nManifest verified: manifests/forecast-2.json\nRaw SHA-256 verified: raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin\nRaw SHA-256 verified: raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin\nT01_EVIDENCE_JSON {\"manifest\": {\"accepted_cells\": 576, \"b04_batch_sha256\": \"9ccdd8afac4d233c8128bbfafcb9bbc7fdde161c56bbc6e5b1484f212616068b\", \"b05_batch_sha256\": \"6a666718d5b7f532dd77eb407e28a32553728a4c0bb1c638090c24dd0d3a6045\", \"changed_cells\": 0, \"cities\": [{\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 104515, \"city_name\": \"Makkah\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=104515/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"433de92e96820555f517978d4985c36ae986d66d2ddc92c93866b6ae219b6e32\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 21.42664, \"longitude\": 39.82563}, \"retrieved_at_utc\": \"2026-11-24T21:34:24.570711+00:00\", \"returned_coordinates\": {\"latitude\": 21.42664, \"longitude\": 39.82563}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 105343, \"city_name\": \"Jeddah\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=105343/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"37463e257f7e26d8b8f8da726f132c09978c4d44764d08c8b0bb98d6c8a83e8f\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 21.49012, \"longitude\": 39.18624}, \"retrieved_at_utc\": \"2026-11-24T21:34:24.571999+00:00\", \"returned_coordinates\": {\"latitude\": 21.49012, \"longitude\": 39.18624}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 108410, \"city_name\": \"Riyadh\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=108410/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"d236fe4428f1839cbbf9d25a7008ff1f92a3c82bad5878a76f0c045fa6359d01\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 24.68773, \"longitude\": 46.72185}, \"retrieved_at_utc\": \"2026-11-24T21:34:24.572666+00:00\", \"returned_coordinates\": {\"latitude\": 24.68773, \"longitude\": 46.72185}}, {\"accepted_cells\": 144, \"attempt_metadata_paths\": [\"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json\"], \"city_id\": 110336, \"city_name\": \"Dammam\", \"expected_cells\": 144, \"metadata_path\": \"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response-meta.json\", \"raw_path\": \"raw/source=forecast/city=110336/date=2026-11-24/run_id=2/attempt=1/response.bin\", \"raw_sha256\": \"d8a0465b662e3e28bc659b4e72362177d8cad4620d808658ebb0eab006f4edca\", \"rejected_cells\": 0, \"requested_coordinates\": {\"latitude\": 26.43442, \"longitude\": 50.10326}, \"retrieved_at_utc\": \"2026-11-24T21:34:24.573469+00:00\", \"returned_coordinates\": {\"latitude\": 26.43442, \"longitude\": 50.10326}}], \"code_revision\": \"bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c\", \"config_hash\": \"3f3fca4f1d0385e501d66ef0a58e4d7bdb4b70f529b04ca469d15c656e594d6e\", \"config_snapshot\": {\"alert_threshold_c\": 40.0, \"alert_variable_id\": 1, \"api_internal_daily_budget\": 500, \"api_internal_hourly_budget\": 60, \"display_timezone\": \"Asia/Riyadh\", \"forecast_hours\": 48, \"forecast_variables\": [\"temperature_2m\", \"relative_humidity_2m\", \"apparent_temperature\"], \"http_connect_timeout_seconds\": 5, \"http_read_timeout_seconds\": 20, \"max_http_attempts\": 3, \"run_mode\": \"test\", \"source\": \"Open-Meteo Forecast API\"}, \"expected_cells\": 576, \"finished_at\": \"2026-11-24T21:34:24.842832+00:00\", \"inserted_cells\": 576, \"is_test\": true, \"kind\": \"forecast\", \"manifest_path\": \"manifests/forecast-2.json\", \"published_at\": \"2026-11-24T21:34:24.842832+00:00\", \"quarantine\": [], \"reference_hour\": \"2026-01-01T00:00:00+00:00\", \"rejected_cells\": 0, \"request_count\": 4, \"run_id\": 2, \"started_at\": \"2026-01-01T00:00:00+00:00\", \"status\": \"published\", \"unchanged_cells\": 0}, \"sql_snapshot\": {\"cells\": 576, \"cities\": 4, \"utc_hours\": 48, \"city_hour_pairs\": 192}}\nPASS T01: published, 576 accepted, 0 rejected, four fixture responses\n",
       "stderr": "",
       "harness_sha256": "7339c60fcc7da353e323fabffb18057db8a3ada9e0348f348617d6037525ce37",
       "manifest": {
         "accepted_cells": 576,
-        "b04_batch_sha256": "c474ac27222108ace8f0014c9bd562451533fbfd3299acf8d30a8f28789bdef3",
-        "b05_batch_sha256": "3caee2d5fa48b435be533630591d191c164abb3724e10d687ba58115de8f62e3",
+        "b04_batch_sha256": "9ccdd8afac4d233c8128bbfafcb9bbc7fdde161c56bbc6e5b1484f212616068b",
+        "b05_batch_sha256": "6a666718d5b7f532dd77eb407e28a32553728a4c0bb1c638090c24dd0d3a6045",
         "changed_cells": 0,
         "cities": [
           {
@@ -222,7 +222,7 @@
               "latitude": 21.42664,
               "longitude": 39.82563
             },
-            "retrieved_at_utc": "2026-11-24T21:21:50.989437+00:00",
+            "retrieved_at_utc": "2026-11-24T21:34:24.570711+00:00",
             "returned_coordinates": {
               "latitude": 21.42664,
               "longitude": 39.82563
@@ -244,7 +244,7 @@
               "latitude": 21.49012,
               "longitude": 39.18624
             },
-            "retrieved_at_utc": "2026-11-24T21:21:50.990800+00:00",
+            "retrieved_at_utc": "2026-11-24T21:34:24.571999+00:00",
             "returned_coordinates": {
               "latitude": 21.49012,
               "longitude": 39.18624
@@ -266,7 +266,7 @@
               "latitude": 24.68773,
               "longitude": 46.72185
             },
-            "retrieved_at_utc": "2026-11-24T21:21:50.991357+00:00",
+            "retrieved_at_utc": "2026-11-24T21:34:24.572666+00:00",
             "returned_coordinates": {
               "latitude": 24.68773,
               "longitude": 46.72185
@@ -288,7 +288,7 @@
               "latitude": 26.43442,
               "longitude": 50.10326
             },
-            "retrieved_at_utc": "2026-11-24T21:21:50.992063+00:00",
+            "retrieved_at_utc": "2026-11-24T21:34:24.573469+00:00",
             "returned_coordinates": {
               "latitude": 26.43442,
               "longitude": 50.10326
@@ -316,12 +316,12 @@
           "source": "Open-Meteo Forecast API"
         },
         "expected_cells": 576,
-        "finished_at": "2026-11-24T21:21:51.256990+00:00",
+        "finished_at": "2026-11-24T21:34:24.842832+00:00",
         "inserted_cells": 576,
         "is_test": true,
         "kind": "forecast",
         "manifest_path": "manifests/forecast-2.json",
-        "published_at": "2026-11-24T21:21:51.256990+00:00",
+        "published_at": "2026-11-24T21:34:24.842832+00:00",
         "quarantine": [],
         "reference_hour": "2026-01-01T00:00:00+00:00",
         "rejected_cells": 0,
@@ -336,6 +336,14 @@
         "cities": 4,
         "utc_hours": 48,
         "city_hour_pairs": 192
+      },
+      "working_directory": "Project checkout restored from the Git bundle",
+      "script_path_in_delivery": "A04-t01-check.py",
+      "execution_variables": {
+        "A04_PACKAGE_DIR": "Path to the delivered A04 folder",
+        "A04_PYTHON": "Python executable in the project virtual environment",
+        "A04_T01_PASSWORD": "Disposable test database password",
+        "CODE_REVISION": "bdc68b60bf37c64ef4f09c0e70cf3f27544faf0c"
       }
     },
     "regression": {
