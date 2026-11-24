@@ -1,9 +1,14 @@
-BLOCKED: src/weather_project/cli.py is missing.
+﻿BLOCKED: src/weather_project/cli.py is missing.
+A04 CLI integration and database verification are still pending.
 
 C03 LOCAL ISOLATION EVIDENCE
 ============================
+
 Fixture:
 tests/fixtures/generated/humidity-150.json
+
+Archived source:
+artifacts/test/raw/humidity-150.json
 
 Classification: generated
 is_test: true
@@ -15,33 +20,38 @@ Total cells: 576
 Accepted: 575
 Quarantined: 1
 
-Rejected cell:
+REJECTED CELL:
 City: Makkah
 City ID: 104515
 Variable: relative_humidity_2m
 Raw value: 150
-JSON pointer: /hourly/relative_humidity_2m/7
+Raw path: raw/humidity-150.json
+JSON pointer: /cities/0/hourly/relative_humidity_2m/7
+Resolved source value: 150
 Error code: humidity_out_of_range
 is_test: true
-
-Raw archive:
-artifacts/test/raw/humidity-150.json
 
 SHA256:
 4f795eb81661361c4ed28c3d127a115c029110232e21bf650fa620bd2d064a0c
 
 Generated quarantine file:
-artifacts/test/quarantine/date=2026-01-01/run_id=c03-humidity-150-local/rejected.jsonl
+artifacts/test/quarantine/date=2026-01-01/run_id=c03-humidity-150-corrected/rejected.jsonl
 
-Validation:
+VALIDATION:
+- Total cell count is 576.
+- Exactly 575 cells were accepted.
+- Exactly 1 cell was quarantined.
 - Rejected humidity value is absent from accepted cells.
-- Quarantine record contains the original raw value.
-- Source path and SHA256 are preserved.
+- Quarantine record preserves the original raw value.
+- Raw path is relative to artifacts/test.
+- JSON pointer resolves to the original value in the archived source.
+- SHA256 matches the exact archived source bytes.
 - Test isolation flag is true.
 - write_jsonl_atomic completed successfully.
 
-LOCAL C03 ISOLATION: PASS
+CORRECTED LOCAL C03 ISOLATION: PASS
 
 LIMITATION:
 T06 database query verification is pending A04 integration.
-The result above is local validation, not a completed database integration test.
+This result confirms local validation and quarantine writing only.
+It does not confirm database integration or the A04 CLI test.
