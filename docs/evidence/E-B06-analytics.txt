@@ -189,3 +189,530 @@ sssssssssssss.................ssssssssssssssss......ssssssssssss........ [ 60%]
 ................................................                   [100%]
 79 passed, 41 skipped, 6 subtests passed in 5.64s
 Exit code: 0
+
+
+================================================================
+B06 REVIEW REVISION - POSTGRESQL 17
+================================================================
+
+Verification date: 2026-11-25 (Saudi Arabia time)
+Implementer: Member B
+Reviewer: Member D
+Status: Corrections implemented and locally verified.
+Independent re-review and approval remain pending.
+
+Previous implementation commit:
+4b2914fb9a07ff044f8d3c6526c12b06cd3bebb9
+
+The preceding evidence records the original PostgreSQL 18.7
+verification. The following PostgreSQL 17.12 results supersede
+those results for the revised implementation.
+
+1. REVIEW CORRECTIONS
+----------------------------------------------------------------
+
+R1 - Dashboard reader permissions:
+Explicit SELECT grants on all four analytical views were added
+to sql/003_views.sql.
+
+The views were created by b06_admin, not postgres.
+An actual TCP connection authenticated as swm_reader successfully
+queried all four views.
+
+SELECT privileges: true for all four views.
+INSERT, UPDATE and DELETE privileges on weather_values: false.
+
+R2 - Geographic provenance:
+v_weather_enriched now exposes:
+- geo_run_id
+- geo_retrieved_at
+- geo_raw_path
+- geo_raw_sha256
+
+These fields originate from cities and remain separate from
+forecast raw_path and raw_sha256.
+
+The integration test verifies distinct geographic and forecast
+sources, hashes and run IDs, including missing provenance.
+
+R3 - Local daily maximum:
+v_daily_analytics now exposes:
+- daily_max_available
+- daily_max_status
+
+The maximum uses available readings only.
+Coverage status is complete, partial or missing.
+Missing readings are not converted to zero.
+
+checks.sql includes two additional invariant checks:
+- daily_maximum_value_mismatch
+- daily_maximum_coverage_mismatch
+
+R4 - PostgreSQL 17 verification:
+All revised B06 integration tests were executed on PostgreSQL
+17.12 in an isolated local Docker database.
+
+2. REPRODUCIBLE TEST ENVIRONMENT
+----------------------------------------------------------------
+
+Run from the repository root in WSL/Linux.
+Use the project Python environment with pytest and psycopg.
+
+Container: swm-b06-pg17-test
+Database: swm_test
+Host: 127.0.0.1
+Port: 55435
+Administrator: b06_admin
+Dashboard reader: swm_reader
+PostgreSQL: 17.12
+Server version number: 170012
+
+Docker image digest:
+sha256:87c8b42f423b45d5247e6aa8fdb2e7762fec164c68a50fe3eb07e7bfcaf4dbcf
+
+All passwords below are disposable local test credentials.
+Do not use them in production.
+
+Create a fresh isolated test container:
+
+docker pull postgres:17
+
+docker run -d --name swm-b06-pg17-test \
+  -e POSTGRES_DB=swm_test \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=b06_pg17_local_test_only \
+  -p 127.0.0.1:55435:5432 postgres:17
+
+Wait until PostgreSQL accepts connections:
+
+docker exec swm-b06-pg17-test pg_isready -U postgres -d swm_test
+
+Create the test administrator:
+
+docker exec -i swm-b06-pg17-test \
+  psql -U postgres -d swm_test -v ON_ERROR_STOP=1 <<'SQL'
+CREATE ROLE b06_admin LOGIN PASSWORD 'b06_local_test_only';
+ALTER DATABASE swm_test OWNER TO b06_admin;
+SQL
+
+Initialize the database in this order:
+
+docker exec -i swm-b06-pg17-test \
+  psql -U b06_admin -d swm_test -v ON_ERROR_STOP=1 \
+  < sql/001_schema.sql
+
+docker exec -i swm-b06-pg17-test \
+  psql -U b06_admin -d swm_test -v ON_ERROR_STOP=1 \
+  < sql/002_seed_variables.sql
+
+docker exec -i swm-b06-pg17-test \
+  psql -U b06_admin -d swm_test -v ON_ERROR_STOP=1 \
+  < sql/migrations/002_city_provenance.sql
+
+docker exec -i swm-b06-pg17-test \
+  psql -U postgres -d swm_test -v ON_ERROR_STOP=1 \
+  < sql/004_readonly_role.sql
+
+docker exec -i swm-b06-pg17-test \
+  psql -U postgres -d swm_test -v ON_ERROR_STOP=1 <<'SQL'
+ALTER ROLE swm_reader PASSWORD 'b06_reader_local_test_only';
+SQL
+
+docker exec -i swm-b06-pg17-test \
+  psql -U b06_admin -d swm_test -v ON_ERROR_STOP=1 \
+  < sql/003_views.sql
+
+The geographic migration and reader role must exist before
+deploying the revised analytical views.
+
+Verify reader access using the actual reader login:
+
+docker exec -i -e PGPASSWORD=b06_reader_local_test_only \
+  swm-b06-pg17-test \
+  psql -h 127.0.0.1 -U swm_reader -d swm_test \
+  -v ON_ERROR_STOP=1 <<'SQL'
+SELECT current_user, current_database();
+SHOW server_version;
+SELECT COUNT(*) FROM public.v_weather_enriched;
+SELECT COUNT(*) FROM public.v_hourly_analytics;
+SELECT COUNT(*) FROM public.v_city_summary;
+SELECT COUNT(*) FROM public.v_daily_analytics;
+SQL
+
+Run the revised B06 integration suite:
+
+export PYTHONPATH="$PWD/src:$PWD"
+export SWM_B06_INTEGRATION=1
+export SWM_B06_TEST_PASSWORD=b06_local_test_only
+
+python -m pytest tests/test_analytics.py -v --tb=short
+
+Run the project regression suite separately:
+
+unset SWM_B06_INTEGRATION
+unset SWM_B06_TEST_PASSWORD
+
+python -m pytest -q --tb=short
+
+3. OBSERVED RESULTS
+----------------------------------------------------------------
+
+PostgreSQL 17.12 integration:
+14 passed in 1.73s.
+
+Project regression:
+79 passed, 42 skipped, 6 subtests passed in 5.52s.
+
+The skipped tests require separately enabled integration
+environments. B06 integration was executed separately.
+
+SQL verification:
+576 synthetic readings.
+Seven result sections: 1, 12, 192, 576, 4, 36, 8 rows.
+All eight invariant checks reported zero violations.
+
+Daily maximum expected and verified results:
+
+Local day 1: 21 hours, maximum 20, partial.
+Local day 2: 24 hours, maximum 44, complete.
+Local day 3: 3 hours, maximum 47, partial.
+
+Complete temperature: 24 hours, maximum 41, complete.
+Incomplete humidity: 23 hours, maximum 60, partial.
+Missing apparent temperature: 0 hours, NULL, missing.
+
+4. TEST ISOLATION AND LIMITATIONS
+----------------------------------------------------------------
+
+Only the isolated swm_test database on port 55435 was used.
+Synthetic test runs were marked is_test = TRUE.
+
+Test-only view filters were adapted in memory.
+The production SQL files retain is_test = FALSE.
+
+The unchanged production views were also tested to exclude
+synthetic test runs.
+
+The SQL verification used a transaction with 576 synthetic
+readings and rolled back all changes after verification.
+
+The reader login was verified against the exact deployed views
+in an empty database. Analytical values were verified separately
+using synthetic integration data.
+
+Final database counts:
+cities = 0
+weather_variables = 3
+ingestion_runs = 0
+weather_values = 0
+
+No production database or live weather API was used.
+No independent reviewer approval is claimed.
+
+5. ACTUAL VERIFICATION LOGS
+----------------------------------------------------------------
+
+===== B06-pg17-initialization.txt =====
+===== CREATE TEST ADMIN =====
+CREATE ROLE
+ALTER DATABASE
+===== INITIALIZE BASE SCHEMA =====
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+===== SEED WEATHER VARIABLES =====
+INSERT 0 3
+===== APPLY GEOGRAPHIC PROVENANCE MIGRATION =====
+ALTER TABLE
+===== INITIALIZE DASHBOARD READER =====
+DO
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+ALTER ROLE
+===== VERIFY TABLES =====
+               List of relations
+ Schema |       Name        | Type  |   Owner
+--------+-------------------+-------+-----------
+ public | cities            | table | b06_admin
+ public | ingestion_runs    | table | b06_admin
+ public | weather_values    | table | b06_admin
+ public | weather_variables | table | b06_admin
+(4 rows)
+
+===== VERIFY GEOGRAPHIC COLUMNS =====
+   column_name    |        data_type
+------------------+--------------------------
+ geo_raw_path     | text
+ geo_raw_sha256   | text
+ geo_retrieved_at | timestamp with time zone
+ geo_run_id       | bigint
+(4 rows)
+
+===== VERIFY ROLES =====
+  rolname   | rolcanlogin | rolsuper
+------------+-------------+----------
+ b06_admin  | t           | f
+ swm_reader | t           | f
+(2 rows)
+
+===== VERIFY EMPTY TEST DATA =====
+ cities | variables | runs | readings
+--------+-----------+------+----------
+      0 |         3 |    0 |        0
+(1 row)
+
+===== INITIALIZATION COMPLETE =====
+
+
+===== B06-pg17-reader.txt =====
+===== DEPLOY EXACT B06 VIEWS =====
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+GRANT
+===== VERIFY VIEW OWNERS =====
+      viewname      | viewowner
+--------------------+-----------
+ v_city_summary     | b06_admin
+ v_daily_analytics  | b06_admin
+ v_hourly_analytics | b06_admin
+ v_weather_enriched | b06_admin
+(4 rows)
+
+===== ACTUAL DASHBOARD READER LOGIN =====
+ current_user | current_database
+--------------+------------------
+ swm_reader   | swm_test
+(1 row)
+
+         server_version
+---------------------------------
+ 17.12 (Debian 17.12-1.pgdg13+1)
+(1 row)
+
+BEGIN
+     view_name      | rows
+--------------------+------
+ v_weather_enriched |    0
+ v_hourly_analytics |    0
+ v_city_summary     |    0
+ v_daily_analytics  |    0
+(4 rows)
+
+COMMIT
+      viewname      | can_select
+--------------------+------------
+ v_city_summary     | t
+ v_daily_analytics  | t
+ v_hourly_analytics | t
+ v_weather_enriched | t
+(4 rows)
+
+ can_insert | can_update | can_delete
+------------+------------+------------
+ f          | f          | f
+(1 row)
+
+===== READER VERIFICATION COMPLETE =====
+
+
+===== B06-pg17-T12.txt =====
+===== B06 POSTGRESQL VERSION =====
+                                                       version
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+===== B06 T12 REVISED INTEGRATION TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/shaden/.venvs/swm-b03/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collecting ... collected 14 items
+
+tests/test_analytics.py::test_t12_rolling_and_hourly_change PASSED       [  7%]
+tests/test_analytics.py::test_t12_missing_hour PASSED                    [ 14%]
+tests/test_analytics.py::test_t12_dense_rank_ties PASSED                 [ 21%]
+tests/test_analytics.py::test_t12_incomplete_ranking PASSED              [ 28%]
+tests/test_analytics.py::test_t12_heat_exceedance PASSED                 [ 35%]
+tests/test_analytics.py::test_heat_missing_and_partial_cities PASSED     [ 42%]
+tests/test_analytics.py::test_stored_threshold[40-12] PASSED             [ 50%]
+tests/test_analytics.py::test_stored_threshold[42-0] PASSED              [ 57%]
+tests/test_analytics.py::test_stored_threshold[None-None] PASSED         [ 64%]
+tests/test_analytics.py::test_daily_local_time_and_coverage PASSED       [ 71%]
+tests/test_analytics.py::test_variable_coverage_independent PASSED       [ 78%]
+tests/test_analytics.py::test_latest_publication_excludes_stale_values PASSED [ 85%]
+tests/test_analytics.py::test_production_views_exclude_test_runs PASSED  [ 92%]
+tests/test_analytics.py::test_geographic_provenance_separate_from_weather PASSED [100%]
+
+============================== 14 passed in 1.73s ==============================
+===== VERIFY TEST DATA ROLLBACK =====
+ cities | variables | runs | readings
+--------+-----------+------+----------
+      0 |         3 |    0 |        0
+(1 row)
+
+===== B06 INTEGRATION VERIFICATION COMPLETE =====
+
+
+===== B06-pg17-checks.txt =====
+PostgreSQL version: 170012
+Synthetic readings: 576
+Section 1: 1 rows
+Section 2: 12 rows
+Section 3: 192 rows
+Section 4: 576 rows
+Section 5: 4 rows
+Section 6: 36 rows
+Section 7: 8 rows
+
+===== INVARIANT RESULTS =====
+stale_or_wrong_run: 0
+rolling_average_without_coverage: 0
+rank_without_complete_comparison: 0
+heat_result_without_complete_coverage: 0
+heat_rank_without_complete_comparison: 0
+full_daily_average_without_coverage: 0
+daily_maximum_value_mismatch: 0
+daily_maximum_coverage_mismatch: 0
+
+ALL 8 INVARIANT CHECKS: PASS
+Synthetic transaction rolled back.
+===== VERIFY EMPTY TEST DATABASE =====
+ cities | variables | runs | readings
+--------+-----------+------+----------
+      0 |         3 |    0 |        0
+(1 row)
+
+
+
+===== B06-pg17-regression.txt =====
+===== FULL PROJECT REGRESSION =====
+ssssssssssssss.................ssssssssssssssss......ssssssssssss....... [ 59%]
+.................................................                  [100%]
+79 passed, 42 skipped, 6 subtests passed in 5.52s
+===== GIT DIFF CHECK =====
+warning: in the working copy of 'sql/003_views.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/checks.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_analytics.py', LF will be replaced by CRLF the next time Git touches it
+===== MODIFIED FILES =====
+warning: in the working copy of 'sql/003_views.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'sql/checks.sql', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_analytics.py', LF will be replaced by CRLF the next time Git touches it
+ sql/003_views.sql       | 28 ++++++++++++++--
+ sql/checks.sql          | 46 ++++++++++++++++++++++++--
+ tests/test_analytics.py | 87 ++++++++++++++++++++++++++++++++++++++++++++-----
+ 3 files changed, 146 insertions(+), 15 deletions(-)
+===== REGRESSION VERIFICATION COMPLETE =====
+
+
+6. REVISED IMPLEMENTATION SHA256
+----------------------------------------------------------------
+190b24c79b96e6321dcf07a997fab7097a8c8cac16b82e8087f05ff435191944  sql/003_views.sql
+d10cbd61c947e96817ad4cf78ef3f2982853930b124af6977a34d10b9a7b67c3  sql/checks.sql
+0218a573b35d97cdaec76e4de5170c692d29420577168b71bf7de7f7f5ba532d  tests/test_analytics.py
+
+7. REPRODUCIBLE SYNTHETIC SQL VERIFICATION
+----------------------------------------------------------------
+
+Run after initializing the isolated PostgreSQL 17 database
+using the commands in Section 2.
+
+export PYTHONPATH="$PWD/src:$PWD"
+export SWM_B06_INTEGRATION=1
+export SWM_B06_TEST_PASSWORD=b06_local_test_only
+
+python - <<'PYTHON'
+import runpy
+from pathlib import Path
+
+helpers = runpy.run_path("tests/test_analytics.py")
+fixture = helpers["analytics_db"].__wrapped__()
+conn = next(fixture)
+
+try:
+    run_id = helpers["create_run"](conn)
+
+    for city_id in helpers["CITY_IDS"]:
+        for hour in range(48):
+            for variable_id, value in (
+                (1, 30 + hour / 2),
+                (2, 60),
+                (3, 32 + hour / 2),
+            ):
+                helpers["add_value"](
+                    conn, run_id, city_id, hour,
+                    value, variable_id=variable_id
+                )
+
+    conn.execute("""
+        UPDATE public.ingestion_runs
+        SET accepted_cells = 576,
+            inserted_cells = 576
+        WHERE run_id = %s
+    """, (run_id,))
+
+    count = conn.execute(
+        "SELECT COUNT(*) FROM public.v_weather_enriched"
+    ).fetchone()[0]
+
+    assert count == 576
+    print("Synthetic readings:", count)
+
+    checks = Path("sql/checks.sql").read_text(
+        encoding="utf-8"
+    ).replace(
+        "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;",
+        ""
+    ).replace(
+        "COMMIT;", ""
+    ).replace(
+        "is_test = FALSE", "is_test = TRUE"
+    )
+
+    results = []
+
+    for statement in checks.split(";"):
+        if not statement.strip():
+            continue
+
+        cursor = conn.execute(statement)
+
+        if cursor.description:
+            rows = cursor.fetchall()
+            results.append(rows)
+            print(f"Section {len(results)}: {len(rows)} rows")
+
+    assert [len(rows) for rows in results] == [
+        1, 12, 192, 576, 4, 36, 8
+    ]
+
+    for name, violations in results[-1]:
+        print(f"{name}: {violations}")
+
+    assert all(
+        violations == 0
+        for _, violations in results[-1]
+    )
+
+    print("ALL 8 INVARIANT CHECKS: PASS")
+
+finally:
+    fixture.close()
+    print("Synthetic transaction rolled back.")
+PYTHON
+
+Expected result:
+576 synthetic readings.
+Seven result sections.
+Eight invariant checks with zero violations.
+
+This reproduction procedure reuses the integration fixture.
+Original observed results are recorded in Section 5.
+No production SQL files are modified.
+
+END OF B06 REVIEW REVISION EVIDENCE

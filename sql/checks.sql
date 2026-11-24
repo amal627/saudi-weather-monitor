@@ -112,7 +112,7 @@ SELECT
 FROM public.v_city_summary
 ORDER BY city_id;
 
--- 6. Local daily averages and coverage.
+-- 6. Local daily averages, maximums and coverage.
 SELECT
     city_id,
     variable_id,
@@ -125,7 +125,9 @@ SELECT
     full_day_complete,
     daily_average,
     available_hours_average,
-    daily_status
+    daily_status,
+    daily_max_available,
+    daily_max_status
 FROM public.v_daily_analytics
 ORDER BY city_id, variable_id, local_date;
 
@@ -186,6 +188,44 @@ SELECT
     COUNT(*)
 FROM public.v_daily_analytics
 WHERE NOT full_day_complete
-  AND daily_average IS NOT NULL;
+  AND daily_average IS NOT NULL
+
+UNION ALL
+
+SELECT
+    'daily_maximum_value_mismatch',
+    COUNT(*)
+FROM public.v_daily_analytics AS d
+WHERE d.daily_max_available IS DISTINCT FROM (
+    SELECT MAX(e.value)
+    FROM public.v_weather_enriched AS e
+    WHERE e.run_id = d.run_id
+      AND e.city_id = d.city_id
+      AND e.variable_id = d.variable_id
+      AND (e.valid_at AT TIME ZONE 'Asia/Riyadh')::date
+          = d.local_date
+)
+
+UNION ALL
+
+SELECT
+    'daily_maximum_coverage_mismatch',
+    COUNT(*)
+FROM public.v_daily_analytics
+WHERE daily_max_status IS DISTINCT FROM (
+    CASE
+        WHEN available_hours = 0 THEN 'missing'
+        WHEN available_hours = 24 THEN 'complete'
+        ELSE 'partial'
+    END
+)
+OR (
+    available_hours = 0
+    AND daily_max_available IS NOT NULL
+)
+OR (
+    available_hours > 0
+    AND daily_max_available IS NULL
+);
 
 COMMIT;

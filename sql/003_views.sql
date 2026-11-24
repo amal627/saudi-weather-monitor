@@ -37,7 +37,11 @@ SELECT
     w.last_changed_at,
     c.timezone AS city_timezone,
     r.run_id,
-    r.reference_hour
+    r.reference_hour,
+    c.geo_run_id,
+    c.geo_retrieved_at,
+    c.geo_raw_path,
+    c.geo_raw_sha256
 FROM public.weather_values AS w
 JOIN latest_run AS r
     ON w.last_seen_run_id = r.run_id
@@ -308,7 +312,8 @@ daily AS (
         g.local_date,
         COUNT(*) AS expected_window_hours,
         COUNT(e.value) AS available_hours,
-        AVG(e.value) AS available_average
+        AVG(e.value) AS available_average,
+        MAX(e.value) AS available_maximum
     FROM expected_grid AS g
     LEFT JOIN public.v_weather_enriched AS e
         ON e.run_id = g.run_id
@@ -353,5 +358,22 @@ SELECT
         WHEN available_hours = 0 THEN 'missing'
         WHEN available_hours = 24 THEN 'complete'
         ELSE 'partial'
-    END AS daily_status
+    END AS daily_status,
+    available_maximum AS daily_max_available,
+    CASE
+        WHEN available_hours = 0 THEN 'missing'
+        WHEN available_hours = 24 THEN 'complete'
+        ELSE 'partial'
+    END AS daily_max_status
 FROM daily;
+
+
+-- B06 review: Explicit dashboard read permissions.
+-- The swm_reader role must exist before deploying these views.
+
+GRANT SELECT ON
+    public.v_weather_enriched,
+    public.v_hourly_analytics,
+    public.v_city_summary,
+    public.v_daily_analytics
+TO swm_reader;
