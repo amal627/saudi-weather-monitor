@@ -1226,7 +1226,7 @@
     "Geographic references come from A03 evidence.",
     "Raw fixture files are temporary.",
     "No live API requests or database writes.",
-    "Database publication belongs to B04.",
+    "B04 handles reading inserts and updates. B05 handles atomic batch publication.",
     "Independent B03 review is pending."
   ]
 }

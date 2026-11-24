@@ -38,7 +38,7 @@
 - Preserved numeric precision without rounding.
 - Used the existing C03 string run_id interface.
 - Database BIGINT run_id integration is deferred to B04.
-- Transformation does not perform database publication.
+- B03 performs transformation. B04 handles reading inserts and updates. B05 handles atomic batch publication.
 
 ## Interface clarification
 
@@ -46,6 +46,19 @@ The implemented C03 flatten_cells signature differs
 slightly from the descriptive interface in contracts.md.
 B03 uses the actual C03 interface without modifying
 the dependency.
+
+
+## Reproducing tests from a fresh checkout
+
+Run from the project root using Ubuntu or WSL2.
+
+    python3 -m venv "$HOME/.venvs/swm-b03-review"
+    source "$HOME/.venvs/swm-b03-review/bin/activate"
+    python -m pip install -r requirements.in -r requirements.txt pytest
+    python -m pip check
+    PYTHONPATH=src python -m pytest -v tests/test_transform.py
+
+Expected result: 16 passed.
 
 ## Reviewer checklist
 
