@@ -21,7 +21,7 @@ def analytics_db():
 
     with psycopg.connect(
         host="127.0.0.1",
-        port=55434,
+        port=55435,
         dbname="swm_test",
         user="b06_admin",
         password=os.environ["SWM_B06_TEST_PASSWORD"],
@@ -37,6 +37,14 @@ def analytics_db():
             ).fetchone()[0] == 0
 
         conn.execute("SET LOCAL TIME ZONE 'UTC'")
+
+        server_version = int(
+            conn.execute("SHOW server_version_num").fetchone()[0]
+        )
+
+        assert 170000 <= server_version < 180000, (
+            f"B06 requires PostgreSQL 17, got {server_version}"
+        )
 
         sql = (ROOT / "sql/003_views.sql").read_text(
             encoding="utf-8"
@@ -287,16 +295,17 @@ def test_daily_local_time_and_coverage(analytics_db):
         SELECT local_date, expected_window_hours,
                available_hours, full_day_complete,
                daily_average, available_hours_average,
-               daily_status
+               daily_status, daily_max_available,
+               daily_max_status
         FROM public.v_daily_analytics
         WHERE city_id = %s AND variable_id = 1
         ORDER BY local_date
     """, (CITY_IDS[0],)).fetchall()
 
     assert rows == [
-        (date(2026, 1, 1), 21, 21, False, None, 10, "partial"),
-        (date(2026, 1, 2), 24, 24, True, 32.5, 32.5, "complete"),
-        (date(2026, 1, 3), 3, 3, False, None, 46, "partial"),
+        (date(2026, 1, 1), 21, 21, False, None, 10, "partial", 20, "partial"),
+        (date(2026, 1, 2), 24, 24, True, 32.5, 32.5, "complete", 44, "complete"),
+        (date(2026, 1, 3), 3, 3, False, None, 46, "partial", 47, "partial"),
     ]
 
 
@@ -315,7 +324,8 @@ def test_variable_coverage_independent(analytics_db):
 
     rows = conn.execute("""
         SELECT variable_id, available_hours,
-               daily_average, daily_status
+               daily_average, daily_status,
+               daily_max_available, daily_max_status
         FROM public.v_daily_analytics
         WHERE city_id = %s
           AND local_date = DATE '2026-01-02'
@@ -323,9 +333,9 @@ def test_variable_coverage_independent(analytics_db):
     """, (CITY_IDS[0],)).fetchall()
 
     assert rows == [
-        (1, 24, 41, "complete"),
-        (2, 23, None, "partial"),
-        (3, 0, None, "missing"),
+        (1, 24, 41, "complete", 41, "complete"),
+        (2, 23, None, "partial", 60, "partial"),
+        (3, 0, None, "missing", None, "missing"),
     ]
 
     assert conn.execute("""
@@ -399,3 +409,62 @@ def test_production_views_exclude_test_runs(analytics_db):
         assert count == 0, (
             f"{view} exposed synthetic test data"
         )
+
+
+def test_geographic_provenance_separate_from_weather(analytics_db):
+    conn = analytics_db
+
+    geo_run = create_run(
+        conn, kind="geocoding", minute=1
+    )
+
+    forecast_run = create_run(conn, minute=5)
+
+    conn.execute("""
+        UPDATE public.cities
+        SET geo_run_id = %s,
+            geo_retrieved_at = TIMESTAMPTZ '2026-01-01 00:01:00+00',
+            geo_raw_path = 'synthetic/geocoding.json',
+            geo_raw_sha256 = %s
+        WHERE city_id = %s
+    """, (geo_run, "b" * 64, CITY_IDS[0]))
+
+    add_value(conn, forecast_run, CITY_IDS[0], 0, 35)
+    add_value(conn, forecast_run, CITY_IDS[1], 0, 33)
+
+    row = conn.execute("""
+        SELECT
+            geo_run_id,
+            geo_retrieved_at =
+                TIMESTAMPTZ '2026-01-01 00:01:00+00',
+            geo_raw_path,
+            geo_raw_sha256,
+            run_id,
+            raw_path,
+            raw_sha256
+        FROM public.v_weather_enriched
+        WHERE city_id = %s
+    """, (CITY_IDS[0],)).fetchone()
+
+    assert row == (
+        geo_run,
+        True,
+        "synthetic/geocoding.json",
+        "b" * 64,
+        forecast_run,
+        "synthetic/b06.json",
+        "a" * 64,
+    )
+
+    assert geo_run != forecast_run
+
+    missing = conn.execute("""
+        SELECT geo_run_id,
+               geo_retrieved_at,
+               geo_raw_path,
+               geo_raw_sha256
+        FROM public.v_weather_enriched
+        WHERE city_id = %s
+    """, (CITY_IDS[1],)).fetchone()
+
+    assert missing == (None, None, None, None)
