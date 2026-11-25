@@ -145,3 +145,21 @@ Decision: PENDING
 Review findings: To be completed by the reviewer.
 
 Approval: Not yet granted.
+
+## 10. Review correction retest
+
+- Tested commit: 179896da90627a598744c6d75d38bbc8e24cc2cf
+- Test date (UTC): 2026-11-25T20:33:42Z
+- B07 full test suite: 62 passed in 3.92s.
+- Failed tests: 0.
+- Skipped tests: 0.
+- T14 end-to-end snapshot: PASS.
+- SQL comparison: PASS.
+- PostgreSQL: 17.12, isolated synthetic database.
+- Database cleanup: 0 cities, 0 runs, 0 cells.
+- Tracked working tree: clean before and after testing.
+- Test evidence: E-B07-tests.txt.
+- Reproduction instructions: E-B07-T14-reproduction.md.
+- Retest used the existing isolated PostgreSQL container.
+- Fresh container provisioning was not repeated during this retest.
+- Independent review and final approval remain pending.

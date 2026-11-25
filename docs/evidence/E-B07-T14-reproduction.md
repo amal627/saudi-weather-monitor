@@ -59,8 +59,11 @@ Stop if any requirement does not match.
 
 ## 5. Run T14
 
-Use a clean checkout of the tested revision recorded
-in the revised test evidence.
+Use a clean checkout of tested commit:
+
+    179896da90627a598744c6d75d38bbc8e24cc2cf
+
+The actual retest results are recorded in E-B07-tests.txt.
 
     git rev-parse HEAD
     git diff --quiet
