@@ -1,0 +1,81 @@
+===== E-B07 TEST EVIDENCE =====
+Task: B07 - Lineage and Storage Tradeoffs
+Environment: Local WSL / isolated PostgreSQL
+Data: Synthetic fixtures only
+Production database used: NO
+
+===== EXECUTION TIME UTC =====
+Wed Nov 25 15:44:38 UTC 2026
+
+===== BASE COMMIT =====
+85ba3eddc6396b2293000d596000edde4a085dcb
+
+===== PYTHON VERSION =====
+Python 3.14.4
+
+===== REGRESSION TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collected 183 items
+
+tests/test_analytics.py ..............                                   [  7%]
+tests/test_c03_path_security.py ...                                      [  9%]
+tests/test_city_bootstrap.py .......                                     [ 13%]
+tests/test_clients.py .......                                            [ 16%]
+tests/test_database.py sssssssssssssss                                   [ 25%]
+tests/test_lineage.py .................................................. [ 52%]
+............                                                             [ 59%]
+tests/test_publication.py ...................                            [ 69%]
+tests/test_quality.py .......................                            [ 81%]
+tests/test_schemas.py .................                                  [ 91%]
+tests/test_transform.py ................                                 [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_database.py:166: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:178: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:193: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:237: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:304: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:338: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:358: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:378: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:390: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:406: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:422: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:436: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:448: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:476: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:523: Explicit B04 integration opt-in required
+======================= 168 passed, 15 skipped in 16.45s =======================
+
+===== B07 END-TO-END T14 =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/shaden/.venvs/swm-b03/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collecting ... collected 62 items / 61 deselected / 1 selected
+
+tests/test_lineage.py::test_t14_capture_snapshot Snapshot capture: PASS
+Snapshot cells: 576/576
+Geographic references: 4/4
+All four views share run ID: PASS
+SQL-to-manifest-to-raw run ID: PASS
+Independent geographic run ID: PASS
+SHA-256 and JSON pointer: PASS
+Captured aggregate lineage: PASS
+Snapshot transaction closed: PASS
+B07 end-to-end snapshot: PASS
+Isolated synthetic data cleaned up
+PASSED
+
+======================= 1 passed, 61 deselected in 1.96s =======================
+
+===== REGRESSION LIMITATION =====
+B04: 15 integration tests not executed.
+B04 database connection unavailable.
+B04 isolated T13 environment unavailable.
+Skipped tests are not counted as passed.
+
+===== REVIEW STATUS =====
+Independent reviewer D verification pending.

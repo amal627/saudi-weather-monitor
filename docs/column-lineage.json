@@ -1,0 +1,1677 @@
+{
+  "project": "Saudi Weather Monitor",
+  "task": "B07",
+  "version": "1.0",
+  "contract": "F03 v1.0",
+  "sources": {
+    "forecast": {
+      "provider": "Open-Meteo",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "type": "hourly model forecast",
+      "timezone": "UTC"
+    },
+    "geocoding": {
+      "provider": "Open-Meteo Geocoding",
+      "url": "https://geocoding-api.open-meteo.com/v1/search",
+      "type": "GeoNames-derived city reference"
+    },
+    "configuration": {
+      "files": [
+        "config/cities.json",
+        "config/variables.json"
+      ]
+    }
+  },
+  "source_relationship": "Two datasets from one provider, not two independent providers.",
+  "business_keys": {
+    "cities": [
+      "city_id"
+    ],
+    "weather_variables": [
+      "variable_id"
+    ],
+    "ingestion_runs": [
+      "run_id"
+    ],
+    "weather_values": [
+      "city_id",
+      "variable_id",
+      "valid_at"
+    ]
+  },
+  "forecast_variables": [
+    {
+      "variable_id": 1,
+      "source_key": "temperature_2m",
+      "unit": "°C",
+      "pointer": "/hourly/temperature_2m/{index}"
+    },
+    {
+      "variable_id": 2,
+      "source_key": "relative_humidity_2m",
+      "unit": "%",
+      "pointer": "/hourly/relative_humidity_2m/{index}"
+    },
+    {
+      "variable_id": 3,
+      "source_key": "apparent_temperature",
+      "unit": "°C",
+      "pointer": "/hourly/apparent_temperature/{index}"
+    }
+  ],
+  "columns": {
+    "cities.city_id": {
+      "source": "config/cities.json:id + /results/{index}/id",
+      "unit": null,
+      "transformation": "Require exact approved city ID",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "cities.name": {
+      "source": "Bootstrap config_snapshot.cities[].name from config/cities.json",
+      "unit": null,
+      "transformation": "Use configured canonical city name",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_daily_analytics"
+      ]
+    },
+    "cities.latitude": {
+      "source": "/results/{index}/latitude",
+      "unit": "degrees",
+      "transformation": "Validate geographic latitude",
+      "business_key": [
+        "city_id"
+      ],
+      "views": []
+    },
+    "cities.longitude": {
+      "source": "/results/{index}/longitude",
+      "unit": "degrees",
+      "transformation": "Validate geographic longitude",
+      "business_key": [
+        "city_id"
+      ],
+      "views": []
+    },
+    "cities.timezone": {
+      "source": "/results/{index}/timezone",
+      "unit": null,
+      "transformation": "Validate IANA timezone",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "cities.country_code": {
+      "source": "/results/{index}/country_code",
+      "unit": null,
+      "transformation": "Require SA",
+      "business_key": [
+        "city_id"
+      ],
+      "views": []
+    },
+    "cities.feature_code": {
+      "source": "/results/{index}/feature_code",
+      "unit": null,
+      "transformation": "Require PPL prefix",
+      "business_key": [
+        "city_id"
+      ],
+      "views": []
+    },
+    "cities.admin_region": {
+      "source": "/results/{index}/admin1",
+      "unit": null,
+      "transformation": "Rename; allow missing region",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "cities.source_record": {
+      "source": "/results/{index}",
+      "unit": null,
+      "transformation": "Preserve selected JSON object",
+      "business_key": [
+        "city_id"
+      ],
+      "views": []
+    },
+    "cities.geo_run_id": {
+      "source": "Bootstrap ingestion_runs.run_id",
+      "unit": null,
+      "transformation": "Link to bootstrap run",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "cities.geo_retrieved_at": {
+      "source": "ArchivedResponse.retrieved_at_utc",
+      "unit": "UTC timestamp",
+      "transformation": "Preserve retrieval time",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "cities.geo_raw_path": {
+      "source": "ArchivedResponse.raw_path",
+      "unit": null,
+      "transformation": "Preserve geocoding archive reference",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "cities.geo_raw_sha256": {
+      "source": "ArchivedResponse.raw_sha256",
+      "unit": null,
+      "transformation": "SHA-256 of geocoding response bytes",
+      "business_key": [
+        "city_id"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_variables.variable_id": {
+      "source": "config/variables.json:id",
+      "unit": null,
+      "transformation": "Map approved variable ID",
+      "business_key": [
+        "variable_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_variables.source_key": {
+      "source": "config/variables.json:code",
+      "unit": null,
+      "transformation": "Rename configured source field",
+      "business_key": [
+        "variable_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_variables.unit": {
+      "source": "config/variables.json:unit",
+      "unit": "°C or %",
+      "transformation": "Preserve configured unit",
+      "business_key": [
+        "variable_id"
+      ],
+      "views": [
+        "v_daily_analytics"
+      ]
+    },
+    "weather_values.city_id": {
+      "source": "Verified city reference",
+      "unit": null,
+      "transformation": "Join by approved city ID",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_values.variable_id": {
+      "source": "config/variables.json:id",
+      "unit": null,
+      "transformation": "Map forecast field to variable ID",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_values.valid_at": {
+      "source": "/hourly/time/{index}",
+      "unit": "UTC timestamp",
+      "transformation": "Decode Unix time to UTC",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_values.value": {
+      "source": "/hourly/{source_key}/{index}",
+      "unit": "°C or %",
+      "transformation": "Validate numeric type and finite value; require humidity in [0,100]; convert to float without explicit rounding",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "weather_values.unit": {
+      "source": "Configured variable unit, verified against /hourly_units/{source_key}",
+      "unit": "°C or %",
+      "transformation": "Require exact agreement with configured unit; store configured unit",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics"
+      ]
+    },
+    "weather_values.retrieved_at": {
+      "source": "ArchivedResponse.retrieved_at_utc",
+      "unit": "UTC timestamp",
+      "transformation": "Preserve retrieval time",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.raw_path": {
+      "source": "ArchivedResponse.raw_path",
+      "unit": null,
+      "transformation": "Preserve forecast archive path",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.raw_sha256": {
+      "source": "ArchivedResponse.raw_sha256",
+      "unit": null,
+      "transformation": "SHA-256 of original forecast bytes",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.json_pointer": {
+      "source": "Hourly field and array index",
+      "unit": null,
+      "transformation": "Construct exact JSON pointer",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.first_seen_run_id": {
+      "source": "First accepted ingestion run",
+      "unit": null,
+      "transformation": "Preserve after initial insert",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.last_seen_run_id": {
+      "source": "Latest accepted ingestion run",
+      "unit": null,
+      "transformation": "Advance on new accepted acquisition",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.last_changed_run_id": {
+      "source": "Last value-changing run",
+      "unit": null,
+      "transformation": "Advance only on value change",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.first_seen_at": {
+      "source": "First accepted retrieval",
+      "unit": "UTC timestamp",
+      "transformation": "Preserve initial timestamp",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.last_seen_at": {
+      "source": "Latest accepted retrieval",
+      "unit": "UTC timestamp",
+      "transformation": "Advance on accepted acquisition",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "weather_values.last_changed_at": {
+      "source": "Last value-changing retrieval",
+      "unit": "UTC timestamp",
+      "transformation": "Advance only on value change",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched"
+      ]
+    },
+    "ingestion_runs.run_id": {
+      "source": "PostgreSQL identity",
+      "unit": null,
+      "transformation": "Generate run ID",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.kind": {
+      "source": "Collector or bootstrap",
+      "unit": null,
+      "transformation": "Identify run kind",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.is_test": {
+      "source": "Run configuration",
+      "unit": null,
+      "transformation": "Separate test and production",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.status": {
+      "source": "Run lifecycle",
+      "unit": null,
+      "transformation": "Record publication outcome",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.reference_hour": {
+      "source": "Cycle reference time",
+      "unit": "UTC timestamp",
+      "transformation": "Exact UTC hour",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.started_at": {
+      "source": "Run start clock",
+      "unit": "UTC timestamp",
+      "transformation": "Record start time",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.finished_at": {
+      "source": "Run finish clock",
+      "unit": "UTC timestamp",
+      "transformation": "Record finish time",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.published_at": {
+      "source": "Publication clock",
+      "unit": "UTC timestamp",
+      "transformation": "Select latest successful publication",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "ingestion_runs.code_revision": {
+      "source": "Execution revision",
+      "unit": null,
+      "transformation": "Preserve code identity",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.config_hash": {
+      "source": "Serialized configuration",
+      "unit": null,
+      "transformation": "SHA-256 fingerprint",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.config_snapshot": {
+      "source": "Run configuration",
+      "unit": null,
+      "transformation": "Preserve configuration; source heat threshold",
+      "business_key": [
+        "run_id"
+      ],
+      "views": [
+        "v_city_summary"
+      ]
+    },
+    "ingestion_runs.manifest_path": {
+      "source": "Manifest export",
+      "unit": null,
+      "transformation": "Preserve export reference",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.manifest": {
+      "source": "Final run manifest",
+      "unit": null,
+      "transformation": "Commit atomically with publication",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.expected_cells": {
+      "source": "Approved forecast grid",
+      "unit": "cells",
+      "transformation": "4 x 48 x 3 for forecast",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.accepted_cells": {
+      "source": "Validation results",
+      "unit": "cells",
+      "transformation": "Count accepted cells",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.rejected_cells": {
+      "source": "Quarantine results",
+      "unit": "cells",
+      "transformation": "Count rejected cells",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.inserted_cells": {
+      "source": "Upsert result",
+      "unit": "cells",
+      "transformation": "Count new business keys",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.changed_cells": {
+      "source": "Upsert result",
+      "unit": "cells",
+      "transformation": "Count changed values",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.unchanged_cells": {
+      "source": "Upsert result",
+      "unit": "cells",
+      "transformation": "Count unchanged values",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    },
+    "ingestion_runs.error_details": {
+      "source": "Run errors and warnings",
+      "unit": null,
+      "transformation": "Preserve diagnostic details",
+      "business_key": [
+        "run_id"
+      ],
+      "views": []
+    }
+  },
+  "views": {
+    "v_weather_enriched": {
+      "sql_file": "sql/003_views.sql",
+      "key": [
+        "run_id",
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "columns": {
+        "city_id": {
+          "source": "weather_values.city_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_name": {
+          "source": "cities.name",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "admin_region": {
+          "source": "cities.admin_region",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_id": {
+          "source": "weather_values.variable_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_name": {
+          "source": "weather_variables.source_key",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "valid_at": {
+          "source": "weather_values.valid_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "value": {
+          "source": "weather_values.value",
+          "unit": "°C or %",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "unit": {
+          "source": "weather_values.unit",
+          "unit": "°C or %",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "retrieved_at": {
+          "source": "weather_values.retrieved_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "raw_path": {
+          "source": "weather_values.raw_path",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "raw_sha256": {
+          "source": "weather_values.raw_sha256",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "json_pointer": {
+          "source": "weather_values.json_pointer",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "first_seen_run_id": {
+          "source": "weather_values.first_seen_run_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "last_seen_run_id": {
+          "source": "weather_values.last_seen_run_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "last_changed_run_id": {
+          "source": "weather_values.last_changed_run_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "first_seen_at": {
+          "source": "weather_values.first_seen_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "last_seen_at": {
+          "source": "weather_values.last_seen_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "last_changed_at": {
+          "source": "weather_values.last_changed_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_timezone": {
+          "source": "cities.timezone",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "run_id": {
+          "source": "ingestion_runs.run_id",
+          "unit": null,
+          "transformation": "Select latest published non-test forecast ordered by published_at DESC, run_id DESC",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "reference_hour": {
+          "source": "ingestion_runs.reference_hour",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "geo_run_id": {
+          "source": "cities.geo_run_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "geo_retrieved_at": {
+          "source": "cities.geo_retrieved_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "geo_raw_path": {
+          "source": "cities.geo_raw_path",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        },
+        "geo_raw_sha256": {
+          "source": "cities.geo_raw_sha256",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_weather_enriched",
+          "sql_file": "sql/003_views.sql"
+        }
+      }
+    },
+    "v_hourly_analytics": {
+      "sql_file": "sql/003_views.sql",
+      "key": [
+        "run_id",
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "columns": {
+        "city_id": {
+          "source": "v_weather_enriched.city_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_name": {
+          "source": "v_weather_enriched.city_name",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_id": {
+          "source": "v_weather_enriched.variable_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_name": {
+          "source": "v_weather_enriched.variable_name",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "valid_at": {
+          "source": "v_weather_enriched.valid_at",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "value": {
+          "source": "v_weather_enriched.value",
+          "unit": "°C or %",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "unit": {
+          "source": "v_weather_enriched.unit",
+          "unit": "°C or %",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "run_id": {
+          "source": "v_weather_enriched.run_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "reference_hour": {
+          "source": "v_weather_enriched.reference_hour",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "moving_avg_3h": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C or %",
+          "transformation": "AVG(value) over t-2h through t; require 3 cells",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "hourly_change": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C or percentage points",
+          "transformation": "value(t) - value(t-1h); require consecutive hours",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_rank": {
+          "source": "v_weather_enriched: city_id, variable_id, valid_at, value",
+          "unit": "rank",
+          "transformation": "DENSE_RANK(value DESC); require all 4 cities",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "moving_avg_coverage": {
+          "source": "v_weather_enriched: city_id, variable_id, valid_at",
+          "unit": "cells",
+          "transformation": "COUNT(*) in trailing 3-hour window",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "ranking_coverage": {
+          "source": "v_weather_enriched: city_id, variable_id, valid_at",
+          "unit": "cities",
+          "transformation": "COUNT(*) for variable and hour across cities",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "ranking_complete": {
+          "source": "v_weather_enriched: city_id, variable_id, valid_at",
+          "unit": null,
+          "transformation": "ranking_coverage = 4",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "valid_at"
+          ],
+          "view": "v_hourly_analytics",
+          "sql_file": "sql/003_views.sql"
+        }
+      }
+    },
+    "v_city_summary": {
+      "sql_file": "sql/003_views.sql",
+      "key": [
+        "run_id",
+        "city_id"
+      ],
+      "columns": {
+        "city_id": {
+          "source": "sql/003_views.sql:expected_cities",
+          "unit": null,
+          "transformation": "SQL approved city IDs",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_name": {
+          "source": "sql/003_views.sql:expected_cities",
+          "unit": null,
+          "transformation": "SQL approved canonical names",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "run_id": {
+          "source": "ingestion_runs.run_id",
+          "unit": null,
+          "transformation": "Select latest published non-test forecast ordered by published_at DESC, run_id DESC",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "reference_hour": {
+          "source": "ingestion_runs.reference_hour",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "threshold_c": {
+          "source": "ingestion_runs.config_snapshot",
+          "unit": "°C",
+          "transformation": "Numeric config_snapshot.alert_threshold_c",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "expected_hours": {
+          "source": "SQL constant",
+          "unit": "hours",
+          "transformation": "24",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "available_hours": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "hours",
+          "transformation": "COUNT(value), variable 1, hours +1 through +24",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "coverage_ratio": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "ratio",
+          "transformation": "available_hours / 24.0",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "coverage_complete": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": null,
+          "transformation": "available_hours = 24",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "threshold_available": {
+          "source": "ingestion_runs.config_snapshot",
+          "unit": null,
+          "transformation": "threshold_c IS NOT NULL",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "hot_hours": {
+          "source": "value, valid_at, threshold_c",
+          "unit": "hours",
+          "transformation": "COUNT(value > threshold_c); require full coverage and threshold",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "first_exceedance": {
+          "source": "value, valid_at, threshold_c",
+          "unit": "UTC timestamp",
+          "transformation": "MIN(valid_at WHERE value > threshold_c); same requirements",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "max_temperature": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C",
+          "transformation": "MAX(available temperature values)",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "max_temperature_status": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": null,
+          "transformation": "missing, partial or complete based on coverage",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "comparable_cities": {
+          "source": "city_id, value, valid_at, threshold_c",
+          "unit": "cities",
+          "transformation": "COUNT(non-null hot_hours) across four cities",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_rank": {
+          "source": "city_id, value, valid_at, threshold_c",
+          "unit": "rank",
+          "transformation": "DENSE_RANK(hot_hours DESC); require 4 comparable cities",
+          "business_key": [
+            "run_id",
+            "city_id"
+          ],
+          "view": "v_city_summary",
+          "sql_file": "sql/003_views.sql"
+        }
+      }
+    },
+    "v_daily_analytics": {
+      "sql_file": "sql/003_views.sql",
+      "key": [
+        "run_id",
+        "city_id",
+        "variable_id",
+        "local_date"
+      ],
+      "columns": {
+        "run_id": {
+          "source": "ingestion_runs.run_id",
+          "unit": null,
+          "transformation": "Select latest published non-test forecast ordered by published_at DESC, run_id DESC",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "reference_hour": {
+          "source": "ingestion_runs.reference_hour",
+          "unit": "UTC timestamp",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_id": {
+          "source": "cities.city_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "city_name": {
+          "source": "cities.name",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_id": {
+          "source": "weather_variables.variable_id",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "variable_name": {
+          "source": "weather_variables.source_key",
+          "unit": null,
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "unit": {
+          "source": "weather_variables.unit",
+          "unit": "°C or %",
+          "transformation": "Select or alias source column",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "local_date": {
+          "source": "Expected UTC hourly grid",
+          "unit": "Asia/Riyadh date",
+          "transformation": "UTC valid_at converted to Asia/Riyadh date",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "expected_day_hours": {
+          "source": "SQL constant",
+          "unit": "hours",
+          "transformation": "24",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "expected_window_hours": {
+          "source": "Expected UTC hourly grid",
+          "unit": "hours",
+          "transformation": "COUNT(expected grid hours in local date)",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "available_hours": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "hours",
+          "transformation": "COUNT(accepted values in local date)",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "daily_coverage_ratio": {
+          "source": "Expected grid and accepted values",
+          "unit": "ratio",
+          "transformation": "available_hours / 24.0",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "window_coverage_ratio": {
+          "source": "Expected grid and accepted values",
+          "unit": "ratio",
+          "transformation": "available_hours / expected_window_hours",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "window_coverage_complete": {
+          "source": "Expected grid and accepted values",
+          "unit": null,
+          "transformation": "available_hours = expected_window_hours",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "full_day_complete": {
+          "source": "Expected grid and accepted values",
+          "unit": null,
+          "transformation": "available_hours = 24",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "daily_average": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C or %",
+          "transformation": "AVG(value); require 24 available hours",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "available_hours_average": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C or %",
+          "transformation": "AVG(available values)",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "daily_status": {
+          "source": "Expected grid and accepted values",
+          "unit": null,
+          "transformation": "missing, partial or complete",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "daily_max_available": {
+          "source": "v_weather_enriched: value, valid_at",
+          "unit": "°C or %",
+          "transformation": "MAX(available values)",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        },
+        "daily_max_status": {
+          "source": "Expected grid and accepted values",
+          "unit": null,
+          "transformation": "missing, partial or complete",
+          "business_key": [
+            "run_id",
+            "city_id",
+            "variable_id",
+            "local_date"
+          ],
+          "view": "v_daily_analytics",
+          "sql_file": "sql/003_views.sql"
+        }
+      }
+    }
+  },
+  "policies": {
+    "forecast_window_hours": 48,
+    "expected_city_hour_pairs": 192,
+    "expected_cells": 576,
+    "forecast_time_storage": "UTC",
+    "display_timezone": "Asia/Riyadh",
+    "snapshot": "Latest published non-test forecast; last_seen_run_id must match selected run.",
+    "history": "Reconstruct earlier versions from raw archives and manifests, not latest-state rows.",
+    "archive_security": "Only relative paths contained within the configured artifacts root are permitted.",
+    "test_isolation": "Test database and test artifacts are isolated.",
+    "aggregate_lineage": "Return all available contributing cells, expected keys, missing keys, formula, time window and coverage. Never attribute an aggregate to a single source cell.",
+    "geographic_lineage": "Separate bootstrap provenance from forecast provenance; verify historical bootstrap configuration, manifest, request, selected JSON pointer and raw SHA-256."
+  },
+  "trace_functions": {
+    "module": "src/weather_project/lineage.py",
+    "snapshot": "capture_trace_snapshot",
+    "forecast": "trace_cell",
+    "geographic_metadata": "trace_geography",
+    "hourly_aggregates": "trace_hourly_metric",
+    "heat_aggregates": "trace_heat_metric",
+    "daily_aggregates": "trace_daily_metric"
+  }
+}
