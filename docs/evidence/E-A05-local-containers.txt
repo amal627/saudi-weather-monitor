@@ -54,3 +54,118 @@ Isolated PostgreSQL: swm and swm_test initialized; repeat initialization and B02
 Isolated container test: rebuilding the same image reused the container.
 Isolated container test: changing the image started a new container and kept the previous logs.
 Dashboard startup deferred to D03.
+
+Reproducing A05
+===============
+
+Database settings
+-----------------
+Keep real passwords in the local .env.db file. A05 reads PGADMIN_USER
+(default postgres) and POSTGRES_PASSWORD to connect as the database
+administrator. When A05 creates a database container, it passes the
+PGADMIN_USER value to PostgreSQL as POSTGRES_USER.
+
+For an existing volume, use its initialized administrator in
+PGADMIN_USER and that account's password in POSTGRES_PASSWORD. For a
+fresh setup using the guide's swm_admin example, set both POSTGRES_USER
+and PGADMIN_USER to swm_admin in the local .env.db file.
+
+Build and collection
+--------------------
+Run from the root of the checked-out repository in Ubuntu.
+
+```bash
+sudo docker build --tag swm-app:a05 \
+  --build-arg "SWM_CODE_REVISION=$(git rev-parse HEAD)" .
+sudo docker run --rm --network none swm-app:a05
+sudo bash scripts/start-local.sh --collect-once </dev/null
+sudo docker ps -a --filter network=swm-net
+```
+
+The help command checks that the CLI loads. The collector command
+makes a live request cycle and writes to the local project database and
+archive. The run number and forecast values depend on the execution time.
+
+Database and archive persistence
+--------------------------------
+After a published forecast is available and collection has finished,
+run this from the project root. It selects the latest published
+production forecast, captures its row count and hashes before stopping,
+and compares the same run and files after starting the database again.
+The original restart observation above was recorded for run 2.
+
+```bash
+(
+  set -euo pipefail
+  sudo -v
+  sudo bash scripts/start-local.sh --db-only </dev/null
+
+  a05_sql() {
+    sudo docker exec -i swm-db sh -c '
+      export PGPASSWORD="${POSTGRES_PASSWORD:-}"
+      export PGOPTIONS="-c default_transaction_read_only=on -c timezone=UTC"
+      exec psql -XqAt -h 127.0.0.1 -U "${POSTGRES_USER:-postgres}" \
+        -d swm -v ON_ERROR_STOP=1 "$@"
+    ' a05-psql "$@"
+  }
+
+  a05_run="$(a05_sql <<'SQL'
+SELECT run_id
+FROM public.ingestion_runs
+WHERE kind = 'forecast' AND NOT is_test
+  AND status IN ('published', 'published_with_quarantine')
+ORDER BY published_at DESC, run_id DESC
+LIMIT 1;
+SQL
+)"
+  [[ "$a05_run" =~ ^[1-9][0-9]*$ ]] || {
+    echo 'STOP: publish a production forecast before testing persistence.'
+    exit 1
+  }
+
+  a05_rows() {
+    a05_sql -v "run_id=$a05_run" <<'SQL'
+SELECT run_id, status, accepted_cells, rejected_cells
+FROM public.ingestion_runs WHERE run_id = :'run_id';
+SELECT count(*), encode(sha256(convert_to(
+    coalesce(string_agg(to_jsonb(w)::text, E'\n'
+                       ORDER BY city_id, variable_id, valid_at), ''),
+    'UTF8'
+)), 'hex')
+FROM public.weather_values AS w WHERE last_seen_run_id = :'run_id';
+SQL
+  }
+
+  a05_files() {
+    find artifacts/raw/source=forecast -type f \
+      -path "*/run_id=$a05_run/*" -print0 |
+      LC_ALL=C sort -z | xargs -0 -r sha256sum -- || return 1
+    sha256sum "artifacts/manifests/forecast-$a05_run.json"
+  }
+
+  a05_rows_before="$(a05_rows)"
+  a05_files_before="$(a05_files)"
+  [[ "$a05_files_before" == *'/response.bin'* ]]
+  printf 'Before restart:\n%s\n' "$a05_rows_before"
+
+  sudo bash scripts/stop-local.sh
+  test "$(sudo docker inspect --format '{{.State.Running}}' swm-db)" = false
+  sudo bash scripts/start-local.sh --db-only </dev/null
+
+  a05_rows_after="$(a05_rows)"
+  a05_files_after="$(a05_files)"
+  printf 'After restart:\n%s\n' "$a05_rows_after"
+  test "$a05_rows_before" = "$a05_rows_after"
+  test "$a05_files_before" = "$a05_files_after"
+  echo 'PASS A05: row counts, row hash, raw files, and manifest match after restart.'
+)
+```
+
+Reproduction verification
+-------------------------
+Both documented command blocks passed Bash syntax checks. The documented
+persistence block ran successfully against production forecast run 3.
+
+Before and after restart: published, 576 accepted, 0 rejected, 576 rows.
+Row SHA-256: f77ba71e6238645d8d9c6a9e77d033817b7ca7c8b7f5428c885e4fb250d07bb0
+The raw files and manifest also matched before and after the restart.
