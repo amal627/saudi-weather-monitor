@@ -96,6 +96,7 @@ Formula: (30.0 + 31.0 + 32.0) / 3
 - E-B07-trace.json
 - E-B07-sql.txt
 - E-B07-verification.txt
+- E-B07-T14-reproduction.md
 - E-B07-synthetic-archive/
 
 The archive contains eight raw responses, eight request
@@ -131,7 +132,7 @@ records and eight response metadata records.
   was used for this verification.
 - Concurrent publication during snapshot capture was not
   exercised by the B07 end-to-end test.
-- Formal A03 approval was not independently confirmed.
+- A03 approval is documented in the team record at commit 6f3c284, as confirmed by the reviewer.
 - Final interface coordination with Member D remains pending.
 - Independent reviewer reproduction remains pending.
 
