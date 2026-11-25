@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# A05 starts one collection on request. The hourly loop is added in A06.
+# Preserve the one-cycle default and start periodic collection explicitly.
 mode="${1:---collect-once}"
 case "$mode" in
-    --collect-once|--db-only) ;;
+    --collect-once|--collect-loop|--db-only) ;;
     --help|-h)
-        printf '%s\n' 'Usage: scripts/start-local.sh [--collect-once | --db-only]'
+        printf '%s\n' 'Usage: scripts/start-local.sh [--collect-once | --collect-loop | --db-only]'
         exit 0
         ;;
     *) printf 'Unknown option: %s\n' "$mode" >&2; exit 2 ;;
@@ -277,21 +277,32 @@ require_password "$collector_password" 'DB_PASSWORD (.env.collector) or SWM_WRIT
 collector_options=()
 for key in FORECAST_HOURS HTTP_CONNECT_TIMEOUT_SECONDS HTTP_READ_TIMEOUT_SECONDS \
     MAX_HTTP_ATTEMPTS API_INTERNAL_DAILY_BUDGET API_INTERNAL_HOURLY_BUDGET \
-    ALERT_VARIABLE_ID ALERT_THRESHOLD_C; do
+    ALERT_VARIABLE_ID ALERT_THRESHOLD_C COLLECTION_INTERVAL_SECONDS; do
     value="$(setting .env.collector "$key")"
     if [[ -n "$value" ]]; then
         collector_options+=(--env "$key=$value")
     fi
 done
 
-DB_PASSWORD="$collector_password" start_app_container swm-collector \
+collector_name=swm-collector
+if [[ "$mode" == --collect-loop ]]; then
+    collector_name=swm-collector-loop
+    collector_options+=(--stop-timeout 120)
+fi
+
+DB_PASSWORD="$collector_password" start_app_container "$collector_name" \
     --env DB_PASSWORD --env DB_HOST=swm-db --env DB_NAME=swm --env DB_USER=swm_writer \
     --env RUN_MODE=production "${collector_options[@]}" \
     --mount "type=bind,src=$artifacts,dst=/data" "$app_image" \
-    python -m weather_project.cli collect-once
-collector_exit="$(docker wait swm-collector)"
-docker logs --tail 40 swm-collector
-[[ "$collector_exit" == 0 ]] || fail "Collection exited with status $collector_exit."
+    python -m weather_project.cli "${mode#--}"
+if [[ "$mode" == --collect-once ]]; then
+    collector_exit="$(docker wait "$collector_name")"
+    docker logs --tail 40 "$collector_name"
+    [[ "$collector_exit" == 0 ]] || fail "Collection exited with status $collector_exit."
+else
+    running "$collector_name" || fail "Collector stopped. Check docker logs $collector_name."
+    printf 'Follow the collector with docker logs -f %s.\n' "$collector_name"
+fi
 
 if [[ ! -f dashboard/app.py ]]; then
     printf '%s\n' 'Dashboard pending D03 (dashboard/app.py).'

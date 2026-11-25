@@ -1,0 +1,72 @@
+E-A06 — Hourly collector and recovery
+Started at 2026-11-25T10:20:30.324+00:00 (UTC)
+T16 uses synthetic forecast responses and isolated PostgreSQL on port 55436.
+
+Implementation file SHA-256
+07442c5acc819ef907795dc5b34b0cbca6da495a2aec781be7f356621215d51f  src/weather_project/runtime.py
+ffac8d0062102bc0670a34d23b11f64cb2bcd5e0b3ced18a68ab1ed1a646e824  src/weather_project/cli.py
+cd3feb2f628e78fabcb39200fb59eca357c20797f4262a3e779aae02c8c2d34c  src/weather_project/clients.py
+bf36faf6a0f35ce5560cd8574777d526414804d11c04b7832ed3771542caf432  src/weather_project/db.py
+2c09e1cdae90c659418ce2c22eb79b76744224f095c5c1e39874b3dbe859c624  scripts/start-local.sh
+2a0bbaf83a6c04b0c04b5601b166e097fa688efb79187c0f19fa51115ebcd913  scripts/stop-local.sh
+74928be947b5062d5209e6ed9cad7a5370ae533060bbb2474a33ca39d9d23733  tests/test_runtime.py
+a9bd54a4a1e46c49bf85e26b4598006ceac0134edf2926a8b4c7e7db6252ae3d  docs/operations.md
+
+CLI check
+[2026-11-25T10:20:30.324+00:00] Started
+[2026-11-25T10:20:30.533+00:00] usage: python -m weather_project.cli collect-loop [-h]
+[2026-11-25T10:20:30.533+00:00]
+[2026-11-25T10:20:30.533+00:00] options:
+[2026-11-25T10:20:30.533+00:00]   -h, --help  show this help message and exit
+[2026-11-25T10:20:30.594+00:00] Exit code 0
+
+T16 — command block from docs/operations.md
+[2026-11-25T10:20:30.594+00:00] Started
+[2026-11-25T10:20:33.491+00:00] CREATE TABLE
+[2026-11-25T10:20:33.495+00:00] CREATE TABLE
+[2026-11-25T10:20:33.500+00:00] CREATE TABLE
+[2026-11-25T10:20:33.506+00:00] CREATE TABLE
+[2026-11-25T10:20:33.625+00:00] INSERT 0 3
+[2026-11-25T10:20:34.727+00:00] ....fetch: run 2 active; manual and scheduled contenders sent 0 requests
+[2026-11-25T10:20:35.061+00:00] fetch: run 2 abandoned; run 3 published 576; previous publication and rows intact after interruption
+[2026-11-25T10:20:35.061+00:00] fetch: duplicate scheduled slot sent 0 requests
+[2026-11-25T10:20:35.735+00:00] write: run 4 active; manual and scheduled contenders sent 0 requests
+[2026-11-25T10:20:35.999+00:00] write: run 4 abandoned; run 5 published 576; previous publication and rows intact after interruption
+[2026-11-25T10:20:35.999+00:00] write: duplicate scheduled slot sent 0 requests
+[2026-11-25T10:20:36.006+00:00] .
+[2026-11-25T10:20:36.006+00:00] 5 passed in 2.22s
+[2026-11-25T10:20:36.566+00:00] Exit code 0
+
+Project regression suite
+[2026-11-25T10:20:36.567+00:00] Started
+[2026-11-25T10:20:37.157+00:00] .................ssssssssssssssss......ssssssssssss...........................s.................................                           [100%]
+[2026-11-25T10:20:37.159+00:00] =========================== short test summary info ============================
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:166: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:178: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:193: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:237: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:304: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:338: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:358: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:378: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:390: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:406: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:422: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:436: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:448: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:476: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_database.py:523: Explicit B04 integration opt-in required
+[2026-11-25T10:20:37.159+00:00] SKIPPED [1] tests/test_publication.py:80: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [1] tests/test_publication.py:331: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [2] tests/test_publication.py:391: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [4] tests/test_publication.py:654: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [1] tests/test_publication.py:896: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [1] tests/test_publication.py:1060: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [2] tests/test_publication.py:1230: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [1] tests/test_publication.py:1301: B05 integration tests require explicit opt-in
+[2026-11-25T10:20:37.160+00:00] SKIPPED [1] tests/test_runtime.py:217: Set SWM_A06_TEST_DSN for the isolated PostgreSQL T16 tests
+[2026-11-25T10:20:37.160+00:00] 83 passed, 29 skipped, 6 subtests passed in 0.44s
+[2026-11-25T10:20:37.315+00:00] Exit code 0
+
+T16 verified zero requests from contenders, preservation of the previous
+publication during interruption, and a complete publication after recovery.

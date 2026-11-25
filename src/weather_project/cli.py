@@ -3,9 +3,11 @@
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 from datetime import datetime, timezone
+from math import isfinite
 from pathlib import Path
 
 import psycopg
@@ -14,6 +16,7 @@ from .bootstrap import bootstrap_cities
 from .clients import RequestDeferred
 from .collector import collect_once, forecast_status
 from .db import CollectorBusyError
+from .runtime import collect_scheduled, run_loop
 from .settings import load_settings
 
 
@@ -94,17 +97,23 @@ def _runtime_connection(root: Path, *, is_test: bool, read_only: bool):
     )
 
 
-def _run_collection(root: Path) -> dict:
-    settings = load_settings(project_root=root)
-    if settings.run_mode == "test":
-        raise ValueError("Use the test harness with an injected HTTP session in test mode")
+def _collection_options():
     if os.environ.get("ALERT_VARIABLE_ID", "1") != "1":
         raise ValueError("The project heat threshold applies to variable ID 1")
     try:
         threshold = float(os.environ.get("ALERT_THRESHOLD_C", "40"))
     except ValueError as exc:
         raise ValueError("ALERT_THRESHOLD_C must be numeric") from exc
+    if not isfinite(threshold):
+        raise ValueError("ALERT_THRESHOLD_C must be finite")
+    return threshold
 
+
+def _run_collection(root: Path) -> dict:
+    settings = load_settings(project_root=root)
+    if settings.run_mode == "test":
+        raise ValueError("Use the test harness with an injected HTTP session in test mode")
+    threshold = _collection_options()
     revision = _code_revision(root)
     with _runtime_connection(root, is_test=False, read_only=False) as conn:
         return collect_once(
@@ -114,6 +123,47 @@ def _run_collection(root: Path) -> dict:
             code_revision=revision,
             alert_threshold_c=threshold,
         )
+
+
+def _run_loop(root: Path) -> None:
+    settings = load_settings(project_root=root)
+    if settings.run_mode == "test":
+        raise ValueError("Use the test harness with an injected HTTP session in test mode")
+    threshold = _collection_options()
+    revision = _code_revision(root)
+    try:
+        interval = int(os.environ.get("COLLECTION_INTERVAL_SECONDS", "3600"))
+    except ValueError as exc:
+        raise ValueError("COLLECTION_INTERVAL_SECONDS must be an integer") from exc
+
+    stop = False
+
+    def request_stop(_signum, _frame):
+        nonlocal stop
+        stop = True
+
+    event_path = settings.artifacts_dir / "logs" / "collector-loop.jsonl"
+    event_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def emit(event):
+        line = json.dumps(event, default=_json_timestamp)
+        with event_path.open("a", encoding="utf-8") as log:
+            log.write(line + "\n")
+        print(line, flush=True)
+
+    def cycle(started_at):
+        with _runtime_connection(root, is_test=False, read_only=False) as conn:
+            return collect_scheduled(
+                conn, settings, project_root=root, code_revision=revision,
+                started_at=started_at, alert_threshold_c=threshold, emit=emit,
+            )
+
+    previous = {sig: signal.signal(sig, request_stop) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        run_loop(cycle, lambda: stop, emit, interval_seconds=interval)
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def _read_status(root: Path) -> dict:
@@ -139,6 +189,9 @@ def main(argv: list[str] | None = None) -> int:
         "collect-once", help="Collect and publish one forecast cycle"
     )
     commands.add_parser(
+        "collect-loop", help="Collect forecasts hourly until stopped"
+    )
+    commands.add_parser(
         "status", help="Show the latest forecast attempt and publication"
     )
     args = parser.parse_args(argv)
@@ -149,6 +202,9 @@ def main(argv: list[str] | None = None) -> int:
             result = _bootstrap()
         elif args.command == "collect-once":
             result = _run_collection(root)
+        elif args.command == "collect-loop":
+            _run_loop(root)
+            return 0
         else:
             result = _read_status(root)
     except CollectorBusyError:
