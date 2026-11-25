@@ -10,7 +10,8 @@
 - Acceptance test: T14
 - Rubric alignment: R4, R6, P2, P3
 - Implementation status: Completed
-- Independent review status: Pending
+- Independent T14 reproduction: PASS (Amal Mustafa).
+- Package review by Alaa: Pending.
 - Approval status: Pending
 
 ## 2. Implementation scope
@@ -97,6 +98,7 @@ Formula: (30.0 + 31.0 + 32.0) / 3
 - E-B07-sql.txt
 - E-B07-verification.txt
 - E-B07-T14-reproduction.md
+- B07-T14-amal.log
 - E-B07-synthetic-archive/
 
 The archive contains eight raw responses, eight request
@@ -134,7 +136,10 @@ records and eight response metadata records.
   exercised by the B07 end-to-end test.
 - A03 approval is documented in the team record at commit 6f3c284, as confirmed by the reviewer.
 - Final interface coordination with Member D remains pending.
-- Independent reviewer reproduction remains pending.
+- Amal Mustafa independently reproduced T14 successfully.
+- Independent tested commit: 97de7c57101e85e88f618afc5ffe04d592e20665.
+- Independent test result: 1 passed in 0.44s.
+- Independent test evidence: B07-T14-amal.log.
 
 ## 9. Reviewer decision
 
@@ -162,4 +167,5 @@ Approval: Not yet granted.
 - Reproduction instructions: E-B07-T14-reproduction.md.
 - Retest used the existing isolated PostgreSQL container.
 - Fresh container provisioning was not repeated during this retest.
-- Independent review and final approval remain pending.
+- Independent T14 reproduction by Amal: PASS.
+- Package review by Alaa and final approval remain pending.
