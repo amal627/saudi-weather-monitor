@@ -16,6 +16,7 @@ from .bootstrap import bootstrap_cities
 from .clients import RequestDeferred
 from .collector import collect_once, forecast_status
 from .db import CollectorBusyError
+from .demo_invalid import run_demo_invalid
 from .runtime import collect_scheduled, run_loop
 from .settings import load_settings
 
@@ -194,6 +195,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "status", help="Show the latest forecast attempt and publication"
     )
+    demo = commands.add_parser(
+        "demo-invalid", help="Publish the synthetic T06 humidity case"
+    )
+    demo.add_argument("--target", choices=("test",), required=True)
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[2]
 
@@ -205,6 +210,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "collect-loop":
             _run_loop(root)
             return 0
+        elif args.command == "demo-invalid":
+            if os.environ.get("RUN_MODE") != "test" or os.environ.get("DB_NAME") != "swm_test":
+                raise ValueError("demo-invalid requires RUN_MODE=test and DB_NAME=swm_test")
+            settings = load_settings(project_root=root)
+            revision = _code_revision(root)
+            with _runtime_connection(root, is_test=True, read_only=False) as conn:
+                result = run_demo_invalid(conn, settings, root, revision)
         else:
             result = _read_status(root)
     except CollectorBusyError:
