@@ -1,0 +1,130 @@
+{
+  "accepted_cells": 575,
+  "b04_batch_sha256": "a96df51c7765365da2d6af72f3f120c1381920f14533378bff2a2c2e213191b8",
+  "b05_batch_sha256": "d4fea3823f8f1fa3b9c8b6857216bd2a79c337a34213346d447b5e953a9bb23b",
+  "changed_cells": 0,
+  "cities": [
+    {
+      "accepted_cells": 143,
+      "attempt_metadata_paths": [
+        "raw/run_id=10/104515/response-meta.json"
+      ],
+      "city_id": 104515,
+      "city_name": "Makkah",
+      "expected_cells": 144,
+      "metadata_path": "raw/run_id=10/104515/response-meta.json",
+      "raw_path": "raw/run_id=10/104515/response.json",
+      "raw_sha256": "723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd",
+      "rejected_cells": 1,
+      "requested_coordinates": {
+        "latitude": 21.42664,
+        "longitude": 39.82563
+      },
+      "retrieved_at_utc": "2026-01-01T00:15:00+00:00",
+      "returned_coordinates": {
+        "latitude": 21.43664,
+        "longitude": 39.835629999999995
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/run_id=10/105343/response-meta.json"
+      ],
+      "city_id": 105343,
+      "city_name": "Jeddah",
+      "expected_cells": 144,
+      "metadata_path": "raw/run_id=10/105343/response-meta.json",
+      "raw_path": "raw/run_id=10/105343/response.json",
+      "raw_sha256": "6644a185c5eb8953761f68f61ca29c0cd45bb480d7b3b6272ae2fe213eb7d304",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 21.49012,
+        "longitude": 39.18624
+      },
+      "retrieved_at_utc": "2026-01-01T00:15:00+00:00",
+      "returned_coordinates": {
+        "latitude": 21.500120000000003,
+        "longitude": 39.196239999999996
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/run_id=10/108410/response-meta.json"
+      ],
+      "city_id": 108410,
+      "city_name": "Riyadh",
+      "expected_cells": 144,
+      "metadata_path": "raw/run_id=10/108410/response-meta.json",
+      "raw_path": "raw/run_id=10/108410/response.json",
+      "raw_sha256": "73e2fc1a3ce98c9963c6b54e42d18a00edfcee67c128cabe888246a2bdfdea7a",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 24.68773,
+        "longitude": 46.72185
+      },
+      "retrieved_at_utc": "2026-01-01T00:15:00+00:00",
+      "returned_coordinates": {
+        "latitude": 24.69773,
+        "longitude": 46.73185
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/run_id=10/110336/response-meta.json"
+      ],
+      "city_id": 110336,
+      "city_name": "Dammam",
+      "expected_cells": 144,
+      "metadata_path": "raw/run_id=10/110336/response-meta.json",
+      "raw_path": "raw/run_id=10/110336/response.json",
+      "raw_sha256": "decb86e767d9c493dcbd96f9bbd5953f2a35457c5cd29262810b60bc536c8b7b",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 26.43442,
+        "longitude": 50.10326
+      },
+      "retrieved_at_utc": "2026-01-01T00:15:00+00:00",
+      "returned_coordinates": {
+        "latitude": 26.44442,
+        "longitude": 50.11326
+      }
+    }
+  ],
+  "code_revision": "b05-integration",
+  "config_hash": "c196cf907649ad6df063f18a620d72631951978b03b7cb70f4c8c360dbe08195",
+  "config_snapshot": {
+    "fixture": "humidity-150"
+  },
+  "expected_cells": 576,
+  "finished_at": "2026-11-26T08:00:21.528888+00:00",
+  "inserted_cells": 0,
+  "is_test": true,
+  "kind": "forecast",
+  "manifest_path": "manifests/forecast-10.json",
+  "published_at": "2026-11-26T08:00:21.528888+00:00",
+  "quarantine": [
+    {
+      "city_id": 104515,
+      "error_code": "humidity_out_of_range",
+      "error_message": "1 validation error for ValueCell\n  Value error, humidity_out_of_range [type=value_error, input_value={'city_id': 104515, 'vari...y_2m/7', 'run_id': '10'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "is_test": true,
+      "json_pointer": "/hourly/relative_humidity_2m/7",
+      "raw_path": "raw/run_id=10/104515/response.json",
+      "raw_sha256": "723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd",
+      "raw_value": 150,
+      "run_id": "10",
+      "valid_at_utc": "2026-01-01T07:00:00Z",
+      "variable_id": 2
+    }
+  ],
+  "reference_hour": "2026-01-01T00:00:00+00:00",
+  "rejected_cells": 1,
+  "request_count": 4,
+  "run_id": 10,
+  "started_at": "2026-01-01T00:15:00+00:00",
+  "status": "published_with_quarantine",
+  "unchanged_cells": 575
+}

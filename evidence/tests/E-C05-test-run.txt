@@ -1,0 +1,206 @@
+C05 test run | commit 8f52358900b3c9cede44345bb5df7ff75bac92e7
+Started UTC: 2026-11-26T08:00:15Z
+PostgreSQL: 17.12 (Debian 17.12-1.pgdg12+1)
+Database: swm_test on 127.0.0.1:32769
+
+=== Unit tests: mocked HTTP and validation ===
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/wasan_t42rki1666wasan/.venvs/swm-c05/bin/python
+rootdir: /home/wasan_t42rki1666wasan/swm-c05-work
+collecting ... collected 68 items / 1 deselected / 67 selected
+
+tests/test_clients.py::CollectorClientTests::test_400_is_archived_without_retry PASSED
+tests/test_clients.py::CollectorClientTests::test_503_then_success_archives_both_attempts PASSED
+tests/test_clients.py::CollectorClientTests::test_daily_budget_survives_an_hourly_window_change PASSED
+tests/test_clients.py::CollectorClientTests::test_failed_request_counts_toward_hourly_budget PASSED
+tests/test_clients.py::CollectorClientTests::test_long_retry_after_persists_for_a_new_client PASSED
+tests/test_clients.py::CollectorClientTests::test_short_retry_after_waits_and_retries PASSED
+tests/test_clients.py::CollectorClientTests::test_timeout_stops_after_three_attempts PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_boolean_timestamp PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_c01_baseline_fixture PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_c01_missing_array_fixture PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_c01_timestamp_gap_fixture PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_c01_wrong_units_fixture PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_integer_humidity_is_allowed_structurally PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_missing_array PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_missing_returned_coordinates_is_allowed PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_null_value_is_allowed_structurally PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_out_of_range_timestamp PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_real_makkah_a02_sample PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_returned_coordinates_are_preserved_separately PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_timestamp_gap PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_valid_envelope PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_wrong_city_coordinates PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_wrong_time_unit PASSED
+tests/test_schemas.py::TestForecastEnvelope::test_wrong_units PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_boolean PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_humidity_above_100 PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_negative_humidity PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_non_finite PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_null PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_text PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_unknown_city PASSED
+tests/test_quality.py::TestValueCellQuality::test_reject_wrong_unit PASSED
+tests/test_quality.py::TestValueCellQuality::test_valid_humidity PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_existing_quarantine_file_is_not_overwritten PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_production_data_cannot_be_written_to_test PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_production_rejection_happens_before_any_write PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_quarantine_does_not_modify_raw_file PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_quarantine_records_are_saved_to_jsonl PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_test_data_cannot_be_written_to_production PASSED
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='run_id')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='unit')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='retrieved_at_utc')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='raw_path')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='raw_sha256')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity SUBPASSED(field='json_pointer')
+tests/test_quality.py::TestQuarantineIsolation::test_validate_cells_quarantines_invalid_humidity PASSED
+tests/test_quality.py::TestFlattenCells::test_json_pointers_are_correct PASSED
+tests/test_quality.py::TestFlattenCells::test_preserves_provenance PASSED
+tests/test_quality.py::TestFlattenCells::test_produces_144_cells PASSED
+tests/test_quality.py::TestFlattenCells::test_rejects_mismatched_array_length PASSED
+tests/test_quality.py::TestFlattenCells::test_rejects_missing_raw_provenance PASSED
+tests/test_quality.py::TestFlattenCells::test_variable_ids_are_correct PASSED
+tests/test_quality.py::TestSchemaExport::test_exports_all_quality_schemas PASSED
+tests/test_transform.py::test_complete_batch_has_576_cells PASSED
+tests/test_transform.py::test_every_cell_matches_raw_source PASSED
+tests/test_transform.py::test_precision_and_integer_humidity PASSED
+tests/test_transform.py::test_geographic_join_and_grid_separation PASSED
+tests/test_transform.py::test_invalid_humidity_is_quarantined PASSED
+tests/test_transform.py::test_missing_city_fails_batch PASSED
+tests/test_transform.py::test_missing_city_reference_fails_batch PASSED
+tests/test_transform.py::test_mismatched_city_reference_fails_batch PASSED
+tests/test_transform.py::test_structural_fault_fails_batch[short_array] PASSED
+tests/test_transform.py::test_structural_fault_fails_batch[missing_array] PASSED
+tests/test_transform.py::test_structural_fault_fails_batch[wrong_unit] PASSED
+tests/test_transform.py::test_structural_fault_fails_batch[time_gap] PASSED
+tests/test_transform.py::test_raw_hash_mismatch_fails_batch PASSED
+tests/test_transform.py::test_test_archive_cannot_be_used_as_production PASSED
+tests/test_transform.py::test_naive_reference_hour_is_rejected PASSED
+tests/test_transform.py::test_non_hour_reference_is_rejected PASSED
+tests/test_runtime.py::test_loop_does_not_replay_missed_hours PASSED
+tests/test_runtime.py::test_loop_respects_saved_retry_deadline PASSED
+tests/test_runtime.py::test_stop_during_wait_does_not_start_another_cycle PASSED
+tests/test_runtime.py::test_budget_pause_and_attempt_count_survive_new_instance PASSED
+
+============= 67 passed, 1 deselected, 6 subtests passed in 0.61s ==============
+
+=== PostgreSQL integration: T01–T07 and T09 ===
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/wasan_t42rki1666wasan/.venvs/swm-c05/bin/python
+rootdir: /home/wasan_t42rki1666wasan/swm-c05-work
+collecting ... collected 13 items
+
+tests/test_database.py::test_same_acquisition_replay T02 run_id=1, replayed=True, counters=(0, 0, 0)
+T02 SQL before: rows=576, sha256=34140bb7c7e4c3302b8b181122d748e3bbf09a7d7e37eee41997e4d5040ab30d
+T02 SQL after: rows=576, sha256=34140bb7c7e4c3302b8b181122d748e3bbf09a7d7e37eee41997e4d5040ab30d
+PASSED
+tests/test_database.py::test_one_changed_value T03 Changed runs: 2 3 (0, 1, 575)
+T03 SQL BEFORE: (30.0, 2, 2, 2, datetime.datetime(2026, 1, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')), datetime.datetime(2026, 1, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')))
+T03 SQL AFTER: (32.0, 2, 3, 3, datetime.datetime(2026, 1, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')), datetime.datetime(2026, 1, 1, 0, 20, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')), datetime.datetime(2026, 1, 1, 0, 20, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC')))
+T03 Temperature increase: 2.0
+T03 Total cells: 576
+T03 last_seen advanced: 576
+T03 last_changed advanced: 1
+T03 last_changed preserved: 575
+T03 first_seen preserved: 576
+PASSED
+tests/test_database.py::test_new_acquisition_same_values T04 Unchanged runs: 4 5 (0, 0, 576)
+T04 Total cells: 576
+T04 last_seen advanced: 576
+T04 last_changed preserved: 576
+T04 first_seen preserved: 576
+PASSED
+tests/test_database.py::test_shifted_window T05 Shifted run: 7 (12, 0, 564)
+T05 Historical keys: 588
+T05 Current keys: 576
+T05 First hour UTC: 2026-01-01T01:00:00+00:00
+T05 Last hour UTC: 2026-01-03T00:00:00+00:00
+PASSED
+tests/test_publication.py::test_full_atomic_publication T01 SQL run_id=8, cells=576, city_hours=192, cities=4, utc_hours=48
+B05 BASELINE: published, expected=576, accepted=576, rejected=0, inserted=576
+PASSED
+tests/test_publication.py::test_t06_scalar_rejection[humidity-150] T06 humidity-150 quarantine evidence:
+  error_code=humidity_out_of_range
+  city_id=104515
+  variable_id=2
+  valid_at_utc=2026-01-01T07:00:00Z
+  json_pointer=/hourly/relative_humidity_2m/7
+  raw_value=150
+  raw_path=raw/run_id=10/104515/response.json
+  Quarantined cell provenance: VERIFIED
+T06 humidity-150: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
+PASSED
+tests/test_publication.py::test_t06_scalar_rejection[null-value] T06 null-value quarantine evidence:
+  error_code=invalid_numeric_type
+  city_id=104515
+  variable_id=1
+  valid_at_utc=2026-01-01T00:00:00Z
+  json_pointer=/hourly/temperature_2m/0
+  raw_value=None
+  raw_path=raw/run_id=12/104515/response.json
+  Quarantined cell provenance: VERIFIED
+T06 null-value: published_with_quarantine, expected=576, accepted=575, rejected=1, inserted=0, changed=0, unchanged=575, current=575, stale_excluded=1
+PASSED
+tests/test_publication.py::test_t07_structural_failure[missing-array] T07 missing-array failure audit:
+  error_code=invalid_envelope_structure
+  field_path=$.hourly.relative_humidity_2m
+  city_id=104515
+  raw_path=raw/run_id=14/104515/response.json
+  raw_sha256=8babdd54f0ecb5c172c9b5ed92b29eae8464c0ace60dbf4b83472bd3c6c64bf8
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 missing-array: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+PASSED
+tests/test_publication.py::test_t07_structural_failure[wrong-units] T07 wrong-units failure audit:
+  error_code=wrong_unit
+  field_path=$.hourly_units.temperature_2m
+  city_id=104515
+  raw_path=raw/run_id=16/104515/response.json
+  raw_sha256=b85f54130e2eb5e1ba47ca0e143ee7b4f66a32d78e92cdb38c64a7872fa5cdf5
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 wrong-units: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+PASSED
+tests/test_publication.py::test_t07_structural_failure[timestamp-gap] T07 timestamp-gap failure audit:
+  error_code=wrong_array_length
+  field_path=$.hourly.time
+  city_id=104515
+  raw_path=raw/run_id=18/104515/response.json
+  raw_sha256=1e67b80a040f4b3705666c31bec7e087b3b68c9c3747610855510dc62262d7ce
+  Raw response provenance: VERIFIED
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 timestamp-gap: failed, error=EnvelopeError, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+PASSED
+tests/test_publication.py::test_t07_structural_failure[timeout] T07 timeout attempt=1, metadata=raw/source=forecast/city=104515/date=2026-01-01/run_id=20/attempt=1/response-meta.json
+T07 timeout attempt=2, metadata=raw/source=forecast/city=104515/date=2026-01-01/run_id=20/attempt=2/response-meta.json
+T07 timeout attempt=3, metadata=raw/source=forecast/city=104515/date=2026-01-01/run_id=20/attempt=3/response-meta.json
+T07 timeout HTTP attempts=3
+Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T07 timeout: failed, error=RequestFailed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+PASSED
+tests/test_publication.py::test_t09_database_rollback Independent connection: VERIFIED
+Previous snapshot: 576 unchanged cells
+Previous publication marker: unchanged
+Failed run: visible, no publication, zero new cells
+T09 database failure: injected after prior writes, full rollback, status=failed, published_at=NULL, new_cells=0, previous_snapshot_preserved=576, previous_publication_unchanged
+PASSED
+tests/test_publication.py::test_t09_export_failure_and_retry T09 export failure: status=published, committed_cells=576, warning_recorded, export=False
+T09 export retry: export=True, warning_cleared, manifest_restored, no_republication, snapshot_unchanged=576
+PASSED
+
+============================== 13 passed in 9.64s ==============================
+Finished UTC: 2026-11-26T08:00:26Z
+Saved test log: /home/wasan_t42rki1666wasan/swm-c05-results/E-C05-test-run-AlFwoi.txt
