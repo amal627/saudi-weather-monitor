@@ -26,9 +26,20 @@
 - Rows from another run are rejected.
 - A simulated PostgreSQL error (published-run, latest-attempt and view query) becomes
   `DashboardReadError`, and the transaction is rolled back and closed.
-- T17 stops before `INSERT` when the reader is not on `swm_test`.
+- T17 stops before `INSERT` when the reader is not on `swm_test` or has the
+  `INSERT` privilege.
 
 **T10 — consistent snapshot**
+
+Both fixture runs are `is_test = TRUE` and exist only in `swm_test`.
+
+The dashboard path and the B06 views select real runs only (`is_test = FALSE`), and
+this stays unchanged. For the test, the script builds temporary copies of the views in
+schema `d02_test_views` from `sql/003_views.sql`, changing only the schema and the
+`is_test` filter, and points the provider's queries at them. The schema is dropped
+afterwards. The check also asserts that the unmodified dashboard path returns neither
+test run. So T10 exercises the provider and the view logic from the committed SQL
+file, not the deployed `public` views.
 
 Round A is created, the reader pauses after selecting the published run, and a
 second connection publishes round B (all 576 values + 1).
@@ -48,8 +59,20 @@ asserts `DashboardReadError`, an idle connection, and a successful read afterwar
 
 **T17 — reader permissions**
 
-Asserts `current_user = swm_reader` and `current_database() = swm_test` before
-`INSERT`, then expects SQLSTATE `42501` and no open transaction.
+Asserts, in order: `current_user = swm_reader`, `current_database() = swm_test`,
+`has_table_privilege(current_user, 'public.ingestion_runs', 'INSERT') = false`, and a
+successful read. Then it attempts the `INSERT` and expects SQLSTATE `42501` and no
+open transaction.
+
+## Review the tested version
+
+With the Git bundle sent alongside this folder:
+
+```bash
+git clone D02-member-b-storage.bundle -b member-b-storage d02-review
+cd d02-review
+git checkout <Tested D02 commit from docs/evidence/E-D02-snapshot.txt>
+```
 
 ## Run and record the evidence
 
