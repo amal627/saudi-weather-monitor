@@ -1,6 +1,9 @@
 """D02 unit tests for the consistent read-only dashboard snapshot."""
 
+import importlib.util
 from contextlib import contextmanager
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -20,6 +23,8 @@ class FakeCursor:
 
     def execute(self, statement):
         self.conn.statements.append(" ".join(statement.split()))
+        if self.conn.fail_on == statement:
+            raise self.conn.error
         if statement == dashboard_data.LATEST_PUBLISHED_SQL:
             self.rows = [self.conn.run] if self.conn.run else []
         elif statement == dashboard_data.LATEST_ATTEMPT_SQL:
@@ -49,11 +54,19 @@ class FakeConnection:
         }
         self.statements = []
         self.transaction_closed = False
+        self.transaction_outcome = None
+        self.fail_on = None
+        self.error = None
 
     @contextmanager
     def transaction(self):
         try:
             yield
+        except BaseException:
+            self.transaction_outcome = "rollback"
+            raise
+        else:
+            self.transaction_outcome = "commit"
         finally:
             self.transaction_closed = True
 
@@ -112,21 +125,68 @@ def test_failed_latest_attempt_does_not_replace_last_published_run():
     assert result["latest_attempt"] == failed
 
 
-def test_postgres_error_is_wrapped_and_transaction_is_closed(monkeypatch):
-    psycopg = pytest.importorskip("psycopg")
+class SimulatedPostgresError(Exception):
+    """Stands in for psycopg.Error, so this test needs no database."""
 
-    class FailingCursor(FakeCursor):
-        def execute(self, statement):
-            if statement == dashboard_data.LATEST_ATTEMPT_SQL:
-                raise psycopg.errors.QueryCanceled("simulated PostgreSQL failure")
-            return super().execute(statement)
 
-    class FailingConnection(FakeConnection):
-        def cursor(self, **_):
-            return FailingCursor(self)
+@pytest.mark.parametrize(
+    "failing_sql",
+    [
+        dashboard_data.LATEST_PUBLISHED_SQL,
+        dashboard_data.LATEST_ATTEMPT_SQL,
+        dashboard_data.VIEW_QUERIES["hourly"],
+    ],
+    ids=["published_run_query", "latest_attempt_query", "view_query"],
+)
+def test_postgres_error_is_wrapped_and_transaction_is_closed(
+    monkeypatch, failing_sql
+):
+    monkeypatch.setattr(
+        dashboard_data, "psycopg", SimpleNamespace(Error=SimulatedPostgresError)
+    )
+    conn = FakeConnection(run={"run_id": 17, "status": "published"})
+    conn.fail_on = failing_sql
+    conn.error = SimulatedPostgresError("simulated PostgreSQL failure")
 
-    conn = FailingConnection(run={"run_id": 17, "status": "published"})
-    with pytest.raises(dashboard_data.DashboardReadError, match="Unable to read"):
+    with pytest.raises(
+        dashboard_data.DashboardReadError, match="consistent dashboard snapshot"
+    ) as caught:
         dashboard_data.read_dashboard_snapshot(conn)
 
+    assert caught.value.__cause__ is conn.error
+    assert conn.transaction_outcome == "rollback"
     assert conn.transaction_closed is True
+    # Nothing else is executed after the failing statement.
+    assert conn.statements[-1] == " ".join(failing_sql.split())
+
+
+def test_t17_refuses_wrong_database_before_insert(monkeypatch):
+    pytest.importorskip("psycopg")
+    spec = importlib.util.spec_from_file_location(
+        "verify_d02_postgres",
+        Path(__file__).with_name("verify_d02_postgres.py"),
+    )
+    verify = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verify)
+    statements = []
+
+    class WrongDatabaseReader:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def execute(self, statement):
+            statements.append(statement)
+            value = "swm_reader" if "current_user" in statement else "swm"
+            return SimpleNamespace(fetchone=lambda: (value,))
+
+    monkeypatch.setattr(
+        verify.psycopg, "connect", lambda *a, **k: WrongDatabaseReader()
+    )
+
+    with pytest.raises(RuntimeError, match="must be connected to swm_test"):
+        verify.check_t17("unused-dsn")
+
+    assert not any("INSERT" in statement for statement in statements)
