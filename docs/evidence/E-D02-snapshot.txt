@@ -1,0 +1,55 @@
+D02 — Consistent dashboard snapshot evidence
+
+Implementation
+- Snapshot uses REPEATABLE READ READ ONLY.
+- Latest published forecast and latest attempt are selected separately.
+- Four analytical views are read within the same transaction.
+- Returned view rows are checked against the selected run_id.
+- Dashboard connection enforces DB_USER=swm_reader.
+
+Unit tests
+Command:
+    PYTHONPATH=src pytest -q tests/test_dashboard_snapshot.py
+
+Result: PENDING fresh run against this revised package.
+The previous recorded result (4 passed) predates the added database-error test
+and must not be presented as the current result.
+
+PostgreSQL integration
+Command:
+    PYTHONPATH=src python tests/verify_d02_postgres.py
+
+Environment:
+- PostgreSQL 17 test instance
+- Database must be swm_test
+- Reader role must be swm_reader
+- Credentials are supplied only through D02_ADMIN_DSN and D02_READER_DSN.
+
+T10 checks:
+- A remains the selected run in the in-flight REPEATABLE READ snapshot while B
+  is published concurrently.
+- The next snapshot selects B.
+- All 576 weather cell keys and exact expected values are checked for A and B.
+- All four view row counts are checked.
+- Non-metadata output fields in hourly, city-summary, and daily views must
+  change between A and B, validating exposed analytical indicators.
+
+T17 checks:
+- current_database() == swm_test before attempting INSERT.
+- current_user == swm_reader.
+- SELECT succeeds.
+- INSERT is rejected with SQLSTATE 42501 and rollback is performed.
+
+Database error simulation:
+- Injected psycopg QueryCanceled during the latest-attempt query.
+- Expected public error: DashboardReadError.
+- Expected post-error transaction status: IDLE.
+
+Actual integration output: PENDING.
+Do not copy or infer results from the previous evidence. Append the exact output
+from a successful fresh run here, including PostgreSQL version and all three
+check results.
+
+Commit identity:
+- 85ba3eddc6396b2293000d596000edde4a085dcb is the B06 base commit only.
+- D02 implementation commit: PENDING; record the real hash after git commit.
