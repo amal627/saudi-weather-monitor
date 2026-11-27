@@ -1,18 +1,22 @@
-"""D02 PostgreSQL integration tests: consistent snapshot (T10) and reader permissions (T17)."""
+"""D02 PostgreSQL integration tests: consistent snapshot (T10), DB error handling and reader permissions (T17)."""
 
 from __future__ import annotations
 
 import hashlib
+import json
+import math
 import os
 import threading
 from datetime import datetime, timedelta, timezone
 
 import psycopg
+from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
 from weather_project.dashboard_data import (
     LATEST_PUBLISHED_SQL,
     VIEW_QUERIES,
+    DashboardReadError,
     read_dashboard_snapshot,
 )
 
@@ -29,6 +33,16 @@ VARIABLES = {
     3: ("apparent_temperature", "°C"),
 }
 EXPECTED_CELLS = 4 * 3 * 48
+TEST_DATABASE = "swm_test"
+THRESHOLD_C = 35
+B_INCREMENT = 1.0
+RIYADH = timezone(timedelta(hours=3))
+VIEW_KEYS = {
+    "weather": ("city_id", "variable_id", "valid_at"),
+    "hourly": ("city_id", "variable_id", "valid_at"),
+    "city_summary": ("city_id",),
+    "daily": ("city_id", "variable_id", "local_date"),
+}
 
 
 def required(name):
@@ -38,7 +52,28 @@ def required(name):
     return value
 
 
-def create_run(conn, reference_hour, published_at, started_at):
+def require_test_database(conn, who):
+    """Return current_database(), refusing anything other than swm_test."""
+    database = conn.execute("SELECT current_database()").fetchone()[0]
+    if database != TEST_DATABASE:
+        raise RuntimeError(
+            "{} must be connected to {}, got {}".format(who, TEST_DATABASE, database)
+        )
+    return database
+
+
+def fixture_value(variable_id, hour):
+    """Round A value of one synthetic cell (round B adds B_INCREMENT)."""
+    if variable_id == 1:
+        # Crosses the 35 C threshold inside the next 24 hours in both rounds,
+        # so hot_hours and first_exceedance differ between A and B.
+        return 33.0 + hour / 10
+    if variable_id == 2:
+        return 50.0
+    return 32.0 + hour / 10
+
+
+def create_run(conn, reference_hour, published_at, started_at, inserted, changed):
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -49,7 +84,7 @@ def create_run(conn, reference_hour, published_at, started_at):
                  unchanged_cells, config_snapshot)
             VALUES
                 ('forecast', FALSE, 'published', %s, %s, %s, %s,
-                 %s, %s, 0, %s, 0, 0, %s::jsonb)
+                 %s, %s, 0, %s, %s, 0, %s::jsonb)
             RETURNING run_id
             """,
             (
@@ -59,8 +94,9 @@ def create_run(conn, reference_hour, published_at, started_at):
                 published_at,
                 EXPECTED_CELLS,
                 EXPECTED_CELLS,
-                EXPECTED_CELLS,
-                '{"alert_threshold_c": 35}',
+                inserted,
+                changed,
+                '{{"alert_threshold_c": {}}}'.format(THRESHOLD_C),
             ),
         )
         return cur.fetchone()[0]
@@ -85,12 +121,7 @@ def insert_weather_rows(conn, run_id, reference_hour, retrieved_at):
         for variable_id, (source_key, unit) in VARIABLES.items():
             for hour in range(48):
                 valid_at = reference_hour + timedelta(hours=hour)
-                if variable_id == 1:
-                    value = 30.0 + hour / 10
-                elif variable_id == 2:
-                    value = 50.0
-                else:
-                    value = 32.0 + hour / 10
+                value = fixture_value(variable_id, hour)
 
                 raw_path = "synthetic://D02/A/{}/{}/{}".format(
                     city_id, variable_id, hour
@@ -171,23 +202,7 @@ class PausingConnection:
         )
 
 
-def expected_weather_values(reference_hour, increment=0.0):
-    expected = {}
-    for city_id, _name, _lat, _lon in CITY_ROWS:
-        for variable_id in VARIABLES:
-            for hour in range(48):
-                valid_at = reference_hour + timedelta(hours=hour)
-                if variable_id == 1:
-                    value = 30.0 + hour / 10
-                elif variable_id == 2:
-                    value = 50.0
-                else:
-                    value = 32.0 + hour / 10
-                expected[(city_id, variable_id, valid_at)] = value + increment
-    return expected
-
-
-def assert_snapshot(snapshot, expected_run_id, reference_hour, increment=0.0):
+def assert_snapshot(snapshot, expected_run_id):
     selected = snapshot["selected_run"]
     assert selected is not None, "No published run selected"
     assert selected["run_id"] == expected_run_id, (
@@ -209,27 +224,184 @@ def assert_snapshot(snapshot, expected_run_id, reference_hour, increment=0.0):
             )
         )
 
-    assert counts["weather"] == EXPECTED_CELLS, (
-        "Expected {} weather cells, got {}".format(
-            EXPECTED_CELLS, counts["weather"]
-        )
+    attempt = snapshot["latest_attempt"]
+    assert attempt is not None and attempt["run_id"] == expected_run_id, (
+        "latest_attempt is not from run {}: {}".format(expected_run_id, attempt)
     )
-
-    expected = expected_weather_values(reference_hour, increment)
-    actual = {
-        (row["city_id"], row["variable_id"], row["valid_at"]): float(row["value"])
-        for row in snapshot["weather"]
-    }
-    assert actual.keys() == expected.keys(), "Weather cell keys differ from fixture"
-    mismatches = [
-        (key, actual[key], value)
-        for key, value in expected.items()
-        if abs(actual[key] - value) > 1e-8
-    ]
-    assert not mismatches, "Weather values differ from expected fixture: {}".format(
-        mismatches[:5]
-    )
+    assert selected["accepted_cells"] == EXPECTED_CELLS
+    assert selected["rejected_cells"] == 0
     return counts
+
+
+def expected_view_rows(reference_hour, increment):
+    """Expected B06 view values, computed from the fixture and not from the DB."""
+    expected = {name: {} for name in VIEW_KEYS}
+    hours = [reference_hour + timedelta(hours=h) for h in range(48)]
+
+    for city_id, city_name, _, _ in CITY_ROWS:
+        for variable_id, (_, unit) in VARIABLES.items():
+            values = [fixture_value(variable_id, h) + increment for h in range(48)]
+            days = {}
+
+            for hour, valid_at in enumerate(hours):
+                key = (city_id, variable_id, valid_at)
+                expected["weather"][key] = {
+                    "city_name": city_name,
+                    "unit": unit,
+                    "value": values[hour],
+                }
+                expected["hourly"][key] = {
+                    "value": values[hour],
+                    "moving_avg_3h": (
+                        sum(values[hour - 2:hour + 1]) / 3 if hour >= 2 else None
+                    ),
+                    "hourly_change": (
+                        values[hour] - values[hour - 1] if hour >= 1 else None
+                    ),
+                    # All four cities share the same values, so all rank first.
+                    "city_rank": 1,
+                    "moving_avg_coverage": min(hour + 1, 3),
+                    "ranking_coverage": len(CITY_ROWS),
+                    "ranking_complete": True,
+                }
+                local_date = valid_at.astimezone(RIYADH).date()
+                days.setdefault(local_date, []).append(values[hour])
+
+            for local_date, day in days.items():
+                count = len(day)
+                average = sum(day) / count
+                status = "complete" if count == 24 else "partial"
+                expected["daily"][(city_id, variable_id, local_date)] = {
+                    "expected_day_hours": 24,
+                    "expected_window_hours": count,
+                    "available_hours": count,
+                    "daily_coverage_ratio": count / 24,
+                    "window_coverage_ratio": 1.0,
+                    "window_coverage_complete": True,
+                    "full_day_complete": count == 24,
+                    "daily_average": average if count == 24 else None,
+                    "available_hours_average": average,
+                    "daily_status": status,
+                    "daily_max_available": max(day),
+                    "daily_max_status": status,
+                }
+
+        # City summary: temperature only, hours +1 to +24 inclusive.
+        window = [
+            (hours[h], fixture_value(1, h) + increment) for h in range(1, 25)
+        ]
+        hot = [valid_at for valid_at, value in window if value > THRESHOLD_C]
+        expected["city_summary"][(city_id,)] = {
+            "threshold_c": float(THRESHOLD_C),
+            "expected_hours": 24,
+            "available_hours": 24,
+            "coverage_ratio": 1.0,
+            "coverage_complete": True,
+            "threshold_available": True,
+            "hot_hours": len(hot),
+            "first_exceedance": min(hot) if hot else None,
+            "max_temperature": max(value for _, value in window),
+            "max_temperature_status": "complete",
+            "comparable_cities": len(CITY_ROWS),
+            "city_rank": 1,
+        }
+    return expected
+
+
+def assert_view_values(snapshot, reference_hour, increment):
+    """Check every reading and indicator row of one round against the fixture."""
+    checked = {}
+    for name, wanted in expected_view_rows(reference_hour, increment).items():
+        rows = {
+            tuple(row[column] for column in VIEW_KEYS[name]): row
+            for row in snapshot[name]
+        }
+        assert len(snapshot[name]) == len(rows), name + " has duplicate rows"
+        assert rows.keys() == wanted.keys(), (
+            "{}: expected {} rows, got {} (or different keys)".format(
+                name, len(wanted), len(rows)
+            )
+        )
+        values = 0
+        for key, columns in wanted.items():
+            for column, want in columns.items():
+                got = rows[key][column]
+                if isinstance(want, float):
+                    matches = got is not None and math.isclose(
+                        float(got), want, abs_tol=1e-6
+                    )
+                else:
+                    matches = got == want
+                assert matches, "{} {} {}: expected {}, got {}".format(
+                    name, key, column, want, got
+                )
+                values += 1
+        checked[name] = {"rows": len(rows), "values": values}
+    return checked
+
+
+class FailingCursor:
+    """Replace one view query with SQL that PostgreSQL itself rejects."""
+
+    def __init__(self, cursor):
+        self.cursor = cursor
+
+    def __enter__(self):
+        self.cursor.__enter__()
+        return self
+
+    def __exit__(self, *args):
+        return self.cursor.__exit__(*args)
+
+    def execute(self, statement, *args, **kwargs):
+        if statement == VIEW_QUERIES["hourly"]:
+            statement = "SELECT 1 / 0"
+        return self.cursor.execute(statement, *args, **kwargs)
+
+    def fetchone(self):
+        return self.cursor.fetchone()
+
+    def fetchall(self):
+        return self.cursor.fetchall()
+
+
+class FailingConnection:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def transaction(self):
+        return self.conn.transaction()
+
+    def cursor(self, **kwargs):
+        return FailingCursor(self.conn.cursor(**kwargs))
+
+
+def check_db_error(reader_dsn, expected_run_id):
+    """A real PostgreSQL error mid-snapshot is wrapped and the transaction closed."""
+    with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
+        try:
+            read_dashboard_snapshot(FailingConnection(reader))
+        except DashboardReadError as exc:
+            cause = exc.__cause__
+        else:
+            raise AssertionError("The injected PostgreSQL error was not raised")
+
+        assert isinstance(cause, psycopg.Error), repr(cause)
+        assert cause.sqlstate == "22012", cause.sqlstate
+        closed = reader.info.transaction_status == TransactionStatus.IDLE
+        assert closed, "Transaction still open after the database error"
+
+        # The same connection must be usable again.
+        recovered = read_dashboard_snapshot(reader)
+        assert recovered["selected_run"]["run_id"] == expected_run_id
+
+    return {
+        "result": "PASS",
+        "raised": "DashboardReadError",
+        "sqlstate": cause.sqlstate,
+        "transaction_closed": closed,
+        "same_connection_reused_run_id": recovered["selected_run"]["run_id"],
+    }
 
 
 def check_t10(admin_dsn, reader_dsn):
@@ -243,14 +415,7 @@ def check_t10(admin_dsn, reader_dsn):
 
     try:
         with psycopg.connect(admin_dsn) as admin:
-            database = admin.execute(
-                "SELECT current_database()"
-            ).fetchone()[0]
-            if database != "swm_test":
-                raise RuntimeError(
-                    "Refusing to run fixture against unexpected database: "
-                    + database
-                )
+            require_test_database(admin, "T10 admin")
 
             with admin.cursor() as cur:
                 city_ids = [row[0] for row in CITY_ROWS]
@@ -277,6 +442,8 @@ def check_t10(admin_dsn, reader_dsn):
                 reference_hour,
                 now - timedelta(seconds=2),
                 now - timedelta(minutes=2),
+                inserted=EXPECTED_CELLS,
+                changed=0,
             )
             insert_weather_rows(admin, a_run_id, reference_hour, now)
 
@@ -291,6 +458,9 @@ def check_t10(admin_dsn, reader_dsn):
                     result_box["snapshot_a"] = read_dashboard_snapshot(
                         PausingConnection(reader, snapshot_ready, writer_done)
                     )
+                    result_box["closed_a"] = (
+                        reader.info.transaction_status == TransactionStatus.IDLE
+                    )
             except BaseException as exc:
                 error_box["reader"] = exc
 
@@ -300,6 +470,8 @@ def check_t10(admin_dsn, reader_dsn):
         if not snapshot_ready.wait(30):
             writer_done.set()
             thread.join(30)
+            if "reader" in error_box:
+                raise error_box["reader"]
             raise TimeoutError("Reader did not establish snapshot A")
 
         try:
@@ -310,19 +482,21 @@ def check_t10(admin_dsn, reader_dsn):
                     reference_hour,
                     published_b_at,
                     published_b_at - timedelta(seconds=1),
+                    inserted=0,
+                    changed=EXPECTED_CELLS,
                 )
                 with admin.cursor() as cur:
                     cur.execute(
                         """
                         UPDATE public.weather_values
-                        SET value = value + 1,
+                        SET value = value + %s,
                             last_seen_run_id = %s,
                             last_changed_run_id = %s,
                             last_seen_at = %s,
                             last_changed_at = %s
                         WHERE first_seen_run_id = %s
                         """,
-                        (b_run_id, b_run_id, published_b_at,
+                        (B_INCREMENT, b_run_id, b_run_id, published_b_at,
                          published_b_at, a_run_id),
                     )
                     updated = cur.rowcount
@@ -341,54 +515,62 @@ def check_t10(admin_dsn, reader_dsn):
         if "reader" in error_box:
             raise error_box["reader"]
 
+        # Before: snapshot A was read while B got committed; it must be all A.
         snapshot_a = result_box["snapshot_a"]
-        counts_a = assert_snapshot(snapshot_a, a_run_id, reference_hour, 0.0)
+        counts_a = assert_snapshot(snapshot_a, a_run_id)
+        checked_a = assert_view_values(snapshot_a, reference_hour, 0.0)
+        assert result_box["closed_a"], "Reader transaction A is still open"
 
+        # After: the next snapshot must be all B.
         with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
             snapshot_b = read_dashboard_snapshot(reader)
+            closed_b = reader.info.transaction_status == TransactionStatus.IDLE
 
-        counts_b = assert_snapshot(snapshot_b, b_run_id, reference_hour, 1.0)
-
-        # Compare all exposed analytical indicators (not run metadata). This
-        # ensures hourly/daily/city summary metrics actually reflect round B.
-        changed_rows_by_view = {}
-        metadata_fields = {"run_id", "first_seen_run_id", "last_seen_run_id",
-                           "last_changed_run_id", "first_seen_at", "last_seen_at",
-                           "last_changed_at", "retrieved_at"}
-        for name in VIEW_QUERIES:
-            rows_a = snapshot_a[name]
-            rows_b = snapshot_b[name]
-            assert len(rows_a) == len(rows_b), "{} row count changed".format(name)
-            changed = 0
-            for row_a, row_b in zip(rows_a, rows_b):
-                data_a = {k: v for k, v in row_a.items() if k not in metadata_fields}
-                data_b = {k: v for k, v in row_b.items() if k not in metadata_fields}
-                if data_a != data_b:
-                    changed += 1
-            if name != "weather" and changed == 0:
-                raise AssertionError(
-                    "{} indicators did not change between rounds A and B".format(name)
-                )
-            changed_rows_by_view[name] = changed
+        counts_b = assert_snapshot(snapshot_b, b_run_id)
+        checked_b = assert_view_values(snapshot_b, reference_hour, B_INCREMENT)
+        assert closed_b, "Reader transaction B is still open"
         if counts_a != counts_b:
             raise AssertionError(
                 "View row counts changed between complete rounds: "
                 "{} != {}".format(counts_a, counts_b)
             )
 
-        return {
+        def before_after(view, index, columns):
+            return {
+                column: {
+                    "A": snapshot_a[view][index][column],
+                    "B": snapshot_b[view][index][column],
+                }
+                for column in columns
+            }
+
+        first_city = snapshot_a["city_summary"][0]["city_id"]
+        t10 = {
             "result": "PASS",
-            "snapshot_a_run_id": a_run_id,
+            "snapshot_a_run_id": snapshot_a["selected_run"]["run_id"],
             "published_b_run_id": b_run_id,
             "next_snapshot_run_id": snapshot_b["selected_run"]["run_id"],
             "round_a_view_counts": counts_a,
             "round_b_view_counts": counts_b,
-            "round_b_updated_cells": EXPECTED_CELLS,
-            "round_a_value_check": "PASS (576/576 exact)",
-            "round_b_value_check": "PASS (576/576 exact)",
-            "changed_rows_by_view": changed_rows_by_view,
-            "reader_transaction_closed": True,
+            "round_b_updated_cells": updated,
+            "round_a_values_checked": checked_a,
+            "round_b_values_checked": checked_b,
+            "sample_city_id": first_city,
+            "weather_sample": before_after("weather", 0, ["value"]),
+            "hourly_sample": before_after(
+                "hourly", 2, ["value", "moving_avg_3h", "hourly_change"]
+            ),
+            "city_summary_sample": before_after(
+                "city_summary",
+                0,
+                ["hot_hours", "first_exceedance", "max_temperature"],
+            ),
+            "daily_sample": before_after(
+                "daily", 0, ["available_hours_average", "daily_max_available"]
+            ),
+            "reader_transaction_closed": result_box["closed_a"] and closed_b,
         }
+        return {"T10": t10, "DB_ERROR": check_db_error(reader_dsn, b_run_id)}
 
     finally:
         if fixture_created:
@@ -417,16 +599,6 @@ def check_t17(reader_dsn):
         pass
 
     with psycopg.connect(reader_dsn, autocommit=True) as reader:
-        current_database = reader.execute(
-            "SELECT current_database()"
-        ).fetchone()[0]
-        if current_database != "swm_test":
-            raise AssertionError(
-                "T17 connected to database {}, expected swm_test".format(
-                    current_database
-                )
-            )
-
         current_user = reader.execute(
             "SELECT current_user"
         ).fetchone()[0]
@@ -434,6 +606,9 @@ def check_t17(reader_dsn):
             raise AssertionError(
                 "T17 connected as {}, expected swm_reader".format(current_user)
             )
+
+        # Must pass before any write is attempted.
+        current_database = require_test_database(reader, "T17 reader")
 
         read_count = reader.execute(
             "SELECT COUNT(*) FROM public.v_weather_enriched"
@@ -459,6 +634,11 @@ def check_t17(reader_dsn):
             sqlstate = exc.sqlstate
             reader.rollback()
 
+        rollback_performed = (
+            reader.info.transaction_status == TransactionStatus.IDLE
+        )
+        assert rollback_performed, "T17 transaction is still open"
+
         if sqlstate != "42501":
             raise AssertionError(
                 "T17 expected SQLSTATE 42501, got {!r}".format(sqlstate)
@@ -466,79 +646,13 @@ def check_t17(reader_dsn):
 
     return {
         "result": "PASS",
-        "current_database": current_database,
         "current_user": current_user,
+        "current_database": current_database,
         "read_succeeded": True,
         "weather_view_rows_read": read_count,
         "write_rejected": True,
         "sqlstate": sqlstate,
-        "rollback_performed": True,
-    }
-
-
-class ErrorInjectingCursor:
-    def __init__(self, cursor):
-        self.cursor = cursor
-
-    def __enter__(self):
-        self.cursor.__enter__()
-        return self
-
-    def __exit__(self, *args):
-        return self.cursor.__exit__(*args)
-
-    def execute(self, statement, *args, **kwargs):
-        if statement.strip() == " ".join(
-            __import__("weather_project.dashboard_data", fromlist=["LATEST_ATTEMPT_SQL"])
-            .LATEST_ATTEMPT_SQL.split()
-        ):
-            raise psycopg.errors.QueryCanceled("D02 injected database failure")
-        return self.cursor.execute(statement, *args, **kwargs)
-
-    def fetchone(self):
-        return self.cursor.fetchone()
-
-    def fetchall(self):
-        return self.cursor.fetchall()
-
-
-class ErrorInjectingConnection:
-    def __init__(self, conn):
-        self.conn = conn
-
-    def transaction(self):
-        return self.conn.transaction()
-
-    def cursor(self, **kwargs):
-        return ErrorInjectingCursor(self.conn.cursor(**kwargs))
-
-
-def check_database_error(reader_dsn):
-    """Inject a PostgreSQL driver error and verify wrapping and transaction cleanup."""
-    from psycopg.pq import TransactionStatus
-    from weather_project.dashboard_data import DashboardReadError
-
-    with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
-        try:
-            read_dashboard_snapshot(ErrorInjectingConnection(reader))
-        except DashboardReadError as exc:
-            if not isinstance(exc.__cause__, psycopg.Error):
-                raise AssertionError("Database error cause was not preserved")
-        else:
-            raise AssertionError("Injected PostgreSQL error was not handled")
-
-        status = reader.info.transaction_status
-        if status != TransactionStatus.IDLE:
-            raise AssertionError(
-                "Transaction was not closed after database error: {}".format(status)
-            )
-
-    return {
-        "result": "PASS",
-        "injected_error": "QueryCanceled",
-        "wrapped_as": "DashboardReadError",
-        "transaction_status": "IDLE",
-        "transaction_closed": True,
+        "rollback_performed": rollback_performed,
     }
 
 
@@ -550,11 +664,16 @@ def main():
         version = conn.execute("SHOW server_version").fetchone()[0]
         if not version.startswith("17."):
             raise RuntimeError("Expected PostgreSQL 17, got " + version)
+        require_test_database(conn, "Admin")
+    with psycopg.connect(reader_dsn) as conn:
+        require_test_database(conn, "Reader")
 
-    print("PostgreSQL:", version)
-    print("T10:", check_t10(admin_dsn, reader_dsn))
-    print("T17:", check_t17(reader_dsn))
-    print("DB_ERROR_SIMULATION:", check_database_error(reader_dsn))
+    print("PostgreSQL:", version, flush=True)
+    results = check_t10(admin_dsn, reader_dsn)
+    results["T17"] = check_t17(reader_dsn)
+    for name, result in results.items():
+        print(name + ":")
+        print(json.dumps(result, indent=2, default=str))
 
 
 if __name__ == "__main__":
