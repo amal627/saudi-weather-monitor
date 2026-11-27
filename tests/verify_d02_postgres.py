@@ -8,12 +8,14 @@ import math
 import os
 import threading
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import psycopg
 from psycopg.pq import TransactionStatus
 from psycopg.rows import dict_row
 
 from weather_project.dashboard_data import (
+    LATEST_ATTEMPT_SQL,
     LATEST_PUBLISHED_SQL,
     VIEW_QUERIES,
     DashboardReadError,
@@ -34,6 +36,11 @@ VARIABLES = {
 }
 EXPECTED_CELLS = 4 * 3 * 48
 TEST_DATABASE = "swm_test"
+# Temporary copies of the B06 views that select is_test = TRUE runs only.
+TEST_SCHEMA = "d02_test_views"
+VIEWS_SQL = Path(__file__).resolve().parents[1] / "sql" / "003_views.sql"
+REAL_FILTER = "is_test = FALSE"
+TEST_FILTER = "is_test = TRUE"
 THRESHOLD_C = 35
 B_INCREMENT = 1.0
 RIYADH = timezone(timedelta(hours=3))
@@ -83,7 +90,7 @@ def create_run(conn, reference_hour, published_at, started_at, inserted, changed
                  rejected_cells, inserted_cells, changed_cells,
                  unchanged_cells, config_snapshot)
             VALUES
-                ('forecast', FALSE, 'published', %s, %s, %s, %s,
+                ('forecast', TRUE, 'published', %s, %s, %s, %s,
                  %s, %s, 0, %s, %s, 0, %s::jsonb)
             RETURNING run_id
             """,
@@ -150,6 +157,101 @@ def insert_weather_rows(conn, run_id, reference_hour, retrieved_at):
             """,
             rows,
         )
+
+
+def to_test_sql(statement):
+    """Flip the single is_test filter of a provider run query."""
+    assert statement.count(REAL_FILTER) == 1, "Unexpected is_test filter"
+    return statement.replace(REAL_FILTER, TEST_FILTER)
+
+
+def build_fixture_views_sql(source):
+    """B06 view definitions with only the schema and the is_test filter changed."""
+    assert source.count(REAL_FILTER) == 3, (
+        "Expected 3 is_test filters in 003_views.sql, found {}".format(
+            source.count(REAL_FILTER)
+        )
+    )
+    return source.replace(REAL_FILTER, TEST_FILTER).replace(
+        "public.v_", TEST_SCHEMA + ".v_"
+    )
+
+
+def create_test_views(conn):
+    conn.execute("CREATE SCHEMA " + TEST_SCHEMA)
+    conn.execute(build_fixture_views_sql(VIEWS_SQL.read_text(encoding="utf-8")))
+    conn.execute("GRANT USAGE ON SCHEMA {} TO swm_reader".format(TEST_SCHEMA))
+
+
+TEST_QUERIES = {
+    LATEST_PUBLISHED_SQL: to_test_sql(LATEST_PUBLISHED_SQL),
+    LATEST_ATTEMPT_SQL: to_test_sql(LATEST_ATTEMPT_SQL),
+}
+TEST_QUERIES.update(
+    {
+        statement: statement.replace("public.", TEST_SCHEMA + ".")
+        for statement in VIEW_QUERIES.values()
+    }
+)
+
+
+class FixtureSourceCursor:
+    """Point the provider's queries at test runs. Used by this script only."""
+
+    def __init__(self, cursor):
+        self.cursor = cursor
+
+    def __enter__(self):
+        self.cursor.__enter__()
+        return self
+
+    def __exit__(self, *args):
+        return self.cursor.__exit__(*args)
+
+    def execute(self, statement, *args, **kwargs):
+        return self.cursor.execute(
+            TEST_QUERIES.get(statement, statement), *args, **kwargs
+        )
+
+    def fetchone(self):
+        return self.cursor.fetchone()
+
+    def fetchall(self):
+        return self.cursor.fetchall()
+
+
+class FixtureSourceConnection:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def transaction(self):
+        return self.conn.transaction()
+
+    def cursor(self, **kwargs):
+        return FixtureSourceCursor(self.conn.cursor(**kwargs))
+
+
+def check_normal_path(reader_dsn, test_run_ids):
+    """The unmodified dashboard path must not see either published test run."""
+    with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
+        snapshot = read_dashboard_snapshot(reader)
+
+    for key in ("selected_run", "latest_attempt"):
+        run = snapshot[key]
+        assert run is None or run["run_id"] not in test_run_ids, (
+            "Normal dashboard path returned a test run as " + key
+        )
+    for name in VIEW_QUERIES:
+        assert not any(
+            row["run_id"] in test_run_ids for row in snapshot[name]
+        ), "Normal dashboard path returned test rows in " + name
+
+    selected = snapshot["selected_run"]
+    return {
+        "test_runs_excluded": True,
+        "selected_run_id": None if selected is None else selected["run_id"],
+        "view_counts": {name: len(snapshot[name]) for name in VIEW_QUERIES},
+    }
 
 
 class PausingCursor:
@@ -380,7 +482,9 @@ def check_db_error(reader_dsn, expected_run_id):
     """A real PostgreSQL error mid-snapshot is wrapped and the transaction closed."""
     with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
         try:
-            read_dashboard_snapshot(FailingConnection(reader))
+            read_dashboard_snapshot(
+                FailingConnection(FixtureSourceConnection(reader))
+            )
         except DashboardReadError as exc:
             cause = exc.__cause__
         else:
@@ -392,7 +496,7 @@ def check_db_error(reader_dsn, expected_run_id):
         assert closed, "Transaction still open after the database error"
 
         # The same connection must be usable again.
-        recovered = read_dashboard_snapshot(reader)
+        recovered = read_dashboard_snapshot(FixtureSourceConnection(reader))
         assert recovered["selected_run"]["run_id"] == expected_run_id
 
     return {
@@ -412,6 +516,7 @@ def check_t10(admin_dsn, reader_dsn):
     a_run_id = None
     b_run_id = None
     fixture_created = False
+    views_created = False
 
     try:
         with psycopg.connect(admin_dsn) as admin:
@@ -446,6 +551,8 @@ def check_t10(admin_dsn, reader_dsn):
                 changed=0,
             )
             insert_weather_rows(admin, a_run_id, reference_hour, now)
+            create_test_views(admin)
+        views_created = True
 
         snapshot_ready = threading.Event()
         writer_done = threading.Event()
@@ -456,7 +563,11 @@ def check_t10(admin_dsn, reader_dsn):
             try:
                 with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
                     result_box["snapshot_a"] = read_dashboard_snapshot(
-                        PausingConnection(reader, snapshot_ready, writer_done)
+                        PausingConnection(
+                            FixtureSourceConnection(reader),
+                            snapshot_ready,
+                            writer_done,
+                        )
                     )
                     result_box["closed_a"] = (
                         reader.info.transaction_status == TransactionStatus.IDLE
@@ -523,7 +634,7 @@ def check_t10(admin_dsn, reader_dsn):
 
         # After: the next snapshot must be all B.
         with psycopg.connect(reader_dsn, row_factory=dict_row) as reader:
-            snapshot_b = read_dashboard_snapshot(reader)
+            snapshot_b = read_dashboard_snapshot(FixtureSourceConnection(reader))
             closed_b = reader.info.transaction_status == TransactionStatus.IDLE
 
         counts_b = assert_snapshot(snapshot_b, b_run_id)
@@ -545,8 +656,21 @@ def check_t10(admin_dsn, reader_dsn):
             }
 
         first_city = snapshot_a["city_summary"][0]["city_id"]
+        with psycopg.connect(admin_dsn) as admin:
+            flags = admin.execute(
+                "SELECT is_test FROM public.ingestion_runs "
+                "WHERE run_id = ANY(%s) ORDER BY run_id",
+                ([a_run_id, b_run_id],),
+            ).fetchall()
+        assert [row[0] for row in flags] == [True, True], (
+            "Both fixture runs must be is_test = TRUE"
+        )
+        normal_path = check_normal_path(reader_dsn, {a_run_id, b_run_id})
+
         t10 = {
             "result": "PASS",
+            "fixture_runs_is_test": [row[0] for row in flags],
+            "normal_dashboard_path": normal_path,
             "snapshot_a_run_id": snapshot_a["selected_run"]["run_id"],
             "published_b_run_id": b_run_id,
             "next_snapshot_run_id": snapshot_b["selected_run"]["run_id"],
@@ -573,6 +697,9 @@ def check_t10(admin_dsn, reader_dsn):
         return {"T10": t10, "DB_ERROR": check_db_error(reader_dsn, b_run_id)}
 
     finally:
+        if views_created:
+            with psycopg.connect(admin_dsn) as admin:
+                admin.execute("DROP SCHEMA {} CASCADE".format(TEST_SCHEMA))
         if fixture_created:
             with psycopg.connect(admin_dsn) as admin:
                 with admin.cursor() as cur:
@@ -609,6 +736,15 @@ def check_t17(reader_dsn):
 
         # Must pass before any write is attempted.
         current_database = require_test_database(reader, "T17 reader")
+
+        has_insert = reader.execute(
+            "SELECT has_table_privilege("
+            "current_user, 'public.ingestion_runs', 'INSERT')"
+        ).fetchone()[0]
+        if has_insert is not False:
+            raise AssertionError(
+                "swm_reader has INSERT privilege on public.ingestion_runs"
+            )
 
         read_count = reader.execute(
             "SELECT COUNT(*) FROM public.v_weather_enriched"
@@ -648,6 +784,7 @@ def check_t17(reader_dsn):
         "result": "PASS",
         "current_user": current_user,
         "current_database": current_database,
+        "has_insert_privilege": has_insert,
         "read_succeeded": True,
         "weather_view_rows_read": read_count,
         "write_rejected": True,

@@ -160,7 +160,8 @@ def test_postgres_error_is_wrapped_and_transaction_is_closed(
     assert conn.statements[-1] == " ".join(failing_sql.split())
 
 
-def test_t17_refuses_wrong_database_before_insert(monkeypatch):
+def run_t17_with_fake_reader(monkeypatch, database, has_insert, error, match):
+    """Run check_t17 against a fake reader and require a stop before INSERT."""
     pytest.importorskip("psycopg")
     spec = importlib.util.spec_from_file_location(
         "verify_d02_postgres",
@@ -170,7 +171,7 @@ def test_t17_refuses_wrong_database_before_insert(monkeypatch):
     spec.loader.exec_module(verify)
     statements = []
 
-    class WrongDatabaseReader:
+    class FakeReader:
         def __enter__(self):
             return self
 
@@ -179,14 +180,29 @@ def test_t17_refuses_wrong_database_before_insert(monkeypatch):
 
         def execute(self, statement):
             statements.append(statement)
-            value = "swm_reader" if "current_user" in statement else "swm"
+            if "has_table_privilege" in statement:
+                value = has_insert
+            elif "current_database" in statement:
+                value = database
+            else:
+                value = "swm_reader"
             return SimpleNamespace(fetchone=lambda: (value,))
 
-    monkeypatch.setattr(
-        verify.psycopg, "connect", lambda *a, **k: WrongDatabaseReader()
-    )
+    monkeypatch.setattr(verify.psycopg, "connect", lambda *a, **k: FakeReader())
 
-    with pytest.raises(RuntimeError, match="must be connected to swm_test"):
+    with pytest.raises(error, match=match):
         verify.check_t17("unused-dsn")
 
-    assert not any("INSERT" in statement for statement in statements)
+    assert not any("INSERT INTO" in statement for statement in statements)
+
+
+def test_t17_refuses_wrong_database_before_insert(monkeypatch):
+    run_t17_with_fake_reader(
+        monkeypatch, "swm", False, RuntimeError, "must be connected to swm_test"
+    )
+
+
+def test_t17_fails_when_reader_has_insert_privilege(monkeypatch):
+    run_t17_with_fake_reader(
+        monkeypatch, "swm_test", True, AssertionError, "has INSERT privilege"
+    )
