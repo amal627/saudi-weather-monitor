@@ -1,16 +1,23 @@
 """D03: Interactive Plotly dashboard with city/time filters and refresh."""
 
+import os
+import sys
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from weather_project.dashboard_data import (
-    load_dashboard_snapshot,
-    load_latest_published_run_id,
+# D02 lives in <repo>/src; make `streamlit run dashboard/app.py` work without PYTHONPATH.
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if _SRC.is_dir() and str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
+from weather_project.dashboard_data import (  # noqa: E402
     DashboardReadError,
+    load_dashboard_snapshot,
 )
 
 st.set_page_config(
@@ -25,10 +32,43 @@ st.caption("48-hour weather forecast | Saudi Arabia")
 SAUDI_TZ = ZoneInfo("Asia/Riyadh")
 
 
+PERIOD_HOURS = {"24 hours": 24, "48 hours": 48}
+
+# Explicit opt-in: D03_TEST_MODE=1 reads the synthetic is_test runs (swm_test only).
+# Without it the dashboard uses D02's load_dashboard_snapshot(), which excludes them.
+TEST_MODE = os.getenv("D03_TEST_MODE") == "1"
+
+
+def read_snapshot():
+    if TEST_MODE:
+        from d03_test_source import load_test_snapshot  # test path only
+
+        return load_test_snapshot()
+    return load_dashboard_snapshot()
+
+
 @st.cache_data(ttl=30, show_spinner=False)
-def cached_dashboard_snapshot(run_id):
-    """Cache a consistent dashboard snapshot briefly, keyed by published run."""
-    return load_dashboard_snapshot(expected_run_id=run_id)
+def prepare_weather(run_id, published_at, rows):
+    """Build the frame once per published run; run_id/published_at are the cache key."""
+    frame = pd.DataFrame(rows)
+    if frame.empty:
+        return frame
+    frame["valid_at"] = pd.to_datetime(frame["valid_at"], utc=True)
+    frame["valid_at_saudi"] = frame["valid_at"].dt.tz_convert(SAUDI_TZ)
+    return frame
+
+
+def apply_period(frame, latest_time, period):
+    """Keep exactly N hourly readings: the window is (latest - N h, latest].
+
+    With contiguous hourly data, 24 hours -> 24 readings per city/variable
+    (the lower bound is exclusive; using >= would count both ends = 25).
+    """
+    hours = PERIOD_HOURS.get(period)
+    if hours is None or frame.empty:
+        return frame
+    start_time = latest_time - pd.Timedelta(hours=hours)
+    return frame[frame["valid_at"] > start_time]
 
 
 def format_saudi_time(value):
@@ -42,18 +82,19 @@ def format_saudi_time(value):
 @st.fragment(run_every="20s")
 def dashboard():
     try:
-        # Always check the latest published run without caching its ID.
-        latest_run_id = load_latest_published_run_id()
-
-        if latest_run_id is None:
-            snapshot = load_dashboard_snapshot()
-        else:
-            # A newly published run changes the cache key immediately.
-            snapshot = cached_dashboard_snapshot(latest_run_id)
-
+        # D02 takes no arguments and reads one consistent snapshot per call.
+        # A short DB poll every 20s is what makes a new run appear by itself.
+        snapshot = read_snapshot()
     except DashboardReadError as error:
         st.error(f"Database connection error: {error}")
         return
+
+    test_info = snapshot.get("test_mode")
+    if test_info:
+        st.warning(
+            f"TEST MODE: synthetic is_test runs | "
+            f"database: {test_info['database']} | user: {test_info['user']}"
+        )
 
     selected_run = snapshot["selected_run"]
 
@@ -86,19 +127,21 @@ def dashboard():
         f"Reference time (Saudi Arabia): "
         f"{format_saudi_time(selected_run['reference_hour'])}"
     )
+    st.caption(
+        f"Last dashboard refresh: "
+        f"{datetime.now(SAUDI_TZ).strftime('%Y-%m-%d %I:%M:%S %p')} "
+        f"| Run ID: {selected_run['run_id']}"
+    )
 
-    weather = pd.DataFrame(snapshot["weather"])
+    weather = prepare_weather(
+        str(selected_run["run_id"]),
+        str(selected_run["published_at"]),
+        snapshot["weather"],
+    )
 
     if weather.empty:
         st.info("No weather readings are available for this run.")
         return
-
-    weather["valid_at"] = pd.to_datetime(
-        weather["valid_at"], utc=True
-    )
-    weather["valid_at_saudi"] = weather["valid_at"].dt.tz_convert(
-        SAUDI_TZ
-    )
 
     st.divider()
     st.subheader("Forecast Filters")
@@ -127,18 +170,18 @@ def dashboard():
         weather["city_name"].isin(selected_cities)
     ].copy()
 
-    if period != "All available data" and not filtered.empty:
-        hours = 24 if period == "24 hours" else 48
-        latest_time = filtered["valid_at"].max()
-        start_time = latest_time - pd.Timedelta(hours=hours)
-
-        filtered = filtered[
-            filtered["valid_at"] >= start_time
-        ]
+    # Window end = latest reading of the whole run, not of the selected cities.
+    filtered = apply_period(filtered, weather["valid_at"].max(), period)
 
     if filtered.empty:
         st.warning("No data matches the selected filters.")
         return
+
+    counts = filtered.groupby(["city_name", "variable_name"]).size()
+    st.caption(
+        f"Readings per city/variable in this window: "
+        f"{int(counts.min())}–{int(counts.max())}"
+    )
 
     st.divider()
     st.subheader("Weather Forecast Charts")
@@ -203,13 +246,6 @@ def dashboard():
                 fig_humidity,
                 use_container_width=True,
             )
-
-    st.divider()
-    st.caption(
-        f"Last dashboard refresh: "
-        f"{datetime.now(SAUDI_TZ).strftime('%Y-%m-%d %I:%M:%S %p')} "
-        f"| Run ID: {selected_run['run_id']}"
-    )
 
 
 dashboard()

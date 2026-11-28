@@ -1,93 +1,138 @@
-"""D03 evidence: a NEW published run appears in an already-open dashboard tab, and the API counter stays constant.
+"""D03 evidence: a NEW published run (B) appears in an already-open dashboard tab, API counter unchanged.
 
-Run from the repo root with the same DB_* settings the dashboard uses (swm_reader, DB swm_test):
-  PYTHONPATH=src python scripts/verify_d03_refresh.py --publish-cmd "<command that publishes the next run in swm_test>"
+Reader terminal, repo root, same DB_* settings as the dashboard (DB_NAME=swm_test, DB_USER=swm_reader):
+  PYTHONPATH=src python scripts/verify_d03_refresh.py --test-mode
 
-API counter (default) = total HTTP requests recorded by the collector:
-  SUM(ingestion_runs.manifest->>'request_count').  Override with --counter-sql if B/A track it elsewhere.
+Order of events (also written to evidence/E-D03-api-counter.txt):
+  1. BEFORE         run id + counter on A.            -> screenshot "refresh-before" (same tab, no F5)
+  2. you publish B  in the writer terminal: python scripts/d03_fixture.py publish-b
+  3. PUBLISHED      run id B + publish completion time (seconds) from the writer, counter.
+  4. AFTER_REFRESH  `--refresh-seconds` (default 25) after the publish completed.
+                    -> screenshot "refresh-after": B's run id, new value, last-refresh time, all inside 30 s.
+PASS = B is what the reader sees AND counter(AFTER_REFRESH) == counter(PUBLISHED).
 
-Order of events (written with timestamps to evidence/E-D03-api-counter.txt):
-  1. BEFORE         : run id the dashboard sees + counter.        -> screenshot E-D03-refresh-before.png (same tab, no F5)
-  2. publish        : --publish-cmd runs, or you publish by hand.
-  3. PUBLISHED      : first moment D02 returns a newer run; counter here includes the collector's own requests (baseline).
-  4. AFTER_REFRESH  : one full refresh interval later (default 30s > the 20s fragment). -> screenshot E-D03-refresh-after.png
-  PASS = newer run id AND counter(AFTER_REFRESH) == counter(PUBLISHED): the dashboard added no API requests.
-  Prefer a replay/test publish; a real collect-once raises the counter between BEFORE and PUBLISHED, which is expected
-  and is reported separately.
+Both measurements use the same test database, the same reader connection settings, the same counter query.
+Counter scope includes the test runs (is_test = TRUE): the default query sums manifest.request_count of
+forecast runs in swm_test, so a count of 0 can no longer come from filtering the test runs out.
 """
 import argparse
+import json
 import os
 import subprocess
+import sys
 import time
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from weather_project.dashboard_data import dashboard_connection, load_dashboard_snapshot
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "dashboard"))
+
+from weather_project.dashboard_data import dashboard_connection  # noqa: E402
+from d03_test_source import check_identity, load_test_snapshot  # noqa: E402
 
 TZ = ZoneInfo("Asia/Riyadh")
-COUNTER_SQL = ("SELECT COALESCE(SUM((manifest->>'request_count')::int), 0) AS n "
-               "FROM public.ingestion_runs WHERE kind = 'forecast' AND is_test = FALSE")
+PUBLISHED_FILE = ROOT / "evidence" / "d03_published_b.json"
+COUNTER_SQL = (
+    "SELECT COALESCE(SUM((manifest->>'request_count')::int), 0) AS n "
+    "FROM public.ingestion_runs WHERE kind = 'forecast' AND is_test = TRUE"
+)
 
 
-def now():
-    return datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
+def stamp(epoch=None):
+    moment = datetime.fromtimestamp(epoch, TZ) if epoch else datetime.now(TZ)
+    return moment.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def snapshot_run_id():
-    run = load_dashboard_snapshot()["selected_run"]  # exactly what the dashboard reads
-    return run["run_id"] if run else None
+def git_commit():
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+    sha = git("rev-parse", "HEAD") or "unknown"
+    dirty = bool(git("status", "--porcelain", "--untracked-files=no"))
+    return sha + (" (WORKING TREE HAS UNCOMMITTED CHANGES)" if dirty else "")
 
 
-def counter(sql):
+def read_point(counter_sql):
+    """Run id the dashboard sees (test path) + counter, on the same DB identity."""
+    run = load_test_snapshot()["selected_run"]
     with dashboard_connection() as conn:
+        database, user = check_identity(conn)
         conn.read_only = True
-        return list(conn.execute(sql).fetchone().values())[0]
+        counter = list(conn.execute(counter_sql).fetchone().values())[0]
+    return {"run_id": run["run_id"] if run else None, "counter": counter,
+            "database": database, "user": user}
+
+
+def wait_for_writer_record(run_id, wait=15):
+    """The writer saves the completion time right after its commit; wait briefly for it."""
+    end = time.time() + wait
+    while time.time() < end:
+        if PUBLISHED_FILE.exists():
+            record = json.loads(PUBLISHED_FILE.read_text(encoding="utf-8"))
+            if record.get("b_run_id") == run_id:
+                return record
+        time.sleep(0.5)
+    return None
 
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--test-mode", action="store_true", help="required: read the synthetic test runs")
     p.add_argument("--counter-sql", default=COUNTER_SQL)
-    p.add_argument("--publish-cmd")
-    p.add_argument("--refresh-seconds", type=int, default=30)
+    p.add_argument("--refresh-seconds", type=int, default=25)
     p.add_argument("--timeout", type=int, default=300)
-    p.add_argument("--out", default="evidence/E-D03-api-counter.txt")
+    p.add_argument("--out", default=str(ROOT / "evidence" / "E-D03-api-counter.txt"))
     a = p.parse_args()
-    if os.environ.get("DB_NAME") != "swm_test":
-        raise SystemExit("Refusing to run: DB_NAME must be swm_test.")
+    if not a.test_mode:
+        raise SystemExit("Refusing to run without --test-mode (the normal path excludes test runs).")
+    if os.environ.get("DB_NAME") != "swm_test" or os.environ.get("DB_USER") != "swm_reader":
+        raise SystemExit("Refusing to run: DB_NAME must be swm_test and DB_USER swm_reader.")
 
-    log = ["D03 refresh + API counter verification", f"Database: {os.environ['DB_NAME']}"]
-    run_before, c_before = snapshot_run_id(), counter(a.counter_sql)
-    log.append(f"[{now()}] BEFORE         run_id={run_before} api_requests={c_before}")
-    print(log[-1], "\n>> Screenshot E-D03-refresh-before.png now. Keep this tab open; do NOT press F5.")
-
-    if a.publish_cmd:
-        log.append(f"[{now()}] publish command: {a.publish_cmd}")
-        subprocess.run(a.publish_cmd, shell=True, check=True)
-    else:
-        input("Publish the next run in swm_test now, then press Enter... ")
+    before = read_point(a.counter_sql)
+    log = ["D03 refresh + API counter verification (test mode)",
+           f"Commit tested: {git_commit()}",
+           f"Database: {before['database']} | user: {before['user']}",
+           f"Counter query: {' '.join(a.counter_sql.split())}",
+           f"[{stamp()}] BEFORE         run_id={before['run_id']} api_requests={before['counter']}"]
+    print(log[-1], "\n>> Screenshot the refresh-before image NOW (same tab, run A). Do NOT press F5.")
+    print(">> Then publish B in the writer terminal: python scripts/d03_fixture.py publish-b")
 
     deadline = time.time() + a.timeout
-    while (run_new := snapshot_run_id()) == run_before:
+    while True:
+        seen = read_point(a.counter_sql)
+        if seen["run_id"] != before["run_id"]:
+            break
         if time.time() > deadline:
             raise SystemExit("No newer published run appeared before the timeout.")
         time.sleep(2)
-    c_published = counter(a.counter_sql)
-    log.append(f"[{now()}] PUBLISHED      run_id={run_new} api_requests={c_published}")
+
+    record = wait_for_writer_record(seen["run_id"])
+    published_epoch = record["completed_epoch"] if record else time.time()
+    log.append(f"[{stamp(published_epoch)}] PUBLISHED      run_id={seen['run_id']} "
+               f"api_requests={seen['counter']} "
+               + ("(publish completion time from the writer)" if record
+                  else "(WARNING: writer record missing, time = when this script noticed B)"))
     print(log[-1])
 
-    time.sleep(a.refresh_seconds)
-    run_after, c_after = snapshot_run_id(), counter(a.counter_sql)
-    log.append(f"[{now()}] AFTER_REFRESH  run_id={run_after} api_requests={c_after}")
-    print(log[-1], "\n>> Screenshot E-D03-refresh-after.png now (same tab, new run id must already be shown).")
+    time.sleep(max(0.0, published_epoch + a.refresh_seconds - time.time()))
+    after = read_point(a.counter_sql)
+    elapsed = time.time() - published_epoch
+    log.append(f"[{stamp()}] AFTER_REFRESH  run_id={after['run_id']} api_requests={after['counter']} "
+               f"({elapsed:.0f} s after the publish completed)")
+    print(log[-1], "\n>> Screenshot the refresh-after image NOW: run id, new value and last-refresh time visible.")
 
-    ok = run_after != run_before and c_after == c_published
-    log += [f"requests added by publishing (collector, expected): {c_published - c_before}",
-            f"requests added during the {a.refresh_seconds}s dashboard refresh window: {c_after - c_published}",
-            f"RESULT: {'PASS' if ok else 'FAIL'} (also confirm the after-screenshot shows run {run_new} without a page reload)"]
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        f.write("\n".join(log) + "\n")
-    print("\n".join(log[-3:]))
+    ok = (after["run_id"] != before["run_id"] and after["run_id"] == seen["run_id"]
+          and after["counter"] == seen["counter"] and elapsed <= 30)
+    log += [f"requests added by publishing B (expected 0, B is a local replay): "
+            f"{seen['counter'] - before['counter']}",
+            f"requests added during the dashboard refresh window: {after['counter'] - seen['counter']}",
+            f"counter before = {before['counter']} | counter after = {after['counter']}",
+            f"RESULT: {'PASS' if ok else 'FAIL'} (also confirm the after-screenshot shows run "
+            f"{seen['run_id']} and its new value, with no page reload)"]
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text("\n".join(log) + "\n", encoding="utf-8")
+    print("\n".join(log[-4:]))
     return 0 if ok else 1
 
 

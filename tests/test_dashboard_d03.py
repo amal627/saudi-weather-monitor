@@ -1,6 +1,7 @@
 """D03 tests: no API calls from the UI, D02 contract, and exact 24/48-hour windows."""
 import ast
 import pathlib
+import sys
 import unittest
 
 import pandas as pd
@@ -114,6 +115,69 @@ class PeriodWindowTest(unittest.TestCase):
         out = self.apply(df, self.latest, "24 hours")
         self.assertEqual(out[out.city_name == "Dammam"].groupby("variable_name").size().max(), 23)
         self.assertEqual(out[out.city_name == "Makkah"].groupby("variable_name").size().max(), 24)
+
+
+class TestModeOptInTest(unittest.TestCase):
+    """Test mode is an explicit opt-in; the normal path stays on D02's loader."""
+
+    def test_test_mode_needs_explicit_env_flag(self):
+        self.assertIn('os.getenv("D03_TEST_MODE") == "1"', SRC)
+
+    def test_test_source_is_never_imported_at_module_level(self):
+        top = [n for n in TREE.body if isinstance(n, ast.ImportFrom) and n.module == "d03_test_source"]
+        self.assertFalse(top)
+
+    def test_normal_path_still_calls_d02_loader_once(self):
+        calls = [n for n in ast.walk(TREE) if isinstance(n, ast.Call)
+                 and getattr(n.func, "id", "") == "load_dashboard_snapshot"]
+        self.assertEqual(len(calls), 1)
+
+
+class TestSourceGuardTest(unittest.TestCase):
+    """d03_test_source must refuse anything but swm_test / swm_reader and point at test runs only."""
+
+    def setUp(self):
+        sys.path.insert(0, str(APP.parent))
+        try:
+            import d03_test_source as src
+        except ModuleNotFoundError:
+            self.skipTest("weather_project (D02) not on PYTHONPATH")
+        self.src = src
+
+    def _conn(self, db, user):
+        class Cur:
+            def fetchone(self_inner):
+                return {"db": db, "usr": user}
+
+        class Conn:
+            rolled_back = False
+
+            def execute(self_inner, *_):
+                return Cur()
+
+            def rollback(self_inner):
+                self_inner.rolled_back = True
+        return Conn()
+
+    def test_accepts_swm_test_as_swm_reader_and_ends_implicit_transaction(self):
+        conn = self._conn("swm_test", "swm_reader")
+        self.assertEqual(self.src.check_identity(conn), ("swm_test", "swm_reader"))
+        self.assertTrue(conn.rolled_back)
+
+    def test_rejects_other_database_or_user(self):
+        for db, user in (("swm", "swm_reader"), ("swm_test", "swm_admin")):
+            with self.assertRaises(Exception):
+                self.src.check_identity(self._conn(db, user))
+
+    def test_queries_point_only_at_test_runs_and_test_views(self):
+        from weather_project import dashboard_data as d02
+        t = self.src.TEST_QUERIES
+        for stmt in (d02.LATEST_PUBLISHED_SQL, d02.LATEST_ATTEMPT_SQL):
+            self.assertIn("is_test = TRUE", t[stmt])
+            self.assertNotIn("is_test = FALSE", t[stmt])
+        for stmt in d02.VIEW_QUERIES.values():
+            self.assertIn("d02_test_views.", t[stmt])
+            self.assertNotIn("public.", t[stmt])
 
 
 if __name__ == "__main__":
