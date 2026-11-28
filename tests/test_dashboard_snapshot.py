@@ -206,3 +206,17 @@ def test_t17_fails_when_reader_has_insert_privilege(monkeypatch):
     run_t17_with_fake_reader(
         monkeypatch, "swm_test", True, AssertionError, "has INSERT privilege"
     )
+
+
+def test_dashboard_reads_newly_published_run_on_next_snapshot():
+    conn = FakeConnection(
+        run={"run_id": 17, "status": "published"}
+    )
+
+    first_snapshot = dashboard_data.read_dashboard_snapshot(conn)
+    assert first_snapshot["selected_run"]["run_id"] == 17
+
+    conn.run = {"run_id": 18, "status": "published"}
+
+    second_snapshot = dashboard_data.read_dashboard_snapshot(conn)
+    assert second_snapshot["selected_run"]["run_id"] == 18
