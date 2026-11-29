@@ -196,7 +196,7 @@ def render_quality_trace(run_mode: str | None = None):
         if result.get("geo_enrichment"):
             with st.expander("إثراء المدينة ← Geocoding raw"):
                 g = result["geo_enrichment"]
-                st.json({k: g.get(k) for k in ("geo_run_id", "geo_raw_path", "geo_retrieved_at_utc", "selected", "rejected_candidates")})
+                st.json({k: g.get(k) for k in ("geo_run_id", "geo_raw_path", "geo_retrieved_at_utc", "geo_run", "selected", "other_candidates")})
     elif result["kind"].startswith("derived"):
         st.markdown(f"**النافذة:** {result['window']['from_utc']} → {result['window']['to_utc']} · "
                     f"**الخلايا:** {result['count']}/3 · **الناقص:** {result['missing_keys'] or 'لا شيء'} · "
