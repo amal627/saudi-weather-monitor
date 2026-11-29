@@ -1,15 +1,17 @@
 # D04 — Heat, freshness and coverage
 
-Owner: D · Reviewer: B · Depends on: D03 (`dashboard/app.py`), D02 (`load_dashboard_snapshot`), B06 (`v_city_summary`)
-Covers: R4 · P4 · REQ-09/10/16 · T12 (heat part)
+Owner: D · Reviewer: B · Depends on: D03 (`dashboard/app.py`), D02 (`load_dashboard_snapshot`), B06 (`v_city_summary`, `v_hourly_analytics`)
+Covers: R4 · P4 · REQ-09/10/16 · T12 (heat and rank) · T06 (dashboard view of the quarantined cell)
 
 > Educational project indicator; adjustable; not an official warning or a health limit. Values are model forecasts, not station measurements.
 
 ## 1. Indicator definitions
 
+### Heat alert (from `v_city_summary`)
+
 | Indicator | Definition (source) | When data is missing |
 |---|---|---|
-| Window | `valid_at > reference_hour` and `<= reference_hour + 24h` (B06 view) | — |
+| Window | `valid_at > reference_hour` and `<= reference_hour + 24h` | — |
 | Threshold | `config_snapshot.alert_threshold_c` of the same run (written by A04 `collect_once`) | `threshold_available = false` → "No threshold", no hours, no rank |
 | Variable | `alert_variable_id = 1` (`temperature_2m`) | — |
 | Exceedance | `value > threshold` (strictly above) | — |
@@ -17,50 +19,72 @@ Covers: R4 · P4 · REQ-09/10/16 · T12 (heat part)
 | Hours above threshold | `hot_hours`, only when 24/24 and a threshold exist | "Not available", never 0 |
 | First exceedance | `first_exceedance`, shown in Asia/Riyadh time | "Not available" |
 | Max temperature | `max_temperature` of available readings | labelled "(partial)" |
-| Rank | `city_rank` = DENSE_RANK of `hot_hours`; ties share a rank | hidden unless all 4 cities are comparable |
+| City rank (24 h) | `city_rank` = DENSE_RANK of `hot_hours`; ties share a rank | hidden unless all 4 cities are comparable |
 | Last retrieval | max `retrieved_at` of the snapshot's weather rows, else `published_at` | — |
 | Freshness | Fresh ≤ 1.5 × 3600 s, Delayed ≤ 3 × 3600 s, Stale beyond (project choice). Our retrieval time, not the model issue time | — |
 
-Humidity is not part of the heat result: in the RH=150% case coverage is 575/576 overall, while temperature stays 24/24.
+### City ranking by hour (from `v_hourly_analytics`)
 
-`dashboard/heat.py` does not recompute the view. It checks the rows before display. A row from another run, a rank that disagrees with `hot_hours`, a first exceedance outside the window, or `max > threshold` with 0 hours raises `HeatContractError`, and the page shows an error instead of a misleading number.
+For one hour and one variable (temperature, humidity or apparent temperature), the rank is DENSE_RANK by value, highest = 1, with equal values sharing a rank. It is shown only when all four cities have a reading for that hour and variable (`ranking_complete`). Otherwise every city in that hour shows "—" and the row shows `3/4` cities. The dashboard lists the next 24 hours by default and all 48 hours on request.
 
-## 2. Integration (done in `dashboard/app.py`)
+### Publication coverage (run counters vs. snapshot)
 
-`show_heat_section(snapshot, selected_run)` is called right after the run caption. It reads `snapshot["city_summary"]` and `snapshot["weather"]` from the same D02 snapshot, so it opens no new transaction and sends no HTTP requests.
+- Cells in the publication: rows of the snapshot (`v_weather_enriched`) out of `expected_cells` (576).
+- Quarantined cells: `rejected_cells` of the run.
+- Per variable: cells out of 192 (4 cities × 48 h), with the missing city and hour listed.
+- A rejected cell is never filled with an older value. Its reason and JSON pointer belong to the quality screen (D05).
+- The dashboard warns if the counters disagree with the snapshot (accepted ≠ cells shown, expected ≠ accepted + rejected, missing ≠ rejected).
 
-**To confirm in D02's `dashboard_data.py`:** the key name `city_summary` (taken from E-D02's view counts) and whether weather rows include `retrieved_at`. If they don't, freshness falls back to `published_at`. If the key differs, change one line in `show_heat_section`.
+Humidity is not part of the heat result. In the T06 case (RH = 150% quarantined) the publication has 575/576 cells and humidity 191/192, while temperature stays 24/24 for every city.
 
-## 3. Verification
+`dashboard/heat.py` does not recompute the views. It checks the rows before display. A row from another run, a rank that disagrees with the values, a rank shown for fewer than 4 cities, a first exceedance outside the window, or `max > threshold` with 0 hours raises `HeatContractError`, and the page shows an error instead of a misleading number.
 
-1. Unit tests, no network or DB: `python -m unittest tests.test_heat -v` (15 tests).
-2. Real views on a disposable database. B06 views only read `is_test = FALSE` runs, so `tests/d04_seed_scratch.sql` creates non-test runs and refuses to run on `swm` or `swm_test`:
-   ```bash
-   docker exec swm-db createdb -U swm_admin swm_d04_scratch
-   for f in sql/001_schema.sql sql/002_seed_variables.sql sql/migrations/002_city_provenance.sql sql/003_views.sql tests/d04_seed_scratch.sql; do
-     docker exec -i swm-db psql -U swm_admin -d swm_d04_scratch -v ON_ERROR_STOP=1 < "$f"; done
-   docker exec -i swm-db psql -U swm_admin -d swm_d04_scratch -c "SELECT * FROM v_city_summary ORDER BY city_id"
-   docker exec -i swm-db psql -U swm_admin -d swm_d04_scratch -v run_id=2 < sql/checks_d04_heat.sql
-   docker exec swm-db dropdb -U swm_admin swm_d04_scratch   # after saving the outputs
-   ```
-   Expected: Riyadh 12 h with first exceedance at 2026-01-01 13:00Z (4:00 PM Riyadh); Makkah 3 h; Jeddah and Dammam 0; ranks 1, 2, 3, 3. Both queries must agree.
-3. Reviewer B (RV-D04) runs `sql/checks_d04_heat.sql` on the run ID shown on the dashboard and compares every number.
+## 2. Integration (in `dashboard/app.py`)
 
-## 4. E-D04 evidence
+`show_heat_section(snapshot, selected_run)` is called right after the run caption. It reads `city_summary`, `hourly` and `weather` from the same D02 snapshot (one READ ONLY REPEATABLE READ transaction), so it opens no new transaction and sends no HTTP requests. Sections: Heat Alert, Publication Coverage, City Ranking by Hour (variable selector and 24 h / 48 h choice).
 
-- `screenshots/E-D04_T12_<utc>_heat-complete.png` and `..._heat-incomplete.png`.
-- `queries/E-D04_T12_expected-observed.csv`: view output, independent SQL output and UI values for the same run.
-- `tests/E-D04_unittest_<short-commit>.txt`.
+## 3. Reproducing the three scenarios (disposable database only)
 
-```csv
-evidence_id,task_id,test_id,run_id,data_class,city,threshold_c,metric,expected,observed_ui,observed_sql,result,reviewer
-E-D04,D04,T12,<run_id>,synthetic_test,Riyadh,40,hot_hours,12,,,pending,B
-E-D04,D04,T12,<run_id>,synthetic_test,Riyadh,40,first_exceedance_utc,2026-01-01T13:00Z,,,pending,B
-E-D04,D04,T12,<run_id>,synthetic_test,Makkah,40,status_with_23_readings,incomplete,,,pending,B
+B06 views read only `is_test = FALSE` runs, so the scenarios run in a separate container `swm-d04-scratch` (port 55440), never in `swm` or `swm_test`. Every SQL file refuses to run on those two names.
+
+```bash
+scripts/d04_scratch.sh start
+scripts/d04_scratch.sh scenario complete      # writes evidence/E-D04-sql-complete.txt
+scripts/d04_scratch.sh scenario incomplete    # writes evidence/E-D04-sql-incomplete.txt
+scripts/d04_scratch.sh scenario t06           # writes evidence/E-D04-sql-t06.txt
+scripts/d04_scratch.sh dashboard t06          # prints the command that opens the dashboard on that database
+scripts/d04_scratch.sh stop                   # removes swm-d04-scratch only
 ```
 
-## 5. Notes for review (B06 / C01 / D02)
+Each scenario builds a fresh database `swm_d04_<scenario>` from `sql/001_schema.sql`, `sql/002_seed_variables.sql`, `sql/migrations/002_city_provenance.sql`, `sql/003_views.sql` and `tests/d04_seed_scratch.sql`. It then applies its scenario file and runs the B06 view plus `sql/checks_d04_heat.sql` for the scenario's run.
 
-- All four B06 views select only `is_test = FALSE` runs. In `swm_test`, where the fixture runs are `is_test = true`, `v_city_summary` returns 0 rows (verified in a scratch database). D04 is therefore checked on a disposable non-test database, as above.
-- The C01 `baseline.json` fixture never exceeds 40 °C (max 36.5 °C, 0 hours), so it cannot prove "12 hours". The D04 scenario in `d04_seed_scratch.sql` is a declared synthetic case.
+| Scenario | SQL applied after the seed | run_id | Expected |
+|---|---|---|---|
+| complete | — | 2 | Riyadh 12 h, first 13:00Z (4:00 PM); Makkah 3 h, first 01:00Z (4:00 AM); Jeddah, Dammam 0 h; 24 h rank 1/2/3/3; 576/576 cells; 0 hidden rank hours; rank_mismatches 0 |
+| incomplete | `tests/d04_scenario_incomplete.sql`: a new run re-sees every cell except Makkah temperature at 05:00Z | 3 | Makkah 23/24, hot hours and first exceedance NULL / "Not available", 24 h rank hidden for all cities; temperature 191/192, 575/576 cells, rejected 1; temperature rank hidden at 05:00Z (8:00 AM) only; rank_mismatches 0 |
+| t06 | `tests/d04_scenario_t06_humidity.sql`: same mechanism, Makkah humidity at 07:00Z (pointer `/hourly/relative_humidity_2m/7`, as in E-B05) | 3 | 575/576 cells, 1 quarantined, humidity 191/192 (Makkah 10:00 AM), temperature 192/192 and heat 24/24 for every city with ranks 1/2/3/3; humidity rank hidden at 07:00Z only; no humidity value above 100; rank_mismatches 0 |
+
+To apply the incomplete case by hand on a freshly seeded database instead of the script, use `docker exec -i swm-d04-scratch psql -U postgres -d <db> < tests/d04_scenario_incomplete.sql`. The file refuses to run twice.
+
+Unit tests (no network, no database): `python3 -m unittest tests.test_heat -v`, 23 tests.
+
+## 4. Evidence E-D04
+
+- `E-D04-unittest.txt`: unit tests at the delivery commit (recorded by the release script).
+- `E-D04-sql-complete.txt`, `E-D04-sql-incomplete.txt`, `E-D04-sql-t06.txt`: B06 view output, independent heat summary, hourly ranks, rank comparison with the view and publication coverage for the scenario's run.
+- `E-D04-heat-complete.png`, `E-D04-heat-incomplete.png`: heat section, complete and Makkah 23/24.
+- `E-D04-rank-incomplete.png`: City Ranking by Hour, temperature, rank hidden at 8:00 AM.
+- `E-D04-expected-observed.csv`: expected vs. dashboard vs. SQL for every number.
+- Shared T06 evidence: `E-T06-dashboard-humidity-150.png` (Publication Coverage 575/576, 1 quarantined, humidity 191/192 at Makkah 10:00 AM) and `E-T06-dashboard-heat-24of24.png` (heat table, every city 24/24).
+
+## 5. Delivery bundle without the old B05 test password
+
+`scripts/d04_release_bundle.sh` clones `member-d-d04` into a temporary folder outside the repository. It replaces the value typed at a hidden prompt with `REDACTED_LOCAL_TEST_PASSWORD` in every file and commit message of that copy (this covers `docs/evidence/RV-B05.md`), records the unit tests again at the rewritten commit, and writes `member-d-d04.bundle` to the output folder. Finally it searches every object inside the bundle and fails unless the value occurs 0 times. The working repository is not rewritten.
+
+Rewriting changes the commit IDs of the whole branch, including B's and A's commits, in the delivery copy only. The final integrated release (I05/I07) needs the same clean-up, or B's source `RV-B05.md` should be corrected so the value does not return.
+
+## 6. Notes for review (B06 / C01 / C05 / D02)
+
+- All four B06 views select only `is_test = FALSE` runs. In `swm_test`, where the fixture runs are `is_test = true`, `v_city_summary` and `v_hourly_analytics` return 0 rows. This is why the D04 scenarios, including the T06 dashboard view, use a disposable non-test database.
+- The C01 `baseline.json` fixture never exceeds 40 °C (max 36.5 °C, 0 hours), so it cannot prove "12 hours". The D04 scenarios are declared synthetic data.
 - `v_city_summary` has no retrieval-time column, so freshness comes from the weather rows of the same snapshot.

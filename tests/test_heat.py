@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard"))
 
 from heat import (  # noqa: E402
     COMPLETE, DELAYED, FRESH, INCOMPLETE, NO_DATA, NO_THRESHOLD, STALE,
-    HeatContractError, build_heat_view, dense_rank_desc, to_display_time,
+    HeatContractError, build_heat_view, build_hourly_ranks, build_publication_coverage,
+    dense_rank_desc, to_display_time,
 )
 
 ANCHOR = datetime(2026, 1, 1, tzinfo=timezone.utc)  # synthetic test anchor
@@ -164,6 +165,92 @@ class HeatViewTests(unittest.TestCase):
     def test_freshness_falls_back_to_published_at(self):
         view = build_heat_view(RUN, complete_rows(), [], NOW)
         self.assertEqual(view.last_retrieved_utc, RUN["published_at"])
+
+
+CITY_IDS = (104515, 105343, 108410, 110336)
+RUN_COUNTED = dict(RUN, expected_cells=576, accepted_cells=576, rejected_cells=0)
+
+
+def hourly_rows(values_by_hour, variable_id=1, ranks=None):
+    """values_by_hour: {offset: {city_id: value}}; ranks computed by hand per test."""
+    rows = []
+    for offset, values in values_by_hour.items():
+        complete = len(values) == 4
+        for cid, value in values.items():
+            rank = (ranks or {}).get((offset, cid)) if complete else None
+            rows.append({"run_id": 2, "city_id": cid, "city_name": NAMES[cid],
+                         "variable_id": variable_id, "valid_at": ANCHOR + timedelta(hours=offset),
+                         "value": value, "city_rank": rank, "ranking_coverage": len(values),
+                         "ranking_complete": complete})
+    return rows
+
+
+def weather_rows(skip=()):
+    """Full 4 x 48 x 3 grid minus the (city_id, variable_id, offset) cells in skip."""
+    return [{"city_id": cid, "city_name": NAMES[cid], "variable_id": vid,
+             "valid_at": ANCHOR + timedelta(hours=h), "retrieved_at": ANCHOR}
+            for cid in CITY_IDS for vid in (1, 2, 3) for h in range(48)
+            if (cid, vid, h) not in skip]
+
+
+class HourlyRankTests(unittest.TestCase):
+    # Hand-written ranks: Riyadh 41 > Makkah 36 > Jeddah 34 = Dammam 34.
+    VALUES = {13: {108410: 41.0, 104515: 36.0, 105343: 34.0, 110336: 34.0}}
+    RANKS = {(13, 108410): 1, (13, 104515): 2, (13, 105343): 3, (13, 110336): 3}
+
+    def test_rank_shown_for_complete_hour_with_tie(self):
+        hours = build_hourly_ranks(RUN, hourly_rows(self.VALUES, ranks=self.RANKS), 1)
+        self.assertEqual(len(hours), 48)
+        self.assertEqual(hours[13].ranks, {108410: 1, 104515: 2, 105343: 3, 110336: 3})
+        self.assertTrue(hours[13].complete)
+
+    def test_rank_hidden_when_a_city_is_missing(self):
+        values = {5: {108410: 35.0, 105343: 35.0, 110336: 35.0}}  # Makkah missing
+        hours = build_hourly_ranks(RUN, hourly_rows(values), 1)
+        self.assertEqual(hours[5].cities_present, 3)
+        self.assertEqual(hours[5].ranks, {})
+        self.assertEqual(hours[0].cities_present, 0)  # hour with no rows still listed
+
+    def test_wrong_rank_rejected(self):
+        ranks = dict(self.RANKS)
+        ranks[(13, 110336)] = 4  # tie must share rank 3
+        with self.assertRaises(HeatContractError):
+            build_hourly_ranks(RUN, hourly_rows(self.VALUES, ranks=ranks), 1)
+
+    def test_rank_with_three_cities_rejected(self):
+        rows = hourly_rows({5: {108410: 35.0, 105343: 35.0, 110336: 35.0}})
+        rows[0]["city_rank"] = 1
+        with self.assertRaises(HeatContractError):
+            build_hourly_ranks(RUN, rows, 1)
+
+    def test_other_variable_ignored_and_other_run_rejected(self):
+        rows = hourly_rows(self.VALUES, variable_id=2, ranks=self.RANKS)
+        self.assertTrue(all(h.cities_present == 0 for h in build_hourly_ranks(RUN, rows, 1)))
+        rows[0]["run_id"] = 3
+        with self.assertRaises(HeatContractError):
+            build_hourly_ranks(RUN, rows, 2)
+
+
+class PublicationCoverageTests(unittest.TestCase):
+    def test_complete_publication(self):
+        cov = build_publication_coverage(RUN_COUNTED, weather_rows())
+        self.assertEqual(cov.snapshot_cells, 576)
+        self.assertEqual([v.cells for v in cov.variables], [192, 192, 192])
+        self.assertEqual(cov.warnings, ())
+
+    def test_t06_humidity_quarantine(self):
+        run = dict(RUN, status="published_with_quarantine",
+                   expected_cells=576, accepted_cells=575, rejected_cells=1)
+        cov = build_publication_coverage(run, weather_rows(skip={(104515, 2, 7)}))
+        self.assertEqual(cov.snapshot_cells, 575)
+        self.assertEqual([v.cells for v in cov.variables], [192, 191, 192])
+        self.assertEqual(cov.variables[1].missing, (("Makkah", ANCHOR + timedelta(hours=7)),))
+        self.assertEqual(to_display_time(cov.variables[1].missing[0][1]), "2026-01-01 10:00 AM")
+        self.assertEqual(cov.warnings, ())
+
+    def test_counter_mismatch_is_reported(self):
+        cov = build_publication_coverage(RUN_COUNTED, weather_rows(skip={(104515, 1, 5)}))
+        self.assertEqual(len(cov.warnings), 2)  # accepted != snapshot, missing != rejected
 
 
 if __name__ == "__main__":

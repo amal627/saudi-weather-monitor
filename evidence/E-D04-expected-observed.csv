@@ -1,11 +1,25 @@
-evidence_id,task_id,test_id,run_id,data_class,city,threshold_c,metric,expected,observed_ui,observed_sql,result,reviewer
-E-D04,D04,T12,2,synthetic_test,Riyadh,40,hot_hours,12,12/24,12,pass,B
-E-D04,D04,T12,2,synthetic_test,Riyadh,40,first_exceedance,2026-01-01T13:00Z,2026-01-01 04:00 PM (UTC+3),2026-01-01 13:00:00+00,pass,B
-E-D04,D04,T12,2,synthetic_test,Makkah,40,hot_hours,3,3/24,3,pass,B
-E-D04,D04,T12,2,synthetic_test,Makkah,40,first_exceedance,2026-01-01T01:00Z,2026-01-01 04:00 AM (UTC+3),2026-01-01 01:00:00+00,pass,B
-E-D04,D04,T12,2,synthetic_test,Jeddah,40,hot_hours,0,0/24,0,pass,B
-E-D04,D04,T12,2,synthetic_test,Dammam,40,hot_hours,0,0/24,0,pass,B
-E-D04,D04,T12,2,synthetic_test,all,40,city_rank,1/2/3/3,1/2/3/3,1/2/3/3,pass,B
-E-D04,D04,T12,2,synthetic_test,Makkah,40,coverage_after_missing_reading,23/24 incomplete,23/24 Incomplete,23,pass,B
-E-D04,D04,T12,2,synthetic_test,Makkah,40,hot_hours_after_missing_reading,NULL not 0,Not available,NULL,pass,B
-E-D04,D04,T12,2,synthetic_test,all,40,rank_after_missing_reading,hidden,—,NULL,pass,B
+evidence_id,task_id,test_id,scenario,run_id,data_class,city,threshold_c,metric,expected,observed_ui,observed_sql,result,reviewer,evidence_files
+E-D04,D04,T12,complete,2,synthetic_test,Riyadh,40,hot_hours,12,12/24,12,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,Riyadh,40,first_exceedance,2026-01-01T13:00Z,2026-01-01 04:00 PM (UTC+3),2026-01-01 13:00:00+00,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,Makkah,40,hot_hours,3,3/24,3,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,Makkah,40,first_exceedance,2026-01-01T01:00Z,2026-01-01 04:00 AM (UTC+3),2026-01-01 01:00:00+00,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,Jeddah,40,hot_hours,0,0/24,0,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,Dammam,40,hot_hours,0,0/24,0,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,all,40,rank_24h,1/2/3/3 (Riyadh/Makkah/Jeddah/Dammam),1/2/3/3,hot_hours 12/3/0/0 -> dense rank 1/2/3/3,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,all,40,coverage_24h,4/4 cities 24/24,4/4,available_hours 24/24/24/24,pass,B,E-D04-heat-complete.png; E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,all,40,hourly_rank_vs_view,0 mismatches; 0 hidden hours,,independent_rows 576; view_rows 576; rank_mismatches 0; hidden_hours 0,pass,B,E-D04-sql-complete.txt
+E-D04,D04,T12,complete,2,synthetic_test,all,40,published_cells,576/576,,576 (temperature 192; humidity 192; apparent 192),pass,B,E-D04-sql-complete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,Makkah,40,coverage_24h,23/24 incomplete,23/24 Incomplete,available_hours 23,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,Makkah,40,hot_hours,NULL (not 0),Not available,NULL,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,Makkah,40,first_exceedance,NULL,Not available,NULL,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,Makkah,40,max_temperature,41 partial,41.0 °C (partial),41 with 23 readings,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,Riyadh,40,hot_hours,12,12/24,12,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,all,40,rank_24h,hidden,— for all cities,Makkah 23 readings -> not all 4 comparable,pass,B,E-D04-heat-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,all,40,hourly_temperature_rank_0500Z,hidden; 3/4 cities,08:00 AM: 3/4; Makkah missing; others —,hidden_hours 1; rank_mismatches 0 (575 vs 575 rows),pass,B,E-D04-rank-incomplete.png; E-D04-sql-incomplete.txt
+E-D04,D04,T12,incomplete,3,synthetic_test,all,40,published_cells,575/576; temperature 191/192,575/576; temperature 191/192 (Makkah 08:00 AM),575; temperature_cells 191; rejected 1,pass,B,E-D04-rank-incomplete.png; E-D04-sql-incomplete.txt
+E-T06,D04,T06,t06,3,synthetic_test,all,40,published_cells,575/576; 1 quarantined; published_with_quarantine,575/576; 1; published_with_quarantine,accepted 575; rejected 1; published_with_quarantine; view_rows 575,pass,B,E-T06-dashboard-humidity-150.png; E-D04-sql-t06.txt
+E-T06,D04,T06,t06,3,synthetic_test,Makkah,40,humidity_cells,191/192; missing Makkah 2026-01-01T07:00Z,191/192; Makkah 2026-01-01 10:00 AM (UTC+3),humidity_cells 191; published_cells 575,pass,B,E-T06-dashboard-humidity-150.png; E-D04-sql-t06.txt
+E-T06,D04,T06,t06,3,synthetic_test,all,40,temperature_coverage_24h,24/24 for all 4 cities,24/24 x4 (4/4 cities),available_hours 24/24/24/24,pass,B,E-T06-dashboard-heat-24of24.png; E-D04-sql-t06.txt
+E-T06,D04,T06,t06,3,synthetic_test,Riyadh,40,hot_hours,12 (unchanged by humidity quarantine),12/24,12,pass,B,E-T06-dashboard-heat-24of24.png; E-D04-sql-t06.txt
+E-T06,D04,T06,t06,3,synthetic_test,all,40,hourly_rank_vs_view,0 mismatches; 1 hidden hour (humidity 07:00Z),,rank_mismatches 0; hidden_hours 1,pass,B,E-D04-sql-t06.txt
+E-T06,D04,T06,t06,3,synthetic_test,all,40,humidity_values_over_100,0 (150 never published),,humidity_values_over_100 0,pass,B,E-D04-sql-t06.txt
