@@ -180,5 +180,266 @@ class TestSourceGuardTest(unittest.TestCase):
             self.assertNotIn("public.", t[stmt])
 
 
+SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / "scripts"
+
+
+def _point(run_id, counter=4, attempts=0, monitor_ok=True):
+    return {"run_id": run_id, "counter": counter, "attempts": attempts, "other_attempts": 0, "monitor_ok": monitor_ok}
+
+
+class VerifyRefreshDecisionTest(unittest.TestCase):
+    """verify_d03_refresh.evaluate(): the writer's record is mandatory and no counter may move."""
+
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import verify_d03_refresh as v
+        self.v = v
+        self.state = {"a_run_id": 20, "b_run_id": 21}
+        self.record = {"a_run_id": 20, "b_run_id": 21, "completed_epoch": 1.0}
+
+    def run_eval(self, before=None, published=None, after=None, record="default", state="default", elapsed=25.0):
+        return self.v.evaluate(
+            before or _point(20), published or _point(21), after or _point(21),
+            self.record if record == "default" else record,
+            self.state if state == "default" else state, elapsed)
+
+    def test_happy_path_passes(self):
+        ok, reasons = self.run_eval()
+        self.assertTrue(ok, reasons)
+
+    def test_missing_publish_record_is_fail_not_discovery_time(self):
+        ok, reasons = self.run_eval(record=None, elapsed=None)
+        self.assertFalse(ok)
+        self.assertTrue(any("publish record" in r for r in reasons))
+
+    def test_wait_for_writer_record_returns_none_for_missing_or_foreign_record(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "d03_published_b.json"
+            self.assertIsNone(self.v.wait_for_writer_record(21, wait=0, path=path))
+            path.write_text('{"a_run_id": 20, "b_run_id": 99, "completed_epoch": 1}')  # another run's record
+            self.assertIsNone(self.v.wait_for_writer_record(21, wait=0, path=path))
+            path.write_text('{"a_run_id": 20, "b_run_id": 21, "completed_epoch": 1}')
+            self.assertEqual(self.v.wait_for_writer_record(21, wait=0, path=path)["b_run_id"], 21)
+
+    def test_mismatching_run_ids_fail(self):
+        ok, _ = self.run_eval(record={**self.record, "a_run_id": 7})
+        self.assertFalse(ok)
+        ok, _ = self.run_eval(record={**self.record, "b_run_id": 22})
+        self.assertFalse(ok)
+        ok, _ = self.run_eval(before=_point(19))
+        self.assertFalse(ok)
+        ok, _ = self.run_eval(after=_point(22))
+        self.assertFalse(ok)
+
+    def test_fixture_counter_increase_in_any_phase_fails(self):
+        for which in ("before", "published", "after"):
+            points = {"before": _point(20), "published": _point(21), "after": _point(21)}
+            points[which] = {**points[which], "counter": 5}
+            ok, reasons = self.run_eval(**points)
+            self.assertFalse(ok, which)
+            self.assertTrue(any("fixture counter" in r for r in reasons), which)
+
+    def test_observed_attempt_increase_in_any_phase_fails(self):
+        for which in ("before", "published", "after"):
+            points = {"before": _point(20), "published": _point(21), "after": _point(21)}
+            points[which] = {**points[which], "attempts": 1}
+            ok, _ = self.run_eval(**points)
+            self.assertFalse(ok, which)
+
+    def test_monitor_not_live_fails(self):
+        ok, _ = self.run_eval(after=_point(21, monitor_ok=False))
+        self.assertFalse(ok)
+
+    def test_more_than_30_seconds_fails(self):
+        ok, _ = self.run_eval(elapsed=31.0)
+        self.assertFalse(ok)
+
+
+class NetMonitorTest(unittest.TestCase):
+    """The monitor logs and refuses weather-service connections; local traffic is untouched."""
+
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import d03_net_monitor as net
+        self.net = net
+
+    def test_host_classes(self):
+        k = self.net.host_kind
+        self.assertEqual(k("api.open-meteo.com"), "weather")
+        self.assertEqual(k("geocoding-api.open-meteo.com"), "weather")
+        self.assertEqual(k("open-meteo.com.evil.example"), "other")
+        self.assertEqual(k("127.0.0.1"), "local")
+        self.assertEqual(k("localhost"), "local")
+        self.assertEqual(k("::1"), "local")
+        self.assertEqual(k("db.internal", allowed=("db.internal",)), "local")
+        self.assertEqual(k("example.org"), "other")
+
+    def test_log_counts_attempts_but_not_probe_and_requires_start_and_probe(self):
+        import socket
+        import tempfile
+        orig = socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex
+        with tempfile.TemporaryDirectory() as d:
+            log = pathlib.Path(d) / "net.log"
+            m = self.net.Monitor(log)
+            try:
+                self.assertFalse(self.net.summarize(log)["started"])
+                m.reset()
+                m.install()
+                m.probe()
+                s = self.net.summarize(log)
+                self.assertTrue(s["started"] and s["probe_seen"])
+                self.assertEqual((s["weather"], s["other"]), (0, 0))  # probe is not counted
+
+                with self.assertRaises(OSError):
+                    socket.getaddrinfo("api.open-meteo.com", 443)
+                sock = socket.socket()
+                self.assertNotEqual(sock.connect_ex(("api.open-meteo.com", 443)), 0)
+                with self.assertRaises(ConnectionRefusedError):
+                    sock.connect(("203.0.113.9", 443))
+                sock.close()
+                s = self.net.summarize(log)
+                self.assertEqual((s["weather"], s["other"]), (2, 1))
+
+                socket.getaddrinfo("localhost", 80)  # local traffic: not logged
+                self.assertEqual(self.net.summarize(log)["weather"], 2)
+            finally:
+                socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex = orig
+
+
+class CleanupGuardTest(unittest.TestCase):
+    """d03_fixture.cleanup() deletes only what the recorded experiment created; no state, no delete."""
+
+    GOOD = {"a_run_id": 20, "b_run_id": 21, "reference_hour": "2026-11-29T00:00:00+00:00",
+            "database": "swm_test", "created_views_schema": True}
+
+    def setUp(self):
+        import tempfile
+        from unittest import mock
+        sys.path.insert(0, str(SCRIPTS))
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        try:
+            import d03_fixture as fx
+        except ModuleNotFoundError:
+            self.skipTest("psycopg / weather_project (D02) not importable (use PYTHONPATH=src)")
+        self.fx = fx
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = pathlib.Path(self.tmp.name)
+        self.state_path, self.published_path = root / "state.json", root / "published.json"
+        self.executed = []
+        self.connected = []
+        for patcher in (
+            mock.patch.object(fx, "STATE", self.state_path),
+            mock.patch.object(fx, "PUBLISHED", self.published_path),
+            mock.patch.object(fx.t10, "required", lambda name: "dsn-not-used"),
+            mock.patch.object(fx.t10, "require_test_database", lambda conn, who: "swm_test"),
+            mock.patch.object(fx.psycopg, "connect", self.fake_connect),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.counts = {"cells": fx.t10.EXPECTED_CELLS, "foreign": 0, "shared": 0, "cities": len(fx.CITY_IDS),
+                       "runs": [(20, "forecast", True), (21, "forecast", True)], "schema": True}
+
+    def state(self, **over):
+        state = {**self.GOOD, "created_city_ids": list(self.fx.CITY_IDS), **over}
+        self.state_path.write_text(__import__("json").dumps(state))
+        self.published_path.write_text("{}")
+        return state
+
+    def fake_connect(self, dsn):
+        self.connected.append(dsn)
+        test = self
+
+        class Result:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def fetchone(self):
+                return self.rows[0] if self.rows else None
+
+            def fetchall(self):
+                return self.rows
+
+        class Conn:
+            def __enter__(self_inner):
+                return self_inner
+
+            def __exit__(self_inner, *exc):
+                return False
+
+            def execute(self_inner, sql, params=None):
+                test.executed.append(" ".join(sql.split()))
+                c = test.counts
+                if "FROM public.ingestion_runs WHERE run_id" in sql:
+                    return Result(c["runs"])
+                if "information_schema.schemata" in sql:
+                    return Result([(1,)] if c["schema"] else [])
+                if "NOT (first_seen_run_id" in sql:
+                    return Result([(c["foreign"],)])
+                if "NOT (city_id" in sql:
+                    return Result([(c["shared"],)])
+                if "first_seen_run_id = ANY" in sql and sql.startswith("SELECT"):
+                    return Result([(c["cells"],)])
+                if "FROM public.cities" in sql:
+                    return Result([(c["cities"],)])
+                return Result([])
+
+        return Conn()
+
+    def writes(self):
+        return [q for q in self.executed if q.startswith(("DELETE", "DROP", "UPDATE", "INSERT"))]
+
+    def test_missing_state_runs_no_delete_and_does_not_even_connect(self):
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.connected, [])
+        self.assertEqual(self.executed, [])
+
+    def test_incomplete_state_runs_no_delete(self):
+        for bad in ({"a_run_id": None}, {"created_views_schema": "yes"}, {"created_city_ids": [1, 2]}):
+            self.state(**bad)
+            with self.assertRaises(SystemExit):
+                self.fx.cleanup()
+        self.assertEqual(self.writes(), [])
+
+    def test_unreadable_state_runs_no_delete(self):
+        self.state_path.write_text("{not json")
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.connected, [])
+
+    def test_database_not_matching_state_runs_no_delete(self):
+        mismatches = ({"cells": 100}, {"foreign": 3}, {"shared": 1}, {"cities": 3}, {"schema": False},
+                      {"runs": [(20, "forecast", True)]},
+                      {"runs": [(20, "forecast", True), (21, "forecast", False)]})
+        for change in mismatches:
+            self.counts.update({"cells": self.fx.t10.EXPECTED_CELLS, "foreign": 0, "shared": 0,
+                                "cities": len(self.fx.CITY_IDS), "schema": True,
+                                "runs": [(20, "forecast", True), (21, "forecast", True)]})
+            self.counts.update(change)
+            self.state()
+            with self.assertRaises(SystemExit, msg=str(change)):
+                self.fx.cleanup()
+        self.assertEqual(self.writes(), [])
+        self.assertTrue(self.state_path.exists())  # state kept so nothing is lost
+
+    def test_matching_state_deletes_only_recorded_rows(self):
+        self.state()
+        self.fx.cleanup()
+        writes = self.writes()
+        self.assertEqual(len(writes), 4)
+        self.assertIn("first_seen_run_id = ANY", writes[0])  # weather rows tied to the run ids, not just cities
+        self.assertIn("run_id = ANY", writes[1])
+        self.assertTrue(writes[2].startswith("DELETE FROM public.cities"))
+        self.assertTrue(writes[3].startswith("DROP SCHEMA"))
+        self.assertFalse(self.state_path.exists() or self.published_path.exists())
+
+    def test_schema_not_dropped_when_experiment_did_not_create_it(self):
+        self.state(created_views_schema=False)
+        self.fx.cleanup()
+        self.assertFalse([q for q in self.writes() if q.startswith("DROP")])
+
+
 if __name__ == "__main__":
     unittest.main()
