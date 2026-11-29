@@ -2,7 +2,7 @@
 
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -19,6 +19,8 @@ from weather_project.dashboard_data import (  # noqa: E402
     DashboardReadError,
     load_dashboard_snapshot,
 )
+from heat import HeatContractError, build_heat_view  # noqa: E402  (D04)
+from heat_panel import render_heat_error, render_heat_panel  # noqa: E402  (D04)
 
 st.set_page_config(
     page_title="Saudi Weather Monitor",
@@ -79,6 +81,26 @@ def format_saudi_time(value):
     return timestamp.tz_convert(SAUDI_TZ).strftime("%Y-%m-%d %I:%M %p")
 
 
+def show_heat_section(snapshot, selected_run):
+    """D04: heat alert, coverage and freshness from the same D02 snapshot."""
+    st.divider()
+    summary = snapshot.get("city_summary")
+    if summary is None:
+        st.info("Heat summary is not provided by this snapshot source.")
+        return
+    try:
+        view = build_heat_view(
+            selected_run,
+            summary,
+            snapshot.get("weather") or [],
+            datetime.now(timezone.utc),
+        )
+    except HeatContractError as error:
+        render_heat_error(error)
+        return
+    render_heat_panel(view)
+
+
 @st.fragment(run_every="20s")
 def dashboard():
     try:
@@ -132,6 +154,8 @@ def dashboard():
         f"{datetime.now(SAUDI_TZ).strftime('%Y-%m-%d %I:%M:%S %p')} "
         f"| Run ID: {selected_run['run_id']}"
     )
+
+    show_heat_section(snapshot, selected_run)
 
     weather = prepare_weather(
         str(selected_run["run_id"]),

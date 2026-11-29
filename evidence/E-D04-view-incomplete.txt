@@ -1,0 +1,8 @@
+ city_name | run_id | available_hours | hot_hours |    first_exceedance    | max_temperature | city_rank 
+-----------+--------+-----------------+-----------+------------------------+-----------------+-----------
+ Makkah    |      2 |              23 |           |                        |              41 |          
+ Jeddah    |      2 |              24 |         0 |                        |              35 |          
+ Riyadh    |      2 |              24 |        12 | 2026-01-01 13:00:00+00 |              41 |          
+ Dammam    |      2 |              24 |         0 |                        |              35 |          
+(4 rows)
+

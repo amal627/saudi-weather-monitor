@@ -1,0 +1,22 @@
+Sun Nov 29 16:43:40 UTC 2026
+3c0de80e32c54be91748ab7d389722c9b692a530
+test_city_missing_from_view_is_no_data (tests.test_heat.HeatViewTests) ... ok
+test_dense_rank_ties (tests.test_heat.HeatViewTests) ... ok
+test_display_time_is_riyadh (tests.test_heat.HeatViewTests) ... ok
+test_fixture_gives_12_hours_first_at_anchor_plus_13h (tests.test_heat.HeatViewTests) ... ok
+test_freshness_bands (tests.test_heat.HeatViewTests) ... ok
+test_freshness_falls_back_to_published_at (tests.test_heat.HeatViewTests) ... ok
+test_humidity_quarantine_does_not_change_heat (tests.test_heat.HeatViewTests) ... ok
+test_inconsistent_complete_rows_rejected (tests.test_heat.HeatViewTests) ... ok
+test_missing_reading_is_incomplete_not_zero (tests.test_heat.HeatViewTests) ... ok
+test_missing_threshold (tests.test_heat.HeatViewTests) ... ok
+test_rank_hidden_when_incomplete (tests.test_heat.HeatViewTests) ... ok
+test_rank_must_match_hot_hours (tests.test_heat.HeatViewTests) ... ok
+test_rows_from_another_run_rejected (tests.test_heat.HeatViewTests) ... ok
+test_unpublished_run_rejected (tests.test_heat.HeatViewTests) ... ok
+test_view_leaking_hours_for_incomplete_city_is_ignored (tests.test_heat.HeatViewTests) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
