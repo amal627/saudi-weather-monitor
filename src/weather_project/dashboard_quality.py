@@ -9,11 +9,13 @@ non-test runs, so in test mode the screen reads base tables and has no moving-av
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 from pathlib import Path
 
 from weather_project import dashboard_data
+from weather_project.artifacts_access import redact
 from weather_project.dashboard_data import DashboardReadError
 
 try:  # psycopg exists in the image; tests can run with fakes
@@ -39,6 +41,8 @@ CITIES_SQL = "SELECT * FROM cities ORDER BY city_id"
 CELLS_SQL = """SELECT wv.*, v.source_key
 FROM weather_values wv JOIN weather_variables v ON v.variable_id = wv.variable_id
 WHERE wv.last_seen_run_id = %s ORDER BY wv.city_id, wv.variable_id, wv.valid_at"""
+ENRICHED_SQL = """SELECT run_id, city_id, variable_id, valid_at, value, unit, raw_path, raw_sha256, json_pointer
+FROM public.v_weather_enriched"""
 HOURLY_SQL = """SELECT run_id, city_id, variable_id, valid_at, moving_avg_3h, moving_avg_coverage
 FROM public.v_hourly_analytics"""
 VIEWDEF_SQL = "SELECT pg_get_viewdef('public.v_weather_enriched'::regclass, true) AS enriched, pg_get_viewdef('public.v_hourly_analytics'::regclass, true) AS hourly"
@@ -82,14 +86,19 @@ def read_quality_snapshot(conn, run_mode: str) -> dict:
                     cur.execute(RUN_SQL, (picked["run_id"],))
                     run = cur.fetchone()
                 cur.execute(HISTORY_SQL, (is_test,))
-                history = cur.fetchall()
+                history = [redact(r) for r in cur.fetchall()]  # error_details sanitized
                 cur.execute(CITIES_SQL)
                 cities = {r["city_id"]: r for r in cur.fetchall()}
-                cells, hourly, view_sql = [], {}, {}
+                cells, hourly, view_sql, enriched = [], {}, {}, {}
                 if run:
                     cur.execute(CELLS_SQL, (run["run_id"],))
                     cells = cur.fetchall()
                     if not is_test:
+                        cur.execute(ENRICHED_SQL)
+                        for r in cur.fetchall():
+                            if r["run_id"] != run["run_id"]:
+                                raise DashboardReadError("v_weather_enriched returned a row from another run")
+                            enriched[(r["city_id"], r["variable_id"], int(r["valid_at"].timestamp()))] = r
                         cur.execute(HOURLY_SQL)
                         for r in cur.fetchall():
                             if r["run_id"] != run["run_id"]:
@@ -104,4 +113,5 @@ def read_quality_snapshot(conn, run_mode: str) -> dict:
     if run is not None and bool(run["is_test"]) != is_test:
         raise ModeGuardError("selected run is_test does not match RUN_MODE")
     return {"db_name": session["db"], "session": session, "run_mode": run_mode, "run": run, "history": history,
-            "cities": cities, "cells": cells, "hourly": hourly, "view_sql": view_sql, "lineage": load_lineage()}
+            "cities": cities, "cells": cells, "hourly": hourly, "enriched": enriched,
+            "b07_module": importlib.util.find_spec("weather_project.lineage") is not None, "view_sql": view_sql, "lineage": load_lineage()}

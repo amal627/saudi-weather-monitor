@@ -132,10 +132,29 @@ def resolve_json_pointer(doc, pointer: str):
     return cur
 
 
+_SECRET_VALUE_PATTERNS = (
+    (re.compile(r"(?i)\b([A-Za-z_]*(?:password|passwd|secret|token|api[_-]?key))\s*[=:]\s*('[^']*'|\"[^\"]*\"|\S+)"), r"\1=***"),
+    (re.compile(r"(?i)\b(postgres(?:ql)?|https?)://([^:/@\s]+):([^@\s]+)@"), r"\1://\2:***@"),
+    (re.compile(r"/(?:Users|home)/[^/\s'\"]+"), "~"),
+)
+
+
+def sanitize_text(text, artifacts_root=None) -> str:
+    """Mask passwords/DSN credentials and local absolute paths before anything is shown or exported."""
+    s = str(text)
+    if artifacts_root:
+        s = s.replace(str(artifacts_root), "<ARTIFACTS_DIR>")
+    for pattern, repl in _SECRET_VALUE_PATTERNS:
+        s = pattern.sub(repl, s)
+    return s
+
+
 def redact(obj):
     """Mask secret-looking keys before anything reaches UI, logs, trace.json or the appendix."""
     if isinstance(obj, dict):
         return {k: ("***redacted***" if _SECRET_KEY.search(str(k)) else redact(v)) for k, v in obj.items()}
     if isinstance(obj, list):
         return [redact(v) for v in obj]
+    if isinstance(obj, str):
+        return sanitize_text(obj)
     return obj
