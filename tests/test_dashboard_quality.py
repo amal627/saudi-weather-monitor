@@ -39,23 +39,33 @@ def fx(tmp_path):
                "hourly_units": {"time": "unixtime", "temperature_2m": "°C", "relative_humidity_2m": "%"},
                "hourly": {"time": [int((REF + timedelta(hours=i)).timestamp()) for i in range(48)],
                           "temperature_2m": temps, "relative_humidity_2m": rh}}
-    d = f"raw/source=forecast/city=riyadh/date=2026-11-24/run_id={RUN_ID}/attempt=1"
+    # Real archive layout (src/weather_project/archive.py): request.json + response-meta.json (+ response.bin)
+    base = f"raw/source=forecast/city=108410/date=2026-11-24/run_id={RUN_ID}"
+    params = {"latitude": 24.68773, "longitude": 46.72185,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "timezone": "GMT",
+              "timeformat": "unixtime", "api_key": "must-not-leak"}
+
+    def request(attempt):
+        return json.dumps({"method": "GET", "source": "forecast", "city": "108410", "run_id": str(RUN_ID),
+                           "attempt": attempt, "is_test": True, "finished_at_utc": "2026-11-24T09:00:05+00:00",
+                           "url": "https://api.open-meteo.com/v1/forecast", "params": params}).encode()
+
+    # attempt 1 failed (timeout): no body, raw_path null, error_type kept
+    failed_meta = f"{base}/attempt=1/response-meta.json"
+    _write(root, f"{base}/attempt=1/request.json", request(1))
+    _write(root, failed_meta, json.dumps({
+        "response_status": None, "retrieved_at_utc": None, "raw_path": None, "raw_sha256": None,
+        "error_type": "timeout after connect to db password=FAKE_VALUE_5"}).encode())
+    # attempt 2 succeeded
+    d = f"{base}/attempt=2"
     raw_path = f"{d}/response.bin"
     raw_sha = _write(root, raw_path, json.dumps(payload).encode())
-    _write(root, f"{d}/request.json", json.dumps({"url": "https://api.open-meteo.com/v1/forecast", "params": {
-        "latitude": 24.68773, "longitude": 46.72185, "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
-        "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "timezone": "GMT", "timeformat": "unixtime",
-        "api_key": "must-not-leak"}}).encode())
-    meta_path = f"{d}/attempt-metadata.json"
+    _write(root, f"{d}/request.json", request(2))
+    meta_path = f"{d}/response-meta.json"
     _write(root, meta_path, json.dumps({
-        "attempt": 1, "status": "ok", "http_status": 200, "retrieved_at_utc": "2026-11-24T09:00:05Z",
-        "url": "https://api.open-meteo.com/v1/forecast",
-        "params": {"latitude": 24.68773, "longitude": 46.72185,
-                   "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
-                   "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "api_key": "must-not-leak"},
-        "requested_coordinates": {"latitude": 24.68773, "longitude": 46.72185},
-        "returned_coordinates": {"latitude": 24.6875, "longitude": 46.75},
-        "raw_path": raw_path, "raw_sha256": raw_sha}).encode())
+        "response_status": 200, "retrieved_at_utc": "2026-11-24T09:00:05+00:00",
+        "raw_path": raw_path, "raw_sha256": raw_sha, "error_type": None}).encode())
     selected = {"id": 108410, "name": "Riyadh", "country_code": "SA", "feature_code": "PPLC", "admin1": "Riyadh Region",
                 "timezone": "Asia/Riyadh", "latitude": 24.68773, "longitude": 46.72185}
     geo = {"results": [{"id": 400679, "name": "King Khalid Airport", "feature_code": "AIRP", "country_code": "SA"}, selected]}
@@ -82,7 +92,15 @@ def fx(tmp_path):
     run = {"run_id": RUN_ID, "kind": "forecast", "is_test": True, "status": "published_with_quarantine",
            "reference_hour": REF, "started_at": REF, "finished_at": REF, "published_at": REF,
            "code_revision": "594c0b3", "config_hash": "f" * 64,
-           "manifest": {"attempt_metadata_paths": {"108410": [meta_path]}},
+           "manifest": {"run_id": RUN_ID, "kind": "forecast", "is_test": True, "request_count": 2,
+                        "cities": [{"city_id": 108410, "city_name": "Riyadh", "expected_cells": n + 1,
+                                    "accepted_cells": n, "rejected_cells": 1,
+                                    "attempt_metadata_paths": [failed_meta, meta_path], "metadata_path": meta_path,
+                                    "raw_path": raw_path, "raw_sha256": raw_sha,
+                                    "retrieved_at_utc": "2026-11-24T09:00:05+00:00",
+                                    "requested_coordinates": {"latitude": 24.68773, "longitude": 46.72185},
+                                    "returned_coordinates": {"latitude": 24.6875, "longitude": 46.75}}],
+                        "quarantine": [dict(rec, run_id=str(RUN_ID))]},
            "expected_cells": n + 1, "accepted_cells": n, "rejected_cells": 1,
            "inserted_cells": n, "changed_cells": 0, "unchanged_cells": 0}
     hourly = {}
@@ -158,7 +176,7 @@ def test_t14_value_trace_passes_and_is_serialisable(fx):
     r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
     assert failed(r) == [] and r["status"] == "verified" and r["ok"], [c for c in r["checks"] if c["ok"] is not True]
     assert r["sql_evidence"]["row"]["run_id"] == RUN_ID
-    assert r["dataset"]["requested_coordinates"]["source"] == "attempt metadata (run manifest)"
+    assert r["dataset"]["requested_coordinates"]["source"] == "request.json of manifest attempt /params"
     assert r["dataset"]["raw_value"] == 32.5
     assert r["dataset"]["request"]["params"]["api_key"] == "***redacted***"
     assert r["geo_enrichment"]["selected"]["json_pointer"] == "/results/1"
@@ -218,11 +236,8 @@ def test_quarantine_stale_fill_is_detected(fx):
 
 
 def test_quarantine_record_from_other_run_is_flagged(fx):
-    """Shape of C03's real record: string run_id that is not an ingestion_runs.run_id."""
-    p = fx["root"] / f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl"
-    rec = json.loads(p.read_text())
-    rec["run_id"] = "c03-humidity-150-corrected"
-    p.write_text(json.dumps(rec) + "\n")
+    """Shape of C03's fixture record: string run_id that is not the selected run."""
+    fx["snap"]["run"]["manifest"]["quarantine"][0]["run_id"] = "c03-humidity-150-corrected"
     q = quarantine_report(fx["snap"], fx["art"])
     assert "records.run_id = selected run" in [c["check"] for c in q["checks"] if not c["ok"]]
 
@@ -328,9 +343,9 @@ def test_t14_response_only_is_incomplete_not_verified(fx):
     r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], attempts=None)
     assert r["status"] == "incomplete" and not r["ok"]
     unverified = [c["check"] for c in r["checks"] if c["ok"] is None]
-    assert "request archived (attempt metadata or request.json)" in unverified
+    assert "request archived (request.json of this attempt)" in unverified
     assert "SQL: v_weather_enriched row for this key in the same snapshot" in unverified
-    assert "attempt metadata for this raw file (run manifest)" in unverified
+    assert "attempt metadata for this raw file (manifest.cities.attempt_metadata_paths)" in unverified
 
 
 def test_t14_missing_b07_files_is_incomplete(fx):
@@ -346,31 +361,60 @@ def test_t14_sql_row_from_other_value_fails(fx):
     assert r["status"] == "failed" and "SQL: v_weather_enriched.value = source row" in failed(r)
 
 
-def test_attempts_come_from_attempt_metadata_paths(fx):
+def test_attempts_come_from_manifest_cities(fx):
     rep = fx["attempts"]
-    assert all(c["ok"] for c in rep["checks"]), rep["checks"]
-    assert rep["rows"][0]["http_status"] == 200 and fx["raw_path"] in rep["by_raw_path"]
+    assert all(c["ok"] for c in rep["checks"]), [c for c in rep["checks"] if c["ok"] is not True]
+    assert [(r["attempt"], r["result"]) for r in rep["rows"]] == [(1, "failed"), (2, "success")]
+    assert fx["raw_path"] in rep["by_raw_path"] and rep["cities"][0]["rejected_cells"] == 1
 
 
-def test_attempts_missing_in_manifest_is_unverified(fx):
+def test_failed_attempt_reason_shown_sanitized(fx):
+    failed_row = fx["attempts"]["rows"][0]
+    assert failed_row["error_type"].startswith("timeout") and "FAKE_VALUE_5" not in failed_row["error_type"]
+
+
+def test_c05_forecast_3_manifest_has_four_attempts():
+    """Real C05 manifest (evidence/tests/t06-cli/forecast-3.json): 4 cities x 1 attempt."""
+    from weather_project.dashboard_checks import _attempt_paths
+    manifest = json.loads((Path(__file__).with_name("fixtures") / "c05-forecast-3.json").read_text())
+    pairs = _attempt_paths(manifest)
+    assert len(pairs) == 4 == manifest["request_count"]
+    assert sorted(c for c, _, _ in pairs) == [104515, 105343, 108410, 110336]
+    assert len(manifest["quarantine"]) == manifest["rejected_cells"] == 1
+
+
+def test_failed_run_attempts_from_error_details(fx):
+    fx["snap"]["run"]["manifest"] = {}
+    failed_meta = f"raw/source=forecast/city=108410/date=2026-11-24/run_id={RUN_ID}/attempt=1/response-meta.json"
+    fx["snap"]["run"]["error_details"] = {"attempt_metadata_paths": [failed_meta]}
+    rep = attempts_report(fx["snap"], fx["art"])
+    assert [r["result"] for r in rep["rows"]] == ["failed"]
+
+
+def test_attempts_missing_everywhere_is_unverified(fx):
     fx["snap"]["run"]["manifest"] = {}
     rep = attempts_report(fx["snap"], fx["art"])
     assert [c["ok"] for c in rep["checks"]] == [None]
 
 
+def test_quarantine_file_must_match_manifest(fx):
+    p = fx["root"] / f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl"
+    rec = json.loads(p.read_text())
+    p.write_text(json.dumps(dict(rec, json_pointer="/hourly/relative_humidity_2m/8")) + "\n")
+    q = quarantine_report(fx["snap"], fx["art"])
+    assert "rejected.jsonl = manifest.quarantine (same keys)" in [c["check"] for c in q["checks"] if c["ok"] is False]
+
+
 def test_t18_attempt_path_outside_root_is_rejected(fx):
     (fx["tmp"] / "secret.json").write_text('{"password": "FAKE_VALUE_4"}')
-    fx["snap"]["run"]["manifest"]["attempt_metadata_paths"]["108410"].append("raw/../../../secret.json")
+    fx["snap"]["run"]["manifest"]["cities"][0]["attempt_metadata_paths"].append("raw/../../../secret.json")
     rep = attempts_report(fx["snap"], fx["art"])
     assert "attempt metadata paths stay inside artifacts root" in [c["check"] for c in rep["checks"] if c["ok"] is False]
-    assert all("password" not in json.dumps(r) for r in rep["rows"])
+    assert all("FAKE_VALUE_4" not in json.dumps(r) for r in rep["rows"])
 
 
 def test_t18_quarantine_record_outside_root_is_rejected(fx):
-    p = fx["root"] / f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl"
-    rec = json.loads(p.read_text())
-    rec["raw_path"] = "../../etc/passwd"
-    p.write_text(json.dumps(rec) + "\n")
+    fx["snap"]["run"]["manifest"]["quarantine"][0]["raw_path"] = "../../etc/passwd"
     q = quarantine_report(fx["snap"], fx["art"])
     bad = [c for c in q["checks"] if c["check"].startswith("raw_value") and c["ok"] is False]
     assert bad and "traversal" in bad[0]["observed"][0]
