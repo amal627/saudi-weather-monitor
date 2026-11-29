@@ -1,5 +1,6 @@
 D04 scenario: t06 | database: swm_d04_t06 (disposable, non-test runs) | run_id: 3
-Recorded UTC: 2026-11-29T17:41:17Z | commit: c7d82c22d8e7c615760bbff72f808ab44b7ed827
+Recorded UTC: 2026-11-29T18:48:02Z
+Code commit: 216e2408ad928d790860c8d7da586ee146e79c2d | evidence sources (sql, tests, scripts, dashboard): committed, no local changes
 
 ### B06 v_city_summary
  city_id | city_name | run_id | threshold_c | available_hours | hot_hours |    first_exceedance    | max_temperature | comparable_cities | city_rank 
