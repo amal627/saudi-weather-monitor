@@ -33,6 +33,8 @@ from heat_panel import (  # noqa: E402  (D04)
     render_publication_coverage,
 )
 
+from quality_screen import render_quality_trace  # noqa: E402  (D05)
+
 st.set_page_config(
     page_title="Saudi Weather Monitor",
     page_icon="🌤️",
@@ -316,4 +318,8 @@ def dashboard():
             )
 
 
-dashboard()
+tab_forecast, tab_quality = st.tabs(["Forecast", "Quality & Trace"])
+with tab_forecast:
+    dashboard()
+with tab_quality:
+    render_quality_trace("test" if TEST_MODE else "production")

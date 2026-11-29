@@ -1,0 +1,296 @@
+"""D05 tests: T14 (trace exact and recomputable) and T18 (test/production/path isolation).
+
+No live DB and no network. Run like D02:  PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py
+Forecast payloads here are synthetic test fixtures (is_test), not source evidence.
+"""
+import hashlib
+import json
+import os
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from weather_project import dashboard_data, dashboard_quality
+from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot, redact, resolve_json_pointer
+from weather_project.dashboard_checks import quarantine_report, run_consistency, trace_moving_avg, trace_view_cell
+
+REF = datetime(2026, 11, 24, 9, 0, tzinfo=timezone.utc)
+RUN_ID, GEO_RUN = 8, 1
+
+
+def _write(root: Path, rel: str, data: bytes) -> str:
+    p = root / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return hashlib.sha256(data).hexdigest()
+
+
+@pytest.fixture
+def fx(tmp_path):
+    root = tmp_path / "artifacts" / "test"
+    root.mkdir(parents=True)
+    temps = [30.0 + i * 0.5 for i in range(48)]
+    rh = [20 + (i % 10) for i in range(48)]
+    rh[7] = 150  # injected test fault
+    payload = {"latitude": 24.6875, "longitude": 46.75,
+               "hourly_units": {"time": "unixtime", "temperature_2m": "°C", "relative_humidity_2m": "%"},
+               "hourly": {"time": [int((REF + timedelta(hours=i)).timestamp()) for i in range(48)],
+                          "temperature_2m": temps, "relative_humidity_2m": rh}}
+    d = f"raw/source=forecast/city=riyadh/date=2026-11-24/run_id={RUN_ID}/attempt=1"
+    raw_path = f"{d}/response.bin"
+    raw_sha = _write(root, raw_path, json.dumps(payload).encode())
+    _write(root, f"{d}/request.json", json.dumps({"url": "https://api.open-meteo.com/v1/forecast", "params": {
+        "latitude": 24.68773, "longitude": 46.72185, "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+        "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "timezone": "GMT", "timeformat": "unixtime",
+        "api_key": "must-not-leak"}}).encode())
+    selected = {"id": 108410, "name": "Riyadh", "country_code": "SA", "feature_code": "PPLC", "admin1": "Riyadh Region",
+                "timezone": "Asia/Riyadh", "latitude": 24.68773, "longitude": 46.72185}
+    geo = {"results": [{"id": 400679, "name": "King Khalid Airport", "feature_code": "AIRP", "country_code": "SA"}, selected]}
+    geo_path = f"raw/source=geocoding/city=riyadh/date=2026-11-23/run_id={GEO_RUN}/attempt=1/response.bin"
+    city = {"city_id": 108410, "name": "Riyadh", "country_code": "SA", "feature_code": "PPLC", "admin_region": "Riyadh Region",
+            "timezone": "Asia/Riyadh", "latitude": 24.68773, "longitude": 46.72185, "source_record": selected,
+            "geo_run_id": GEO_RUN, "geo_retrieved_at": REF - timedelta(days=1), "geo_raw_path": geo_path,
+            "geo_raw_sha256": _write(root, geo_path, json.dumps(geo).encode())}
+
+    def cell(var_id, key, unit, i, v):
+        return {"city_id": 108410, "variable_id": var_id, "source_key": key, "unit": unit,
+                "valid_at": REF + timedelta(hours=i), "value": float(v), "retrieved_at": REF,
+                "first_seen_run_id": RUN_ID, "last_seen_run_id": RUN_ID, "last_changed_run_id": RUN_ID,
+                "raw_path": raw_path, "raw_sha256": raw_sha, "json_pointer": f"/hourly/{key}/{i}"}
+
+    cells = [cell(1, "temperature_2m", "°C", i, temps[i]) for i in range(48)]
+    cells += [cell(2, "relative_humidity_2m", "%", i, rh[i]) for i in range(48) if i != 7]
+    rec = {"run_id": RUN_ID, "is_test": True, "city_id": 108410, "variable_id": 2,
+           "valid_at_utc": "2026-11-24T16:00:00Z", "raw_value": 150, "error_code": "humidity_out_of_range",
+           "error_message": "expected 0 <= value <= 100", "raw_path": raw_path, "raw_sha256": raw_sha,
+           "json_pointer": "/hourly/relative_humidity_2m/7"}
+    _write(root, f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl", (json.dumps(rec) + "\n").encode())
+    n = len(cells)
+    run = {"run_id": RUN_ID, "kind": "forecast", "is_test": True, "status": "published_with_quarantine",
+           "reference_hour": REF, "started_at": REF, "finished_at": REF, "published_at": REF,
+           "code_revision": "594c0b3", "config_hash": "f" * 64, "manifest": {},
+           "expected_cells": n + 1, "accepted_cells": n, "rejected_cells": 1,
+           "inserted_cells": n, "changed_cells": 0, "unchanged_cells": 0}
+    hourly = {}
+    for i in range(48):
+        t = int((REF + timedelta(hours=i)).timestamp())
+        hourly[(108410, 1, t)] = {"moving_avg_3h": sum(temps[i - 2:i + 1]) / 3 if i >= 2 else None,
+                                  "moving_avg_coverage": min(i + 1, 3)}
+    snap = {"db_name": "swm_test", "run": run, "cells": cells, "cities": {108410: city}, "hourly": hourly,
+            "view_sql": {}, "lineage": {}}
+    return {"root": root, "tmp": tmp_path, "raw_path": raw_path, "snap": snap,
+            "art": ArtifactsRoot.create(root, "test")}
+
+
+def failed(result):
+    return [c["check"] for c in result["checks"] if c["ok"] is False]
+
+
+# ---------------------------------------------------------------- T18
+def blocked(art, path, code):
+    with pytest.raises(ArtifactAccessError) as caught:
+        art.read_bytes(path)
+    assert caught.value.code == code
+
+
+def test_t18_traversal_absolute_backslash_and_symlink_rejected(fx):
+    (fx["tmp"] / ".env.db").write_text("POSTGRES_PASSWORD=x")
+    art = fx["art"]
+    blocked(art, "raw/../../../.env.db", "traversal")
+    blocked(art, str(fx["tmp"] / ".env.db"), "absolute_path")
+    blocked(art, "raw\\..\\x", "bad_characters")
+    os.symlink(fx["tmp"] / ".env.db", fx["root"] / "raw" / "link.env")
+    blocked(art, "raw/link.env", "outside_root")
+
+
+def test_t18_production_root_cannot_reach_test_subtree(fx):
+    prod = ArtifactsRoot.create(fx["root"].parent, "production")
+    blocked(prod, "test/" + fx["raw_path"], "mode_mismatch")
+    (fx["root"].parent / "raw").mkdir()
+    os.symlink(fx["root"] / fx["raw_path"], fx["root"].parent / "raw" / "sneaky.bin")
+    blocked(prod, "raw/sneaky.bin", "mode_mismatch")
+
+
+def test_t18_mode_and_root_must_agree(fx):
+    with pytest.raises(ArtifactAccessError):
+        ArtifactsRoot.create(fx["root"], "production")      # production on .../test
+    with pytest.raises(ArtifactAccessError):
+        ArtifactsRoot.create(fx["root"].parent, "test")     # test on production root
+    with pytest.raises(dashboard_quality.ModeGuardError):
+        dashboard_quality.check_mode("production", "swm_test")
+    with pytest.raises(dashboard_quality.ModeGuardError):
+        dashboard_quality.check_mode("test", "swm")
+
+
+def test_redaction_and_pointer_escapes():
+    assert redact({"params": {"api_key": "s", "x": 1}})["params"] == {"api_key": "***redacted***", "x": 1}
+    assert resolve_json_pointer({"a/b": {"~c": [5, 6]}}, "/a~1b/~0c/1") == 6
+    with pytest.raises(ValueError):
+        resolve_json_pointer({"a": [1]}, "/a/01")
+
+
+# ---------------------------------------------------------------- T14
+def test_t14_value_trace_passes_and_is_serialisable(fx):
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
+    assert failed(r) == [] and r["ok"]
+    assert r["dataset"]["raw_value"] == 32.5
+    assert r["dataset"]["request"]["params"]["api_key"] == "***redacted***"
+    assert r["geo_enrichment"]["selected"]["json_pointer"] == "/results/1"
+    assert r["dataset"]["grid_distance_km"] > 0
+    json.dumps(r, default=str)
+
+
+def test_t14_tampered_raw_is_detected(fx):
+    p = fx["root"] / fx["raw_path"]
+    p.write_bytes(p.read_bytes().replace(b"32.5", b"32.6"))
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
+    assert "sha256(raw bytes) = weather_values.raw_sha256" in failed(r)
+
+
+def test_t14_static_mapping_is_detected(fx):
+    c = next(c for c in fx["snap"]["cells"] if c["variable_id"] == 1 and c["valid_at"] == REF + timedelta(hours=5))
+    c["json_pointer"] = "/hourly/temperature_2m/4"
+    f = failed(trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"]))
+    assert "float(raw value) = DB value (no rounding)" in f
+    assert "raw /hourly/time/4 (unixtime) = valid_at" in f
+
+
+def test_t14_quarantined_cell_is_absent_not_filled(fx):
+    r = trace_view_cell(108410, 2, REF + timedelta(hours=7), fx["snap"], fx["art"])
+    assert not r["ok"] and r["checks"][0]["observed"] == "absent"
+
+
+def test_t14_moving_avg_shows_all_three_inputs(fx):
+    r = trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
+    assert r["ok"], r["checks"]
+    assert [i["json_pointer"] for i in r["inputs"]] == [f"/hourly/temperature_2m/{i}" for i in (3, 4, 5)]
+    assert r["recomputed"] == pytest.approx(32.0) and r["missing_keys"] == []
+
+
+def test_t14_moving_avg_gap_requires_null(fx):
+    gap = REF + timedelta(hours=4)
+    fx["snap"]["cells"] = [c for c in fx["snap"]["cells"] if not (c["variable_id"] == 1 and c["valid_at"] == gap)]
+    key = (108410, 1, int((REF + timedelta(hours=5)).timestamp()))
+    r = trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
+    assert r["count"] == 2 and r["missing_keys"] == ["2026-11-24T13:00:00Z"] and not r["ok"]
+    fx["snap"]["hourly"][key] = {"moving_avg_3h": None, "moving_avg_coverage": 2}
+    assert trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])["ok"]
+
+
+# ---------------------------------------------------------------- quarantine
+def test_quarantine_report_and_counters(fx):
+    q = quarantine_report(fx["snap"], fx["art"])
+    assert all(c["ok"] for c in q["checks"]), q["checks"]
+    assert q["by_reason"] == {("humidity_out_of_range", 2): 1}
+    assert all(c["ok"] for c in run_consistency(fx["snap"]))
+
+
+def test_quarantine_stale_fill_is_detected(fx):
+    fx["snap"]["cells"].append(dict(fx["snap"]["cells"][-1], variable_id=2, valid_at=REF + timedelta(hours=7), value=27.0))
+    q = quarantine_report(fx["snap"], fx["art"])
+    assert "no quarantined key is a live cell (no stale fill)" in [c["check"] for c in q["checks"] if not c["ok"]]
+
+
+def test_quarantine_record_from_other_run_is_flagged(fx):
+    """Shape of C03's real record: string run_id that is not an ingestion_runs.run_id."""
+    p = fx["root"] / f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl"
+    rec = json.loads(p.read_text())
+    rec["run_id"] = "c03-humidity-150-corrected"
+    p.write_text(json.dumps(rec) + "\n")
+    q = quarantine_report(fx["snap"], fx["art"])
+    assert "records.run_id = selected run" in [c["check"] for c in q["checks"] if not c["ok"]]
+
+
+# ---------------------------------------------------------------- snapshot reader (fake connection, like D02)
+class FakeCursor:
+    def __init__(self, conn):
+        self.conn, self.rows = conn, []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def execute(self, sql, params=None):
+        self.conn.statements.append(sql)
+        r = self.conn.responses
+        if sql == dashboard_quality.SESSION_SQL:
+            self.rows = [r["session"]]
+        elif sql in (dashboard_data.LATEST_PUBLISHED_SQL, dashboard_quality.TEST_PUBLISHED_SQL):
+            self.rows = [{"run_id": r["run"]["run_id"]}] if r["run"] else []
+        elif sql == dashboard_quality.RUN_SQL:
+            self.rows = [r["run"]]
+        elif sql == dashboard_quality.CELLS_SQL:
+            self.rows = r["cells"]
+        elif sql == dashboard_quality.CITIES_SQL:
+            self.rows = r["cities"]
+        elif sql == dashboard_quality.HOURLY_SQL:
+            self.rows = r["hourly"]
+        elif sql == dashboard_quality.VIEWDEF_SQL:
+            self.rows = [{"enriched": "SELECT ...", "hourly": "SELECT ..."}]
+        else:
+            self.rows = []
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self):
+        return list(self.rows)
+
+
+class FakeConn:
+    def __init__(self, responses):
+        self.responses, self.statements, self.closed = responses, [], False
+
+    @contextmanager
+    def transaction(self):
+        try:
+            yield
+        finally:
+            self.closed = True
+
+    def cursor(self, **_):
+        return FakeCursor(self)
+
+
+def _responses(db="swm", is_test=False, hourly_run=8):
+    run = {"run_id": 8, "is_test": is_test}
+    return {"session": {"db": db, "usr": "swm_reader", "iso": "repeatable read", "ro": "on",
+                        "can_insert": False, "can_update": False},
+            "run": run, "cells": [], "cities": [],
+            "hourly": [{"run_id": hourly_run, "city_id": 1, "variable_id": 1, "valid_at": REF,
+                        "moving_avg_3h": None, "moving_avg_coverage": 1}]}
+
+
+def test_reader_uses_d02_selection_in_one_read_only_snapshot(monkeypatch):
+    monkeypatch.setenv("DB_NAME", "swm")
+    conn = FakeConn(_responses())
+    snap = dashboard_quality.read_quality_snapshot(conn, "production")
+    assert conn.statements[0] == dashboard_quality.SET_SNAPSHOT_SQL
+    assert dashboard_data.LATEST_PUBLISHED_SQL in conn.statements
+    assert snap["run"]["run_id"] == 8 and conn.closed
+
+
+def test_reader_rejects_view_row_from_other_run(monkeypatch):
+    monkeypatch.setenv("DB_NAME", "swm")
+    conn = FakeConn(_responses(hourly_run=7))
+    with pytest.raises(dashboard_data.DashboardReadError, match="another run"):
+        dashboard_quality.read_quality_snapshot(conn, "production")
+    assert conn.closed
+
+
+def test_reader_refuses_wrong_database_before_any_query(monkeypatch):
+    monkeypatch.setenv("DB_NAME", "swm_test")
+    conn = FakeConn(_responses(db="swm_test"))
+    with pytest.raises(dashboard_quality.ModeGuardError):
+        dashboard_quality.read_quality_snapshot(conn, "production")
+    assert conn.statements == []
+
+
+def test_reader_refuses_test_run_in_production(monkeypatch):
+    monkeypatch.setenv("DB_NAME", "swm")
+    with pytest.raises(dashboard_quality.ModeGuardError):
+        dashboard_quality.read_quality_snapshot(FakeConn(_responses(is_test=True)), "production")
