@@ -13,8 +13,9 @@ from pathlib import Path
 import pytest
 
 from weather_project import dashboard_data, dashboard_quality
-from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot, redact, resolve_json_pointer
-from weather_project.dashboard_checks import quarantine_report, run_consistency, trace_moving_avg, trace_view_cell
+from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot, redact, resolve_json_pointer, sanitize_text
+from weather_project.dashboard_checks import (attempts_report, quarantine_report, run_consistency, trace_moving_avg,
+                                              trace_view_cell)
 
 REF = datetime(2026, 11, 24, 9, 0, tzinfo=timezone.utc)
 RUN_ID, GEO_RUN = 8, 1
@@ -45,6 +46,16 @@ def fx(tmp_path):
         "latitude": 24.68773, "longitude": 46.72185, "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
         "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "timezone": "GMT", "timeformat": "unixtime",
         "api_key": "must-not-leak"}}).encode())
+    meta_path = f"{d}/attempt-metadata.json"
+    _write(root, meta_path, json.dumps({
+        "attempt": 1, "status": "ok", "http_status": 200, "retrieved_at_utc": "2026-11-24T09:00:05Z",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "params": {"latitude": 24.68773, "longitude": 46.72185,
+                   "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+                   "start_hour": "2026-11-24T09:00", "end_hour": "2026-11-26T08:00", "api_key": "must-not-leak"},
+        "requested_coordinates": {"latitude": 24.68773, "longitude": 46.72185},
+        "returned_coordinates": {"latitude": 24.6875, "longitude": 46.75},
+        "raw_path": raw_path, "raw_sha256": raw_sha}).encode())
     selected = {"id": 108410, "name": "Riyadh", "country_code": "SA", "feature_code": "PPLC", "admin1": "Riyadh Region",
                 "timezone": "Asia/Riyadh", "latitude": 24.68773, "longitude": 46.72185}
     geo = {"results": [{"id": 400679, "name": "King Khalid Airport", "feature_code": "AIRP", "country_code": "SA"}, selected]}
@@ -70,7 +81,8 @@ def fx(tmp_path):
     n = len(cells)
     run = {"run_id": RUN_ID, "kind": "forecast", "is_test": True, "status": "published_with_quarantine",
            "reference_hour": REF, "started_at": REF, "finished_at": REF, "published_at": REF,
-           "code_revision": "594c0b3", "config_hash": "f" * 64, "manifest": {},
+           "code_revision": "594c0b3", "config_hash": "f" * 64,
+           "manifest": {"attempt_metadata_paths": {"108410": [meta_path]}},
            "expected_cells": n + 1, "accepted_cells": n, "rejected_cells": 1,
            "inserted_cells": n, "changed_cells": 0, "unchanged_cells": 0}
     hourly = {}
@@ -78,10 +90,17 @@ def fx(tmp_path):
         t = int((REF + timedelta(hours=i)).timestamp())
         hourly[(108410, 1, t)] = {"moving_avg_3h": sum(temps[i - 2:i + 1]) / 3 if i >= 2 else None,
                                   "moving_avg_coverage": min(i + 1, 3)}
+    enriched = {(c["city_id"], c["variable_id"], int(c["valid_at"].timestamp())):
+                dict(c, run_id=RUN_ID) for c in cells}
+    lineage = {"views": {"v_weather_enriched": {"columns": {"value": {"source": "weather_values.value"}}},
+                         "v_hourly_analytics": {"columns": {"moving_avg_3h": {"transformation": "AVG t-2h..t"}}}},
+               "columns": {"weather_values.value": {"source": "/hourly/{source_key}/{index}"}}}
     snap = {"db_name": "swm_test", "run": run, "cells": cells, "cities": {108410: city}, "hourly": hourly,
-            "view_sql": {}, "lineage": {}}
-    return {"root": root, "tmp": tmp_path, "raw_path": raw_path, "snap": snap,
-            "art": ArtifactsRoot.create(root, "test")}
+            "enriched": enriched, "b07_module": True, "lineage": lineage,
+            "view_sql": {"v_weather_enriched": "SELECT ...", "v_hourly_analytics": "SELECT ..."}}
+    art = ArtifactsRoot.create(root, "test")
+    return {"root": root, "tmp": tmp_path, "raw_path": raw_path, "snap": snap, "art": art, "d": d,
+            "attempts": attempts_report(snap, art)}
 
 
 def failed(result):
@@ -96,7 +115,7 @@ def blocked(art, path, code):
 
 
 def test_t18_traversal_absolute_backslash_and_symlink_rejected(fx):
-    (fx["tmp"] / ".env.db").write_text("POSTGRES_PASSWORD=x")
+    (fx["tmp"] / ".env.db").write_text("POSTGRES_PASSWORD=FAKE_VALUE_3")
     art = fx["art"]
     blocked(art, "raw/../../../.env.db", "traversal")
     blocked(art, str(fx["tmp"] / ".env.db"), "absolute_path")
@@ -126,6 +145,9 @@ def test_t18_mode_and_root_must_agree(fx):
 
 def test_redaction_and_pointer_escapes():
     assert redact({"params": {"api_key": "s", "x": 1}})["params"] == {"api_key": "***redacted***", "x": 1}
+    msg = sanitize_text("connect failed password=FAKE_VALUE_1 dsn postgresql://swm_reader:FAKE_VALUE_2@db/swm at /Users/alaa/x")
+    assert "FAKE_VALUE_1" not in msg and "FAKE_VALUE_2" not in msg and "/Users/alaa" not in msg
+    assert "FAKE_VALUE_1" not in json.dumps(redact({"error_details": {"msg": "PGPASSWORD=FAKE_VALUE_1"}}))
     assert resolve_json_pointer({"a/b": {"~c": [5, 6]}}, "/a~1b/~0c/1") == 6
     with pytest.raises(ValueError):
         resolve_json_pointer({"a": [1]}, "/a/01")
@@ -133,8 +155,10 @@ def test_redaction_and_pointer_escapes():
 
 # ---------------------------------------------------------------- T14
 def test_t14_value_trace_passes_and_is_serialisable(fx):
-    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
-    assert failed(r) == [] and r["ok"]
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
+    assert failed(r) == [] and r["status"] == "verified" and r["ok"], [c for c in r["checks"] if c["ok"] is not True]
+    assert r["sql_evidence"]["row"]["run_id"] == RUN_ID
+    assert r["dataset"]["requested_coordinates"]["source"] == "attempt metadata (run manifest)"
     assert r["dataset"]["raw_value"] == 32.5
     assert r["dataset"]["request"]["params"]["api_key"] == "***redacted***"
     assert r["geo_enrichment"]["selected"]["json_pointer"] == "/results/1"
@@ -163,7 +187,7 @@ def test_t14_quarantined_cell_is_absent_not_filled(fx):
 
 
 def test_t14_moving_avg_shows_all_three_inputs(fx):
-    r = trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
+    r = trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
     assert r["ok"], r["checks"]
     assert [i["json_pointer"] for i in r["inputs"]] == [f"/hourly/temperature_2m/{i}" for i in (3, 4, 5)]
     assert r["recomputed"] == pytest.approx(32.0) and r["missing_keys"] == []
@@ -176,7 +200,7 @@ def test_t14_moving_avg_gap_requires_null(fx):
     r = trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])
     assert r["count"] == 2 and r["missing_keys"] == ["2026-11-24T13:00:00Z"] and not r["ok"]
     fx["snap"]["hourly"][key] = {"moving_avg_3h": None, "moving_avg_coverage": 2}
-    assert trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"])["ok"]
+    assert trace_moving_avg(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])["ok"]
 
 
 # ---------------------------------------------------------------- quarantine
@@ -294,3 +318,59 @@ def test_reader_refuses_test_run_in_production(monkeypatch):
     monkeypatch.setenv("DB_NAME", "swm")
     with pytest.raises(dashboard_quality.ModeGuardError):
         dashboard_quality.read_quality_snapshot(FakeConn(_responses(is_test=True)), "production")
+
+
+# ---------------------------------------------------------------- review RV-D05 cases
+def test_t14_response_only_is_incomplete_not_verified(fx):
+    """Only response.bin exists: no attempt metadata, no request.json, no SQL row -> not verified."""
+    (fx["root"] / fx["d"] / "request.json").unlink()
+    fx["snap"]["enriched"] = {}
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], attempts=None)
+    assert r["status"] == "incomplete" and not r["ok"]
+    unverified = [c["check"] for c in r["checks"] if c["ok"] is None]
+    assert "request archived (attempt metadata or request.json)" in unverified
+    assert "SQL: v_weather_enriched row for this key in the same snapshot" in unverified
+    assert "attempt metadata for this raw file (run manifest)" in unverified
+
+
+def test_t14_missing_b07_files_is_incomplete(fx):
+    fx["snap"]["b07_module"], fx["snap"]["lineage"] = False, {}
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
+    assert r["status"] == "incomplete"
+
+
+def test_t14_sql_row_from_other_value_fails(fx):
+    key = (108410, 1, int((REF + timedelta(hours=5)).timestamp()))
+    fx["snap"]["enriched"][key] = dict(fx["snap"]["enriched"][key], value=99.0)
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
+    assert r["status"] == "failed" and "SQL: v_weather_enriched.value = source row" in failed(r)
+
+
+def test_attempts_come_from_attempt_metadata_paths(fx):
+    rep = fx["attempts"]
+    assert all(c["ok"] for c in rep["checks"]), rep["checks"]
+    assert rep["rows"][0]["http_status"] == 200 and fx["raw_path"] in rep["by_raw_path"]
+
+
+def test_attempts_missing_in_manifest_is_unverified(fx):
+    fx["snap"]["run"]["manifest"] = {}
+    rep = attempts_report(fx["snap"], fx["art"])
+    assert [c["ok"] for c in rep["checks"]] == [None]
+
+
+def test_t18_attempt_path_outside_root_is_rejected(fx):
+    (fx["tmp"] / "secret.json").write_text('{"password": "FAKE_VALUE_4"}')
+    fx["snap"]["run"]["manifest"]["attempt_metadata_paths"]["108410"].append("raw/../../../secret.json")
+    rep = attempts_report(fx["snap"], fx["art"])
+    assert "attempt metadata paths stay inside artifacts root" in [c["check"] for c in rep["checks"] if c["ok"] is False]
+    assert all("password" not in json.dumps(r) for r in rep["rows"])
+
+
+def test_t18_quarantine_record_outside_root_is_rejected(fx):
+    p = fx["root"] / f"quarantine/date=2026-11-24/run_id={RUN_ID}/rejected.jsonl"
+    rec = json.loads(p.read_text())
+    rec["raw_path"] = "../../etc/passwd"
+    p.write_text(json.dumps(rec) + "\n")
+    q = quarantine_report(fx["snap"], fx["art"])
+    bad = [c for c in q["checks"] if c["check"].startswith("raw_value") and c["ok"] is False]
+    assert bad and "traversal" in bad[0]["observed"][0]

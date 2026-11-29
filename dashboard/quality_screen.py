@@ -1,4 +1,4 @@
-"""D05 screen: الجودة والعزل والتتبع. In dashboard/app.py:  with tab_quality: render_quality_trace()"""
+"""D05 screen: الجودة والعزل والتتبع. Called from the "Quality & Trace" tab in dashboard/app.py."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,9 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot
-from weather_project.dashboard_checks import quarantine_report, run_consistency, trace_moving_avg, trace_view_cell
+from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot, sanitize_text
+from weather_project.dashboard_checks import (attempts_report, quarantine_report, run_consistency, trace_moving_avg,
+                                              trace_view_cell)
 from weather_project import dashboard_data
 from weather_project.dashboard_data import DashboardReadError, dashboard_connection
 from weather_project.dashboard_quality import ModeGuardError, check_mode, read_quality_snapshot
@@ -43,11 +44,13 @@ def _json(o) -> str:
 
 def _checks_table(checks: list):
     st.dataframe([{"": "✅" if c["ok"] else ("⚠️" if c["ok"] is None else "❌"), "الفحص": c["check"],
-                   "المتوقع": _json(c["expected"]), "المرصود": _json(c["observed"])} for c in checks],
+                   "المتوقع": sanitize_text(_json(c["expected"])), "المرصود": sanitize_text(_json(c["observed"])),
+                   "ملاحظة": c.get("note") or ""} for c in checks],
                  hide_index=True, use_container_width=True)
 
 
-def render_quality_trace(run_mode=None):
+def render_quality_trace(run_mode: str | None = None):
+    """run_mode comes from app.py (same switch as D03's TEST_MODE); RUN_MODE env is the fallback."""
     st.header("الجودة والعزل والتتبع")
     run_mode = (run_mode or os.environ.get("RUN_MODE", "production")).strip().lower()
     try:
@@ -55,13 +58,13 @@ def render_quality_trace(run_mode=None):
         root = os.environ.get("ARTIFACTS_DIR", "")
         if not root or not os.path.isdir(root):
             raise ArtifactAccessError("config_missing", f"ARTIFACTS_DIR not found: {root or '(unset)'}")
-        artifacts = ArtifactsRoot.create(root, run_mode)
+        artifacts = ArtifactsRoot.create(root, run_mode)  # same mode as the DB check
         snap = _snapshot(run_mode)
     except (ModeGuardError, ArtifactAccessError) as e:
-        st.error(f"رُفض التشغيل قبل أي قراءة (فصل test/production): {e}")
+        st.error(f"رُفض التشغيل قبل أي قراءة (فصل test/production): {sanitize_text(e)}")
         return
     except DashboardReadError as e:
-        st.error(f"تعذر قراءة snapshot متسق: {e}. لا تُعرض بيانات بديلة.")
+        st.error(f"تعذر قراءة snapshot متسق: {sanitize_text(e)}. لا تُعرض بيانات بديلة.")
         return
 
     s = snap["session"]
@@ -92,15 +95,16 @@ def render_quality_trace(run_mode=None):
     with st.expander("سجل التشغيلات الأخيرة والمحاولات"):
         st.dataframe([{"run_id": h["run_id"], "kind": h["kind"], "status": h["status"], "مرجع": _local(h["reference_hour"]),
                        "accepted": h["accepted_cells"], "rejected": h["rejected_cells"],
-                       "error": _json(h["error_details"])[:160] if h.get("error_details") else ""}
+                       "error": sanitize_text(_json(h["error_details"]))[:160] if h.get("error_details") else ""}
                       for h in snap["history"]], hide_index=True, use_container_width=True)
-        attempts = (run.get("manifest") or {}).get("attempts")
-        if attempts:
-            st.dataframe(attempts, use_container_width=True)
-        else:
-            st.info("manifest هذا التشغيل بلا attempts.")
+    st.subheader(f"محاولات الجلب — run {run['run_id']}")
+    attempts = attempts_report(snap, artifacts)
+    if attempts["rows"]:
+        st.dataframe([{k: (sanitize_text(_json(v)) if isinstance(v, (dict, list)) else v) for k, v in r.items()}
+                      for r in attempts["rows"]], hide_index=True, use_container_width=True)
+    _checks_table(attempts["checks"])
 
-    st.subheader("العزل (quarantine)")
+    st.subheader(f"العزل (quarantine) — run {run['run_id']}")
     q = quarantine_report(snap, artifacts)
     if q["path"]:
         st.caption(f"الملف: {q['path']}")
@@ -124,8 +128,13 @@ def render_quality_trace(run_mode=None):
     valid_at = d.selectbox("ساعة الصلاحية (محلي)", times, format_func=_local)
     kind = e.radio("النوع", ["قيمة", "moving_avg_3h"])
     fn = trace_view_cell if kind == "قيمة" else trace_moving_avg
-    result = fn(city_id, var[0], valid_at, snap, artifacts)
-    (st.success if result["ok"] else st.error)("كل فحوص التتبع ناجحة" if result["ok"] else "يوجد فحص فاشل — راجع الجدول")
+    result = fn(city_id, var[0], valid_at, snap, artifacts, attempts)
+    if result["status"] == "verified":
+        st.success("التتبع مكتمل: كل الفحوص ناجحة")
+    elif result["status"] == "incomplete":
+        st.warning("التتبع غير مكتمل: لا فشل، لكن روابط لم يُتحقق منها (⚠️). لا يُعد دليل T14.")
+    else:
+        st.error("التتبع فشل — راجع الفحوص ❌")
     _checks_table(result["checks"])
 
     if result["kind"] == "value_cell" and "dataset" in result:
@@ -154,6 +163,10 @@ def render_quality_trace(run_mode=None):
                     f"**المعاد حسابه:** {result['recomputed']} · **الـView:** {result.get('view_value', '—')}")
         st.dataframe(result["inputs"], hide_index=True, use_container_width=True)
 
+    if result.get("sql_evidence"):
+        with st.expander("SQL لنفس التشغيل (نفس الـsnapshot)"):
+            st.code(result["sql_evidence"]["query"], language="sql")
+            st.json(result["sql_evidence"]["row"] or {"row": "غير متاح"})
     with st.expander("SQL والتحويل (docs/column-lineage.json + تعريف الـView الحي)"):
         st.json({"view_column": result["sql"]["lineage_mapping"], "weather_values.value": result["sql"]["upstream_mapping"]})
         if result["sql"]["view_definition"]:
