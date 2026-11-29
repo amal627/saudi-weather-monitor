@@ -56,7 +56,7 @@ scripts/d04_scratch.sh dashboard t06          # prints the command that opens th
 scripts/d04_scratch.sh stop                   # removes swm-d04-scratch only
 ```
 
-No password is stored in the repository. On first use the script generates random passwords into a local file outside the repository (`~/.config/swm-d04/scratch.env`, mode 600; another path can be set with `D04_SCRATCH_ENV`). The `dashboard` command prints a line that reads the password from that file when it runs, so the password is never printed.
+No password is stored in the repository. On first use the script generates random passwords into a local file outside the repository (`~/.config/swm-d04/scratch.env`, mode 600; another path can be set with `D04_SCRATCH_ENV`). The path is resolved first (relative paths, `~`, `..` and symbolic links), and the script stops before creating any file or folder if it points inside the repository. The `dashboard` command prints a line that reads the password from that file when it runs, so the password is never printed.
 
 Evidence is tied to the code that produced it. A scenario refuses to write `evidence/E-D04-sql-<scenario>.txt` while `sql/`, `tests/`, `scripts/` or `dashboard/` have uncommitted changes, and each log records the full commit ID with the note "committed, no local changes". `D04_ALLOW_DIRTY=1` allows a trial run whose log is marked "UNCOMMITTED CHANGES - NOT EVIDENCE".
 
