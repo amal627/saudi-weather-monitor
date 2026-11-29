@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from weather_project.artifacts_access import ArtifactAccessError, ArtifactsRoot, sanitize_text
-from weather_project.dashboard_checks import (attempts_report, quarantine_report, run_consistency, trace_moving_avg,
-                                              trace_view_cell)
+from weather_project.dashboard_checks import (add_b07_check, attempts_report, quarantine_report, run_consistency,
+                                              trace_moving_avg, trace_view_cell)
 from weather_project import dashboard_data
 from weather_project.dashboard_data import DashboardReadError, dashboard_connection
 from weather_project.dashboard_quality import ModeGuardError, check_mode, read_quality_snapshot
@@ -32,6 +32,33 @@ def _snapshot(run_mode: str) -> dict:
         if pg is None or not isinstance(exc, pg.Error):
             raise
         raise DashboardReadError("Unable to connect to the dashboard database") from exc
+
+
+def _b07_trace(kind: str, city_id: int, variable_id: int, valid_at, run_id, artifacts_root) -> dict | None:
+    """Run B07's approved lineage on a fresh read-only snapshot; it must select the same run."""
+    try:
+        from weather_project import lineage
+    except Exception as exc:  # module missing or not importable here
+        return {"ok": None, "error": f"weather_project.lineage not importable ({type(exc).__name__})",
+                "note": "B07 files missing or environment incomplete."}
+    try:
+        with dashboard_connection() as conn:
+            captured = lineage.capture_trace_snapshot(conn)
+        if captured["run_id"] != run_id:
+            return {"ok": False, "error": f"B07 snapshot selected run {captured['run_id']}, screen shows {run_id}"}
+        if kind == "value":
+            out = lineage.trace_cell(city_id, variable_id, valid_at, captured, artifacts_dir=artifacts_root)
+        else:
+            out = lineage.trace_hourly_metric("moving_avg_3h", city_id, variable_id, valid_at, captured,
+                                              artifacts_dir=artifacts_root)
+        return {"ok": True, "result": out}
+    except lineage.TraceError as exc:
+        return {"ok": False, "error": sanitize_text(exc)}
+    except Exception as exc:
+        pg = dashboard_data.psycopg
+        if pg is not None and isinstance(exc, pg.Error):
+            return {"ok": None, "error": "database error during B07 snapshot", "note": type(exc).__name__}
+        raise
 
 
 def _local(dt) -> str:
@@ -139,6 +166,9 @@ def render_quality_trace(run_mode: str | None = None):
     kind = e.radio("النوع", ["قيمة", "moving_avg_3h"])
     fn = trace_view_cell if kind == "قيمة" else trace_moving_avg
     result = fn(city_id, var[0], valid_at, snap, artifacts, attempts)
+    b07 = (_b07_trace("value" if kind == "قيمة" else "moving_avg", city_id, var[0], valid_at, run["run_id"],
+                      artifacts.root) if run_mode == "production" else None)
+    result = add_b07_check(result, b07)
     if result["status"] == "verified":
         st.success("التتبع مكتمل: كل الفحوص ناجحة")
     elif result["status"] == "incomplete":
