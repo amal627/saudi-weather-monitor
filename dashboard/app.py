@@ -19,8 +19,19 @@ from weather_project.dashboard_data import (  # noqa: E402
     DashboardReadError,
     load_dashboard_snapshot,
 )
-from heat import HeatContractError, build_heat_view  # noqa: E402  (D04)
-from heat_panel import render_heat_error, render_heat_panel  # noqa: E402  (D04)
+from heat import (  # noqa: E402  (D04)
+    HeatContractError,
+    build_heat_view,
+    build_hourly_ranks,
+    build_publication_coverage,
+)
+from heat_panel import (  # noqa: E402  (D04)
+    VARIABLE_LABELS,
+    render_heat_error,
+    render_heat_panel,
+    render_hourly_ranks,
+    render_publication_coverage,
+)
 
 st.set_page_config(
     page_title="Saudi Weather Monitor",
@@ -99,6 +110,39 @@ def show_heat_section(snapshot, selected_run):
         render_heat_error(error)
         return
     render_heat_panel(view)
+
+    st.divider()
+    try:
+        coverage = build_publication_coverage(selected_run, snapshot.get("weather") or [])
+    except HeatContractError as error:
+        render_heat_error(error)
+    else:
+        render_publication_coverage(coverage)
+
+    st.divider()
+    st.subheader("City Ranking by Hour")
+    hourly = snapshot.get("hourly")
+    if hourly is None:
+        st.info("Hourly ranking is not provided by this snapshot source.")
+        return
+    col1, col2 = st.columns(2)
+    variable_id = col1.selectbox(
+        "Variable",
+        options=list(VARIABLE_LABELS),
+        format_func=lambda vid: VARIABLE_LABELS[vid][0],
+        key="d04_rank_variable",
+    )
+    window = col2.radio(
+        "Hours", options=["Next 24 hours", "All 48 hours"], horizontal=True,
+        key="d04_rank_window",
+    )
+    try:
+        hours = build_hourly_ranks(selected_run, hourly, variable_id)
+    except HeatContractError as error:
+        render_heat_error(error)
+        return
+    render_hourly_ranks(hours, variable_id, window == "Next 24 hours",
+                        selected_run["reference_hour"])
 
 
 @st.fragment(run_every="20s")

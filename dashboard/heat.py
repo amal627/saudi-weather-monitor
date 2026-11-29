@@ -258,6 +258,158 @@ def build_heat_view(
     )
 
 
+# --------------------------------------------------------------------------
+# Hourly city rank (B06 v_hourly_analytics) for one hour and one variable.
+# --------------------------------------------------------------------------
+
+FORECAST_HOURS = 48
+CITY_COUNT = len(EXPECTED_CITY_IDS)
+
+
+@dataclass(frozen=True)
+class HourRank:
+    valid_at: datetime
+    cities_present: int
+    values: dict  # city_id -> value (missing city absent)
+    ranks: dict   # city_id -> rank, empty when the hour is not complete
+
+    @property
+    def complete(self) -> bool:
+        return self.cities_present == CITY_COUNT
+
+
+def build_hourly_ranks(
+    selected_run: Mapping[str, Any],
+    hourly_rows: Iterable[Mapping[str, Any]],
+    variable_id: int,
+) -> tuple[HourRank, ...]:
+    """Check v_hourly_analytics ranks for one variable, hour by hour.
+
+    Rank is shown only when all four cities have a reading for that hour and
+    variable; it must equal DENSE_RANK() by value DESC. Hours with no row at
+    all appear with 0 cities instead of disappearing.
+    """
+    run_id = str(selected_run["run_id"])
+    reference_hour = _aware("reference_hour", selected_run.get("reference_hour"))
+    by_hour: dict[datetime, dict[int, Mapping[str, Any]]] = {}
+    for row in hourly_rows:
+        if str(row.get("run_id")) != run_id:
+            raise HeatContractError(
+                f"v_hourly_analytics row is for run {row.get('run_id')}, selected run is {run_id}")
+        if int(row["variable_id"]) != variable_id:
+            continue
+        valid_at = _aware("valid_at", row["valid_at"])
+        city_id = int(row["city_id"])
+        if city_id not in EXPECTED_CITY_IDS:
+            raise HeatContractError(f"unexpected city_id {city_id} in v_hourly_analytics")
+        hour = by_hour.setdefault(valid_at, {})
+        if city_id in hour:
+            raise HeatContractError(f"duplicate hourly row for city {city_id} at {valid_at}")
+        hour[city_id] = row
+
+    hours = []
+    for offset in range(FORECAST_HOURS):
+        valid_at = reference_hour + timedelta(hours=offset)
+        rows = by_hour.pop(valid_at, {})
+        present = len(rows)
+        values = {cid: _number("value", r["value"]) for cid, r in rows.items()}
+        for cid, r in rows.items():
+            coverage = r.get("ranking_coverage")
+            if coverage is not None and int(coverage) != present:
+                raise HeatContractError(
+                    f"ranking_coverage={coverage} but {present} cities at {valid_at.isoformat()}")
+            flag = r.get("ranking_complete")
+            if flag is not None and bool(flag) != (present == CITY_COUNT):
+                raise HeatContractError(f"ranking_complete disagrees with coverage at {valid_at.isoformat()}")
+        got = {cid: r.get("city_rank") for cid, r in rows.items()}
+        if present == CITY_COUNT:
+            expected = dense_rank_desc(values)
+            if {cid: (None if v is None else int(v)) for cid, v in got.items()} != expected:
+                raise HeatContractError(
+                    f"city_rank {got} differs from DENSE_RANK {expected} at {valid_at.isoformat()}")
+            ranks = expected
+        else:
+            if any(v is not None for v in got.values()):
+                raise HeatContractError(
+                    f"city_rank shown with only {present} cities at {valid_at.isoformat()}")
+            ranks = {}
+        hours.append(HourRank(valid_at, present, values, ranks))
+    if by_hour:
+        first = min(by_hour)
+        raise HeatContractError(f"hourly row outside the 48-hour window: {first.isoformat()}")
+    return tuple(hours)
+
+
+# --------------------------------------------------------------------------
+# Publication coverage: counters of the run vs. cells in the snapshot.
+# --------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class VariableCoverage:
+    variable_id: int
+    variable_name: str
+    cells: int
+    expected: int
+    missing: tuple  # ((city_name, valid_at), ...)
+
+
+@dataclass(frozen=True)
+class PublicationCoverage:
+    status: str
+    expected_cells: Optional[int]
+    accepted_cells: Optional[int]
+    rejected_cells: Optional[int]
+    snapshot_cells: int
+    variables: tuple[VariableCoverage, ...]
+    warnings: tuple[str, ...]
+
+
+VARIABLE_NAMES = {1: "temperature_2m", 2: "relative_humidity_2m", 3: "apparent_temperature"}
+CITY_NAMES = {104515: "Makkah", 105343: "Jeddah", 108410: "Riyadh", 110336: "Dammam"}
+
+
+def build_publication_coverage(
+    selected_run: Mapping[str, Any],
+    weather_rows: Iterable[Mapping[str, Any]],
+) -> PublicationCoverage:
+    """Compare the run counters with the cells the snapshot actually holds."""
+    reference_hour = _aware("reference_hour", selected_run.get("reference_hour"))
+    rows = list(weather_rows)
+    present: dict[int, set] = {vid: set() for vid in VARIABLE_NAMES}
+    names = dict(CITY_NAMES)
+    for row in rows:
+        vid = int(row["variable_id"])
+        if vid not in present:
+            raise HeatContractError(f"unexpected variable_id {vid}")
+        cid = int(row["city_id"])
+        names[cid] = str(row.get("city_name") or names.get(cid, cid))
+        present[vid].add((cid, _aware("valid_at", row["valid_at"])))
+
+    grid = [(cid, reference_hour + timedelta(hours=h))
+            for cid in EXPECTED_CITY_IDS for h in range(FORECAST_HOURS)]
+    variables = []
+    for vid, name in VARIABLE_NAMES.items():
+        missing = tuple((names[cid], at) for cid, at in grid if (cid, at) not in present[vid])
+        variables.append(VariableCoverage(vid, name, len(present[vid]), len(grid), missing))
+
+    def counter(key):
+        value = selected_run.get(key)
+        return None if value is None else int(value)
+
+    expected, accepted, rejected = (counter("expected_cells"), counter("accepted_cells"),
+                                    counter("rejected_cells"))
+    warnings = []
+    if accepted is not None and accepted != len(rows):
+        warnings.append(f"Run counter accepted_cells={accepted} but the snapshot holds {len(rows)} cells.")
+    if None not in (expected, accepted, rejected) and expected != accepted + rejected:
+        warnings.append(f"expected_cells={expected} is not accepted + rejected ({accepted} + {rejected}).")
+    total_missing = sum(len(v.missing) for v in variables)
+    if rejected is not None and total_missing != rejected:
+        warnings.append(f"{total_missing} cells are missing from the snapshot but rejected_cells={rejected}.")
+    return PublicationCoverage(str(selected_run.get("status")), expected, accepted, rejected,
+                               len(rows), tuple(variables), tuple(warnings))
+
+
 def to_display_time(value: Optional[datetime]) -> str:
     if value is None:
         return "—"

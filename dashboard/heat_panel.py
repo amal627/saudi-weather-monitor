@@ -5,12 +5,15 @@ English labels to match D03's app.py.
 """
 from __future__ import annotations
 
+from datetime import timedelta
+
 import plotly.graph_objects as go
 import streamlit as st
 
 from heat import (
-    COMPLETE, DELAYED, EXPECTED_HOURS, FRESH, INCOMPLETE, NO_DATA, NO_THRESHOLD, STALE,
-    HeatView, format_age, to_display_time,
+    CITY_COUNT, COMPLETE, DELAYED, EXPECTED_CITY_IDS, EXPECTED_HOURS, FRESH, INCOMPLETE,
+    NO_DATA, NO_THRESHOLD, STALE, HeatView, HourRank, PublicationCoverage, format_age,
+    to_display_time,
 )
 
 STATUS_LABEL = {
@@ -122,3 +125,61 @@ def _chart(view: HeatView) -> None:
         height=320, margin={"t": 50, "b": 30},
     )
     st.plotly_chart(fig, use_container_width=True)
+
+
+VARIABLE_LABELS = {
+    1: ("Temperature", "°C"),
+    2: ("Relative humidity", "%"),
+    3: ("Apparent temperature", "°C"),
+}
+_DAY = timedelta(hours=24)
+CITY_ORDER = {104515: "Makkah", 105343: "Jeddah", 108410: "Riyadh", 110336: "Dammam"}
+
+
+def render_publication_coverage(coverage: PublicationCoverage) -> None:
+    st.subheader("Publication Coverage")
+    col1, col2, col3 = st.columns(3)
+    expected = "—" if coverage.expected_cells is None else str(coverage.expected_cells)
+    col1.metric("Cells in this publication", f"{coverage.snapshot_cells}/{expected}")
+    col2.metric("Quarantined cells", "—" if coverage.rejected_cells is None
+                else str(coverage.rejected_cells))
+    col3.metric("Run status", coverage.status)
+    rows = []
+    for v in coverage.variables:
+        label, _ = VARIABLE_LABELS[v.variable_id]
+        rows.append({
+            "Variable": label,
+            "Cells": f"{v.cells}/{v.expected}",
+            "Missing cells (city, Saudi time)": ", ".join(
+                f"{city} {to_display_time(at)}" for city, at in v.missing) or "None",
+        })
+    st.dataframe(rows, hide_index=True, use_container_width=True)
+    st.caption("A missing cell was rejected by validation and is not filled with an older "
+               "value. The rejection reason and JSON pointer are on the quality screen (D05).")
+    for warning in coverage.warnings:
+        st.warning(warning)
+
+
+def render_hourly_ranks(hours: tuple[HourRank, ...], variable_id: int, next_24h_only: bool,
+                        reference_hour) -> None:
+    label, unit = VARIABLE_LABELS[variable_id]
+    shown = [h for h in hours
+             if not next_24h_only or reference_hour < h.valid_at <= reference_hour + _DAY]
+    complete = sum(h.complete for h in shown)
+    st.caption(f"{label}: rank shown for {complete} of {len(shown)} hours. "
+               f"Rank is hidden when fewer than {CITY_COUNT} cities have a reading that hour. "
+               "1 = highest value; equal values share a rank.")
+    rows = []
+    for h in shown:
+        row = {"Time (Saudi Arabia)": to_display_time(h.valid_at),
+               "Cities": f"{h.cities_present}/{CITY_COUNT}"}
+        for city_id in EXPECTED_CITY_IDS:
+            name = CITY_ORDER[city_id]
+            if city_id not in h.values:
+                row[name] = "missing"
+            else:
+                rank = h.ranks.get(city_id)
+                row[name] = f"{rank if rank is not None else '—'} ({h.values[city_id]:g} {unit})"
+        rows.append(row)
+    st.dataframe(rows, hide_index=True, use_container_width=True)
+
