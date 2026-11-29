@@ -1,0 +1,170 @@
+"""D04 unit tests: no network, no database.
+
+Rows have the exact column names of B06's v_city_summary. Expected values
+are written by hand from the guide's manual table (+1..+12 = 35,
++13..+24 = 41, threshold 40 -> 12 hours, first exceedance at anchor+13h),
+not recomputed with the application's algorithm.
+"""
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dashboard"))
+
+from heat import (  # noqa: E402
+    COMPLETE, DELAYED, FRESH, INCOMPLETE, NO_DATA, NO_THRESHOLD, STALE,
+    HeatContractError, build_heat_view, dense_rank_desc, to_display_time,
+)
+
+ANCHOR = datetime(2026, 1, 1, tzinfo=timezone.utc)  # synthetic test anchor
+RUN = {"run_id": 2, "status": "published", "reference_hour": ANCHOR,
+       "published_at": ANCHOR + timedelta(minutes=2)}
+NAMES = {104515: "Makkah", 105343: "Jeddah", 108410: "Riyadh", 110336: "Dammam"}
+WEATHER = [{"retrieved_at": ANCHOR + timedelta(minutes=1)}]
+NOW = ANCHOR + timedelta(minutes=20)
+
+
+def row(city_id, hours=24, hot=0, first=None, max_c=35.0, rank=None, threshold=Decimal("40.0")):
+    return {
+        "city_id": city_id, "city_name": NAMES[city_id], "run_id": 2, "reference_hour": ANCHOR,
+        "threshold_c": threshold, "expected_hours": 24, "available_hours": hours,
+        "coverage_ratio": Decimal(hours) / Decimal(24), "coverage_complete": hours == 24,
+        "threshold_available": threshold is not None, "hot_hours": hot,
+        "first_exceedance": first, "max_temperature": max_c,
+        "max_temperature_status": "complete" if hours == 24 else ("missing" if hours == 0 else "partial"),
+        "comparable_cities": None, "city_rank": rank,
+    }
+
+
+def complete_rows():
+    """Scratch-DB scenario: Riyadh 12 h from +13h, Makkah 3 h from +1h, others 0."""
+    return [
+        row(104515, hot=3, first=ANCHOR + timedelta(hours=1), max_c=41.0, rank=2),
+        row(105343, rank=3),
+        row(108410, hot=12, first=ANCHOR + timedelta(hours=13), max_c=41.0, rank=1),
+        row(110336, rank=3),
+    ]
+
+
+def incomplete_rows():
+    rows = complete_rows()
+    rows[0] = row(104515, hours=23, hot=None, first=None, max_c=41.0)
+    for r in rows:
+        r["city_rank"] = None
+    return rows
+
+
+class HeatViewTests(unittest.TestCase):
+    def test_fixture_gives_12_hours_first_at_anchor_plus_13h(self):
+        view = build_heat_view(RUN, complete_rows(), WEATHER, NOW)
+        riyadh = next(c for c in view.cities if c.city_name == "Riyadh")
+        self.assertEqual(riyadh.coverage_status, COMPLETE)
+        self.assertEqual(riyadh.hot_hours, 12)
+        self.assertEqual(riyadh.first_exceedance_utc, ANCHOR + timedelta(hours=13))
+        self.assertEqual([c.city_name for c in view.cities], ["Riyadh", "Makkah", "Jeddah", "Dammam"])
+        self.assertEqual([c.rank for c in view.cities], [1, 2, 3, 3])
+        self.assertEqual({c.city_name for c in view.alert_cities}, {"Riyadh", "Makkah"})
+        self.assertEqual(view.threshold_c, 40.0)
+        self.assertEqual(view.warnings, ())
+
+    def test_display_time_is_riyadh(self):
+        # 13:00Z must display as 4 PM local (DQ-03), not 1 PM.
+        self.assertEqual(to_display_time(ANCHOR + timedelta(hours=13)), "2026-01-01 04:00 PM")
+
+    def test_missing_reading_is_incomplete_not_zero(self):
+        view = build_heat_view(RUN, incomplete_rows(), WEATHER, NOW)
+        makkah = next(c for c in view.cities if c.city_name == "Makkah")
+        self.assertEqual(makkah.coverage_status, INCOMPLETE)
+        self.assertIsNone(makkah.hot_hours)
+        self.assertIsNone(makkah.first_exceedance_utc)
+        self.assertTrue(makkah.max_is_partial)
+        self.assertTrue(makkah.partial_exceeds)
+        self.assertFalse(makkah.is_alert)
+        self.assertFalse(view.rank_available)
+        self.assertEqual([c.city_name for c in view.alert_cities], ["Riyadh"])
+
+    def test_view_leaking_hours_for_incomplete_city_is_ignored(self):
+        rows = incomplete_rows()
+        rows[0]["hot_hours"] = 3
+        view = build_heat_view(RUN, rows, WEATHER, NOW)
+        self.assertIsNone(view.cities[0].hot_hours)
+        self.assertEqual(len(view.warnings), 1)
+
+    def test_city_missing_from_view_is_no_data(self):
+        rows = [r for r in incomplete_rows() if r["city_id"] != 110336]
+        view = build_heat_view(RUN, rows, WEATHER, NOW)
+        dammam = next(c for c in view.cities if c.city_id == 110336)
+        self.assertEqual(dammam.coverage_status, NO_DATA)
+        self.assertEqual(len(view.cities), 4)
+
+    def test_missing_threshold(self):
+        rows = [row(c, hot=None, threshold=None) for c in NAMES]
+        view = build_heat_view(RUN, rows, WEATHER, NOW)
+        self.assertIsNone(view.threshold_c)
+        self.assertTrue(all(c.coverage_status == NO_THRESHOLD for c in view.cities))
+        self.assertEqual(view.alert_cities, ())
+        self.assertFalse(view.rank_available)
+
+    def test_dense_rank_ties(self):
+        self.assertEqual(dense_rank_desc({1: 12, 2: 12, 3: 5, 4: 0}), {1: 1, 2: 1, 3: 2, 4: 3})
+
+    def test_rank_must_match_hot_hours(self):
+        rows = complete_rows()
+        rows[1]["city_rank"] = 2  # Jeddah 0 h cannot share rank 2 with Makkah 3 h
+        with self.assertRaises(HeatContractError):
+            build_heat_view(RUN, rows, WEATHER, NOW)
+
+    def test_rank_hidden_when_incomplete(self):
+        rows = incomplete_rows()
+        rows[2]["city_rank"] = 1
+        with self.assertRaises(HeatContractError):
+            build_heat_view(RUN, rows, WEATHER, NOW)
+
+    def test_humidity_quarantine_does_not_change_heat(self):
+        view = build_heat_view(dict(RUN, status="published_with_quarantine"),
+                               complete_rows(), WEATHER, NOW)
+        self.assertTrue(view.all_complete)
+        self.assertTrue(view.rank_available)
+
+    def test_rows_from_another_run_rejected(self):
+        rows = complete_rows()
+        rows[0]["run_id"] = 3
+        with self.assertRaises(HeatContractError):
+            build_heat_view(RUN, rows, WEATHER, NOW)
+
+    def test_unpublished_run_rejected(self):
+        with self.assertRaises(HeatContractError):
+            build_heat_view(dict(RUN, status="running"), complete_rows(), WEATHER, NOW)
+
+    def test_inconsistent_complete_rows_rejected(self):
+        bad = [
+            row(108410, hot=0, first=ANCHOR + timedelta(hours=1), rank=3),
+            row(108410, hot=12, first=None, max_c=41.0, rank=1),
+            row(108410, hot=12, first=ANCHOR, max_c=41.0, rank=1),  # anchor hour is excluded
+            row(108410, hot=0, max_c=41.0, rank=3),
+            row(108410, hot=25, first=ANCHOR + timedelta(hours=1), max_c=41.0, rank=1),
+        ]
+        for case in bad:
+            rows = complete_rows()
+            rows[2] = case
+            with self.subTest(case=case), self.assertRaises(HeatContractError):
+                build_heat_view(RUN, rows, WEATHER, NOW)
+
+    def test_freshness_bands(self):
+        retrieved = ANCHOR + timedelta(minutes=1)
+        for age, expected in [(timedelta(minutes=30), FRESH), (timedelta(minutes=90), FRESH),
+                              (timedelta(hours=2), DELAYED), (timedelta(hours=5), STALE)]:
+            with self.subTest(age=age):
+                view = build_heat_view(RUN, complete_rows(), WEATHER, retrieved + age)
+                self.assertEqual(view.freshness_status, expected)
+                self.assertEqual(view.freshness_age, age)
+
+    def test_freshness_falls_back_to_published_at(self):
+        view = build_heat_view(RUN, complete_rows(), [], NOW)
+        self.assertEqual(view.last_retrieved_utc, RUN["published_at"])
+
+
+if __name__ == "__main__":
+    unittest.main()

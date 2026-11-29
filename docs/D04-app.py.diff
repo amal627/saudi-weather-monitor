@@ -1,0 +1,56 @@
+--- /mnt/user-data/uploads/359e62d9-app.py	2026-11-29 19:30:29.616770064 +0300
++++ d04/dashboard/app.py	2026-11-29 19:33:43.804781608 +0300
+@@ -2,7 +2,7 @@
+ 
+ import os
+ import sys
+-from datetime import datetime
++from datetime import datetime, timezone
+ from pathlib import Path
+ from zoneinfo import ZoneInfo
+ 
+@@ -19,6 +19,8 @@
+     DashboardReadError,
+     load_dashboard_snapshot,
+ )
++from heat import HeatContractError, build_heat_view  # noqa: E402  (D04)
++from heat_panel import render_heat_error, render_heat_panel  # noqa: E402  (D04)
+ 
+ st.set_page_config(
+     page_title="Saudi Weather Monitor",
+@@ -79,6 +81,26 @@
+     return timestamp.tz_convert(SAUDI_TZ).strftime("%Y-%m-%d %I:%M %p")
+ 
+ 
++def show_heat_section(snapshot, selected_run):
++    """D04: heat alert, coverage and freshness from the same D02 snapshot."""
++    st.divider()
++    summary = snapshot.get("city_summary")
++    if summary is None:
++        st.info("Heat summary is not provided by this snapshot source.")
++        return
++    try:
++        view = build_heat_view(
++            selected_run,
++            summary,
++            snapshot.get("weather") or [],
++            datetime.now(timezone.utc),
++        )
++    except HeatContractError as error:
++        render_heat_error(error)
++        return
++    render_heat_panel(view)
++
++
+ @st.fragment(run_every="20s")
+ def dashboard():
+     try:
+@@ -133,6 +155,8 @@
+         f"| Run ID: {selected_run['run_id']}"
+     )
+ 
++    show_heat_section(snapshot, selected_run)
++
+     weather = prepare_weather(
+         str(selected_run["run_id"]),
+         str(selected_run["published_at"]),

@@ -1,0 +1,11 @@
+evidence_id,task_id,test_id,run_id,data_class,city,threshold_c,metric,expected,observed_ui,observed_sql,result,reviewer
+E-D04,D04,T12,2,synthetic_test,Riyadh,40,hot_hours,12,12/24,12,pass,B
+E-D04,D04,T12,2,synthetic_test,Riyadh,40,first_exceedance,2026-01-01T13:00Z,2026-01-01 04:00 PM (UTC+3),2026-01-01 13:00:00+00,pass,B
+E-D04,D04,T12,2,synthetic_test,Makkah,40,hot_hours,3,3/24,3,pass,B
+E-D04,D04,T12,2,synthetic_test,Makkah,40,first_exceedance,2026-01-01T01:00Z,2026-01-01 04:00 AM (UTC+3),2026-01-01 01:00:00+00,pass,B
+E-D04,D04,T12,2,synthetic_test,Jeddah,40,hot_hours,0,0/24,0,pass,B
+E-D04,D04,T12,2,synthetic_test,Dammam,40,hot_hours,0,0/24,0,pass,B
+E-D04,D04,T12,2,synthetic_test,all,40,city_rank,1/2/3/3,1/2/3/3,1/2/3/3,pass,B
+E-D04,D04,T12,2,synthetic_test,Makkah,40,coverage_after_missing_reading,23/24 incomplete,23/24 Incomplete,23,pass,B
+E-D04,D04,T12,2,synthetic_test,Makkah,40,hot_hours_after_missing_reading,NULL not 0,Not available,NULL,pass,B
+E-D04,D04,T12,2,synthetic_test,all,40,rank_after_missing_reading,hidden,—,NULL,pass,B
