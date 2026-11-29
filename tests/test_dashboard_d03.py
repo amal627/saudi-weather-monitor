@@ -312,6 +312,7 @@ class CleanupGuardTest(unittest.TestCase):
 
     GOOD = {"a_run_id": 20, "b_run_id": 21, "reference_hour": "2026-11-29T00:00:00+00:00",
             "database": "swm_test", "created_views_schema": True}
+    HOUR = __import__("datetime").datetime(2026, 11, 29, tzinfo=__import__("datetime").timezone.utc)
 
     def setUp(self):
         import tempfile
@@ -333,13 +334,14 @@ class CleanupGuardTest(unittest.TestCase):
             mock.patch.object(fx, "STATE", self.state_path),
             mock.patch.object(fx, "PUBLISHED", self.published_path),
             mock.patch.object(fx.t10, "required", lambda name: "dsn-not-used"),
-            mock.patch.object(fx.t10, "require_test_database", lambda conn, who: "swm_test"),
+            mock.patch.object(fx.t10, "require_test_database", lambda conn, who: self.counts["database"]),
             mock.patch.object(fx.psycopg, "connect", self.fake_connect),
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.counts = {"cells": fx.t10.EXPECTED_CELLS, "foreign": 0, "shared": 0, "cities": len(fx.CITY_IDS),
-                       "runs": [(20, "forecast", True), (21, "forecast", True)], "schema": True}
+                       "runs": [(20, "forecast", True, self.HOUR), (21, "forecast", True, self.HOUR)],
+                       "schema": True, "database": "swm_test"}
 
     def state(self, **over):
         state = {**self.GOOD, "created_city_ids": list(self.fx.CITY_IDS), **over}
@@ -411,18 +413,62 @@ class CleanupGuardTest(unittest.TestCase):
 
     def test_database_not_matching_state_runs_no_delete(self):
         mismatches = ({"cells": 100}, {"foreign": 3}, {"shared": 1}, {"cities": 3}, {"schema": False},
-                      {"runs": [(20, "forecast", True)]},
-                      {"runs": [(20, "forecast", True), (21, "forecast", False)]})
+                      {"runs": [(20, "forecast", True, self.HOUR)]},
+                      {"runs": [(20, "forecast", True, self.HOUR), (21, "forecast", False, self.HOUR)]})
         for change in mismatches:
             self.counts.update({"cells": self.fx.t10.EXPECTED_CELLS, "foreign": 0, "shared": 0,
                                 "cities": len(self.fx.CITY_IDS), "schema": True,
-                                "runs": [(20, "forecast", True), (21, "forecast", True)]})
+                                "database": "swm_test",
+                                "runs": [(20, "forecast", True, self.HOUR), (21, "forecast", True, self.HOUR)]})
             self.counts.update(change)
             self.state()
             with self.assertRaises(SystemExit, msg=str(change)):
                 self.fx.cleanup()
         self.assertEqual(self.writes(), [])
         self.assertTrue(self.state_path.exists())  # state kept so nothing is lost
+
+    def test_database_name_differs_from_state_runs_no_delete(self):
+        """State written for another database than the one cleanup is connected to."""
+        self.state(database="swm_other")
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.writes(), [])
+        self.counts["database"] = "swm_other"  # connection itself reports a different database
+        self.state()
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.writes(), [])
+        self.assertTrue(self.state_path.exists())
+
+    def test_reference_hour_differs_from_state_runs_no_delete(self):
+        """Runs in the database have another reference hour than the one seed-a recorded."""
+        import datetime as dt
+        other = dt.datetime(2026, 11, 29, 1, tzinfo=dt.timezone.utc)
+        for runs in ([(20, "forecast", True, other), (21, "forecast", True, self.HOUR)],
+                     [(20, "forecast", True, self.HOUR), (21, "forecast", True, other)]):
+            self.counts["runs"] = runs
+            self.state()
+            with self.assertRaises(SystemExit):
+                self.fx.cleanup()
+        self.counts["runs"] = [(20, "forecast", True, self.HOUR), (21, "forecast", True, self.HOUR)]
+        self.state(reference_hour="2026-11-29T05:00:00+00:00")  # state says another hour than the runs
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.writes(), [])
+        self.assertTrue(self.state_path.exists())
+
+    def test_state_without_database_or_reference_hour_runs_no_delete(self):
+        for missing in ("database", "reference_hour"):
+            state = {**self.GOOD, "created_city_ids": list(self.fx.CITY_IDS)}
+            del state[missing]
+            self.state_path.write_text(__import__("json").dumps(state))
+            with self.assertRaises(SystemExit):
+                self.fx.cleanup()
+        self.state(reference_hour="not-a-time")
+        with self.assertRaises(SystemExit):
+            self.fx.cleanup()
+        self.assertEqual(self.connected, [])
+        self.assertEqual(self.writes(), [])
 
     def test_matching_state_deletes_only_recorded_rows(self):
         self.state()

@@ -158,6 +158,12 @@ def state_problems(state):
         problems.append("state city ids differ from the D03 fixture cities")
     if not isinstance(state.get("created_views_schema"), bool):
         problems.append("state does not say whether the experiment created the test views schema")
+    if not isinstance(state.get("database"), str) or not state.get("database"):
+        problems.append("state has no database name")
+    try:
+        datetime.fromisoformat(state["reference_hour"])
+    except (KeyError, TypeError, ValueError):
+        problems.append("state has no valid reference hour")
     return problems
 
 
@@ -165,18 +171,24 @@ def run_ids_of(state):
     return [state[k] for k in ("a_run_id", "b_run_id") if k in state]
 
 
-def data_problems(conn, state):
+def data_problems(conn, state, database):
     """Read-only comparison of the database with the recorded experiment. Any problem = nothing is deleted."""
     ids, problems = run_ids_of(state), []
+    if database != state["database"]:
+        problems.append(f"connected to database {database}, the state file was written for {state['database']}")
+    expected_hour = datetime.fromisoformat(state["reference_hour"])
     runs = conn.execute(
-        "SELECT run_id, kind, is_test FROM public.ingestion_runs WHERE run_id = ANY(%s)", (ids,)
+        "SELECT run_id, kind, is_test, reference_hour FROM public.ingestion_runs WHERE run_id = ANY(%s)", (ids,)
     ).fetchall()
     found = {r[0]: r for r in runs}
     for run_id in ids:
         if run_id not in found:
             problems.append(f"run {run_id} from the state file is not in the database")
-        elif found[run_id][1] != "forecast" or found[run_id][2] is not True:
+            continue
+        if found[run_id][1] != "forecast" or found[run_id][2] is not True:
             problems.append(f"run {run_id} is not a forecast test run (kind={found[run_id][1]}, is_test={found[run_id][2]})")
+        if found[run_id][3] != expected_hour:
+            problems.append(f"run {run_id} has reference hour {found[run_id][3]}, the state file recorded {expected_hour}")
     ours = conn.execute(
         "SELECT COUNT(*) FROM public.weather_values WHERE city_id = ANY(%s) AND first_seen_run_id = ANY(%s)",
         (CITY_IDS, ids),
@@ -209,6 +221,7 @@ def data_problems(conn, state):
 def cleanup():
     """Remove only what seed-a / publish-b created, and only if the database still matches the state file.
 
+    The database name and the reference hour recorded by seed-a must equal what the database says now.
     Missing, malformed or mismatching state -> abort BEFORE any delete (and, when the state is missing, before
     even connecting). Deletes are tied to the recorded run ids; the fixture cities are removed because seed-a
     refuses to start unless it creates them itself; the test views schema is dropped only if seed-a created it.
@@ -228,7 +241,7 @@ def cleanup():
     ids = run_ids_of(state)
     with psycopg.connect(admin_dsn) as admin:  # one transaction: everything or nothing
         database = t10.require_test_database(admin, "D03 admin")
-        problems = data_problems(admin, state)
+        problems = data_problems(admin, state, database)
         if problems:
             raise SystemExit("Abort, nothing was deleted: the database does not match the fixture state: "
                              + "; ".join(problems))
