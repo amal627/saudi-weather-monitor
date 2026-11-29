@@ -1,5 +1,5 @@
-Sun Nov 29 17:07:01 UTC 2026
-5ce6888015ce3b51a7c4226c47bef4736fd392a0
+Sun Nov 29 18:47:56 UTC 2026
+Code commit: 216e2408ad928d790860c8d7da586ee146e79c2d
 test_city_missing_from_view_is_no_data (tests.test_heat.HeatViewTests) ... ok
 test_dense_rank_ties (tests.test_heat.HeatViewTests) ... ok
 test_display_time_is_riyadh (tests.test_heat.HeatViewTests) ... ok
@@ -15,8 +15,16 @@ test_rank_must_match_hot_hours (tests.test_heat.HeatViewTests) ... ok
 test_rows_from_another_run_rejected (tests.test_heat.HeatViewTests) ... ok
 test_unpublished_run_rejected (tests.test_heat.HeatViewTests) ... ok
 test_view_leaking_hours_for_incomplete_city_is_ignored (tests.test_heat.HeatViewTests) ... ok
+test_other_variable_ignored_and_other_run_rejected (tests.test_heat.HourlyRankTests) ... ok
+test_rank_hidden_when_a_city_is_missing (tests.test_heat.HourlyRankTests) ... ok
+test_rank_shown_for_complete_hour_with_tie (tests.test_heat.HourlyRankTests) ... ok
+test_rank_with_three_cities_rejected (tests.test_heat.HourlyRankTests) ... ok
+test_wrong_rank_rejected (tests.test_heat.HourlyRankTests) ... ok
+test_complete_publication (tests.test_heat.PublicationCoverageTests) ... ok
+test_counter_mismatch_is_reported (tests.test_heat.PublicationCoverageTests) ... ok
+test_t06_humidity_quarantine (tests.test_heat.PublicationCoverageTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 0.003s
+Ran 23 tests in 0.011s
 
 OK
