@@ -89,29 +89,39 @@ def run_consistency(snap: dict) -> list:
 
 
 # --------------------------------------------------------------------------- attempts (run manifest)
-def _attempt_paths(manifest: dict) -> list:
-    """manifest.attempt_metadata_paths: {city: path | [paths]} (or a flat list). Returns [(city_key, path)]."""
-    amp = (manifest or {}).get("attempt_metadata_paths")
+def _attempt_paths(manifest: dict, error_details: dict | None = None) -> list:
+    """Attempt metadata paths as the project stores them (B05 db.publish / B07 lineage):
+
+    - published run: manifest["cities"][i]["attempt_metadata_paths"] (list, per city)
+    - failed run:    ingestion_runs.error_details["attempt_metadata_paths"] (flat list)
+    Returns [(city_id or None, path, manifest_city_entry or None)].
+    """
     out = []
-    if isinstance(amp, dict):
-        for city, paths in amp.items():
-            for p in (paths if isinstance(paths, list) else [paths]):
-                out.append((str(city), p))
-    elif isinstance(amp, list):
-        out = [("", p) for p in amp]
+    for entry in (manifest or {}).get("cities") or []:
+        if isinstance(entry, dict):
+            for path in entry.get("attempt_metadata_paths") or []:
+                out.append((entry.get("city_id"), path, entry))
+    if not out:
+        for path in (error_details or {}).get("attempt_metadata_paths") or []:
+            out.append((None, path, None))
     return out
 
 
+_PATH_ERRORS = ("traversal", "absolute_path", "outside_root", "mode_mismatch", "bad_characters", "empty_path")
+
+
 def attempts_report(snap: dict, artifacts: ArtifactsRoot) -> dict:
+    """Attempts of the SELECTED run: response-meta.json + request.json of every attempt, per city."""
     run = snap["run"]
-    rep = {"rows": [], "by_raw_path": {}, "checks": []}
-    pairs = _attempt_paths(run.get("manifest") or {})
+    manifest = run.get("manifest") or {}
+    rep = {"run_id": run["run_id"], "rows": [], "by_raw_path": {}, "cities": [], "checks": []}
+    pairs = _attempt_paths(manifest, run.get("error_details"))
     if not pairs:
-        _check(rep["checks"], "run manifest has attempt_metadata_paths", None, "per-city attempt paths",
-               "missing", "Attempts of this run cannot be shown from the run record.")
+        _check(rep["checks"], "run has attempt_metadata_paths (manifest.cities or error_details)", None,
+               "per-city attempt paths", "missing", "Attempts of this run cannot be shown from the run record.")
         return rep
-    for city, path in pairs:
-        row = {"city": city, "metadata_path": path}
+    for city_id, path, entry in pairs:
+        row = {"city_id": city_id, "city": (entry or {}).get("city_name"), "metadata_path": path}
         try:
             meta = artifacts.read_json(path)
         except ArtifactAccessError as e:
@@ -122,26 +132,55 @@ def attempts_report(snap: dict, artifacts: ArtifactsRoot) -> dict:
             row["read_error"] = "invalid_json"
             rep["rows"].append(row)
             continue
-        meta = redact(meta)
-        raw_path = meta.get("raw_path")
-        row.update({k: meta.get(k) for k in ("attempt", "status", "http_status", "retrieved_at_utc", "raw_path",
-                                             "requested_coordinates", "returned_coordinates", "error")})
-        row["raw_sha256"] = meta.get("raw_sha256", meta.get("sha256"))
+        try:  # request.json sits beside response-meta.json in the same attempt folder
+            request = artifacts.read_json(artifacts.sibling(path, "request.json"))
+        except (ArtifactAccessError, ValueError):
+            request = None
+        meta, request = redact(meta), redact(request)
+        row.update({
+            "attempt": (request or {}).get("attempt"),
+            "response_status": meta.get("response_status"),
+            "result": "success" if meta.get("raw_path") else "failed",
+            "error_type": sanitize_text(meta["error_type"]) if meta.get("error_type") else None,
+            "retrieved_at_utc": meta.get("retrieved_at_utc"),
+            "finished_at_utc": (request or {}).get("finished_at_utc"),
+            "raw_path": meta.get("raw_path"),
+            "raw_sha256": meta.get("raw_sha256"),
+            "request_archived": request is not None,
+        })
         rep["rows"].append(row)
-        if raw_path:
-            rep["by_raw_path"][raw_path] = meta
-    bad = [r for r in rep["rows"] if r.get("read_error") in ("traversal", "absolute_path", "outside_root",
-                                                                      "mode_mismatch", "bad_characters")]
-    _check(rep["checks"], "attempt metadata paths stay inside artifacts root", not bad, [], [r["metadata_path"] for r in bad])
-    unread = [r["metadata_path"] for r in rep["rows"] if r.get("read_error") and r not in bad]
+        if meta.get("raw_path"):
+            rep["by_raw_path"][meta["raw_path"]] = {"meta": meta, "request": request, "manifest_entry": entry,
+                                                    "metadata_path": path}
+
+    bad = [r["metadata_path"] for r in rep["rows"] if r.get("read_error") in _PATH_ERRORS]
+    _check(rep["checks"], "attempt metadata paths stay inside artifacts root", not bad, [], bad)
+    unread = [r["metadata_path"] for r in rep["rows"] if r.get("read_error") and r["metadata_path"] not in bad]
     _check(rep["checks"], "every attempt metadata file readable", not unread, [], unread)
-    keys = {r["city"].lower() for r in rep["rows"]}
-    missing = []
-    for cid in sorted({c["city_id"] for c in snap["cells"]}):
-        name = str((snap["cities"].get(cid) or {}).get("name", "")).lower()
-        if str(cid) not in keys and name not in keys:
-            missing.append(cid)
-    _check(rep["checks"], "every city of the run has attempt metadata", not missing, [], missing)
+    if "request_count" in manifest:
+        _check(rep["checks"], "attempts listed = manifest.request_count", len(pairs) == manifest["request_count"],
+               manifest["request_count"], len(pairs))
+    no_req = [r["metadata_path"] for r in rep["rows"] if not r.get("read_error") and not r.get("request_archived")]
+    _check(rep["checks"], "request.json archived for every attempt", None if no_req else True, [], no_req,
+           "Missing request leaves the source chain unverified." if no_req else None)
+
+    entries = [e for e in manifest.get("cities") or [] if isinstance(e, dict)]
+    if entries:
+        rep["cities"] = [{k: e.get(k) for k in ("city_id", "city_name", "expected_cells", "accepted_cells",
+                                                "rejected_cells", "requested_coordinates", "returned_coordinates",
+                                                "raw_path", "raw_sha256", "retrieved_at_utc")} for e in entries]
+        for col in ("expected_cells", "accepted_cells", "rejected_cells"):
+            total = sum(int(e.get(col) or 0) for e in entries)
+            _check(rep["checks"], f"sum(manifest.cities.{col}) = run.{col}", total == run.get(col), run.get(col), total)
+        mism = []
+        for e in entries:
+            got = rep["by_raw_path"].get(e.get("raw_path"))
+            if not got or got["meta"].get("raw_sha256") != e.get("raw_sha256") or got["metadata_path"] != e.get("metadata_path"):
+                mism.append(e.get("city_id"))
+        _check(rep["checks"], "each city's published raw/sha/metadata_path = its successful attempt", not mism, [], mism)
+        run_cities = sorted({c["city_id"] for c in snap["cells"]})
+        missing = [c for c in run_cities if c not in {e.get("city_id") for e in entries}]
+        _check(rep["checks"], "every city of the run has a manifest entry", not missing, [], missing)
     return rep
 
 
@@ -181,21 +220,21 @@ def verify_geography(city: dict, artifacts: ArtifactsRoot) -> dict:
 
 
 # --------------------------------------------------------------------------- one forecast cell
-def _request_from(meta: dict | None, artifacts: ArtifactsRoot, raw_path: str, checks: list):
-    """Request params: attempt metadata from the run manifest first, then request.json beside the raw file."""
-    if meta:
-        params = meta.get("params") or (meta.get("request") or {}).get("params") or {}
-        if params:
-            return {"source": "attempt metadata (run manifest)", "url": meta.get("url"), "params": params}
-    try:
-        req = artifacts.read_json(artifacts.sibling(raw_path, "request.json"))
-        params = req.get("params", req) if isinstance(req, dict) else {}
-        return {"source": "request.json beside raw", "url": req.get("url") if isinstance(req, dict) else None,
-                "params": params}
-    except (ArtifactAccessError, ValueError) as e:
-        _check(checks, "request archived (attempt metadata or request.json)", None, "request params of this attempt",
-               _err(e), "Without the request the source chain is not verified.")
-        return None
+def _request_from(attempt: dict | None, artifacts: ArtifactsRoot, raw_path: str, checks: list):
+    """Request of the attempt that produced raw_path: request.json from the manifest's attempt folder,
+    else request.json beside the raw file. Missing -> unverified (incomplete)."""
+    req = (attempt or {}).get("request")
+    source = "request.json of manifest attempt"
+    if not isinstance(req, dict):
+        try:
+            req = artifacts.read_json(artifacts.sibling(raw_path, "request.json"))
+            source = "request.json beside raw"
+        except (ArtifactAccessError, ValueError) as e:
+            _check(checks, "request archived (request.json of this attempt)", None, "request params of this attempt",
+                   _err(e), "Without the request the source chain is not verified.")
+            return None
+    params = req.get("params") if isinstance(req.get("params"), dict) else {}
+    return {"source": source, "url": req.get("url"), "attempt": req.get("attempt"), "params": params}
 
 
 def verify_cell(cell: dict, run: dict, artifacts: ArtifactsRoot, attempt_meta: dict | None = None):
@@ -241,27 +280,35 @@ def verify_cell(cell: dict, run: dict, artifacts: ArtifactsRoot, attempt_meta: d
 
     d["returned_coordinates"] = {"latitude": doc.get("latitude"), "longitude": doc.get("longitude"),
                                  "source": "raw /latitude, /longitude"}
+    meta = (attempt_meta or {}).get("meta") or {}
+    entry = (attempt_meta or {}).get("manifest_entry") or {}
     if attempt_meta:
-        d["attempt"] = {k: attempt_meta.get(k) for k in ("attempt", "status", "http_status", "retrieved_at_utc")}
-        meta_sha = attempt_meta.get("raw_sha256", attempt_meta.get("sha256"))
-        _check(checks, "attempt metadata sha256 = raw bytes", meta_sha == d["raw_sha256_recomputed"],
-               d["raw_sha256_recomputed"], meta_sha)
-        if attempt_meta.get("returned_coordinates"):
-            rc = attempt_meta["returned_coordinates"]
-            _check(checks, "attempt returned_coordinates = raw /latitude,/longitude",
-                   [rc.get("latitude"), rc.get("longitude")] == [doc.get("latitude"), doc.get("longitude")],
-                   [doc.get("latitude"), doc.get("longitude")], [rc.get("latitude"), rc.get("longitude")])
+        d["attempt"] = {"metadata_path": attempt_meta.get("metadata_path"), "response_status": meta.get("response_status"),
+                        "retrieved_at_utc": meta.get("retrieved_at_utc")}
+        _check(checks, "attempt response-meta raw_sha256 = raw bytes", meta.get("raw_sha256") == d["raw_sha256_recomputed"],
+               d["raw_sha256_recomputed"], meta.get("raw_sha256"))
     else:
-        _check(checks, "attempt metadata for this raw file (run manifest)", None, "attempt_metadata_paths entry",
-               "not found")
+        _check(checks, "attempt metadata for this raw file (manifest.cities.attempt_metadata_paths)", None,
+               "attempt of the selected run", "not found")
+    if entry:
+        _check(checks, "manifest city entry raw_sha256 = raw bytes", entry.get("raw_sha256") == d["raw_sha256_recomputed"],
+               d["raw_sha256_recomputed"], entry.get("raw_sha256"))
+        rc = entry.get("returned_coordinates") or {}
+        _check(checks, "manifest returned_coordinates = raw /latitude,/longitude",
+               [rc.get("latitude"), rc.get("longitude")] == [doc.get("latitude"), doc.get("longitude")],
+               [doc.get("latitude"), doc.get("longitude")], [rc.get("latitude"), rc.get("longitude")])
 
     req = _request_from(attempt_meta, artifacts, cell["raw_path"], checks)
     if req:
         params = req["params"]
         d["request"] = redact(req)
-        rq = (attempt_meta or {}).get("requested_coordinates") or {"latitude": params.get("latitude"),
-                                                                   "longitude": params.get("longitude")}
-        d["requested_coordinates"] = {"latitude": rq.get("latitude"), "longitude": rq.get("longitude"), "source": req["source"]}
+        d["requested_coordinates"] = {"latitude": params.get("latitude"), "longitude": params.get("longitude"),
+                                      "source": req["source"] + " /params"}
+        if entry.get("requested_coordinates"):
+            mrq = entry["requested_coordinates"]
+            _check(checks, "request params lat/lon = manifest requested_coordinates",
+                   [params.get("latitude"), params.get("longitude")] == [mrq.get("latitude"), mrq.get("longitude")],
+                   [mrq.get("latitude"), mrq.get("longitude")], [params.get("latitude"), params.get("longitude")])
         if run.get("reference_hour"):
             a = run["reference_hour"].astimezone(timezone.utc)
             for key, want in (("start_hour", a), ("end_hour", a + timedelta(hours=47))):
@@ -398,6 +445,8 @@ def sql_for(snap: dict, view: str, column: str) -> dict:
 
 # --------------------------------------------------------------------------- quarantine
 def quarantine_report(snap: dict, artifacts: ArtifactsRoot) -> dict:
+    """Quarantine of the SELECTED run: manifest["quarantine"] (committed with the run) and, if present,
+    quarantine/date=*/run_id=<id>/rejected.jsonl. Both must agree."""
     run = snap["run"]
     run_id = str(run["run_id"])
     manifest = run.get("manifest") or {}
@@ -406,17 +455,28 @@ def quarantine_report(snap: dict, artifacts: ArtifactsRoot) -> dict:
         base = artifacts.root / "quarantine"
         hits = sorted(base.glob(f"date=*/run_id={run_id}/rejected.jsonl")) if base.is_dir() else []
         rel = str(hits[0].relative_to(artifacts.root)) if hits else None
-    rep = {"run_id": run_id, "path": rel, "records": [], "by_reason": {}, "checks": []}
-    if rel is None:
-        _check(rep["checks"], "quarantine file exists when rejected_cells > 0", run["rejected_cells"] == 0,
-               run["rejected_cells"], "no file")
+    rep = {"run_id": run_id, "path": rel, "source": None, "records": [], "by_reason": {}, "checks": []}
+    file_recs = None
+    if rel:
+        try:
+            file_recs = [json.loads(line) for line in artifacts.read_bytes(rel).decode("utf-8").splitlines() if line.strip()]
+        except ArtifactAccessError as e:
+            _check(rep["checks"], "quarantine path inside artifacts root and readable", False, "readable", _err(e))
+        except ValueError:
+            _check(rep["checks"], "quarantine file is valid JSONL", False, "JSONL", "invalid")
+    man_recs = manifest.get("quarantine") if isinstance(manifest.get("quarantine"), list) else None
+    if man_recs is not None:
+        recs, rep["source"] = man_recs, "ingestion_runs.manifest.quarantine"
+        if file_recs is not None:
+            key = lambda r: (r.get("city_id"), r.get("variable_id"), r.get("valid_at_utc"), r.get("json_pointer"))
+            _check(rep["checks"], "rejected.jsonl = manifest.quarantine (same keys)",
+                   sorted(map(key, file_recs)) == sorted(map(key, man_recs)), len(man_recs), len(file_recs))
+    elif file_recs is not None:
+        recs, rep["source"] = file_recs, rel
+    else:
+        _check(rep["checks"], "quarantine recorded when rejected_cells > 0", run["rejected_cells"] == 0,
+               run["rejected_cells"], "no manifest.quarantine and no file")
         return rep
-    try:
-        lines = artifacts.read_bytes(rel).decode("utf-8").splitlines()
-    except ArtifactAccessError as e:
-        _check(rep["checks"], "quarantine path inside artifacts root and readable", False, "readable", _err(e))
-        return rep
-    recs = [json.loads(line) for line in lines if line.strip()]
     rep["records"] = [redact(r) for r in recs]
     rep["by_reason"] = dict(Counter((r.get("error_code"), r.get("variable_id")) for r in recs))
     _check(rep["checks"], "records = run.rejected_cells", len(recs) == run["rejected_cells"], run["rejected_cells"], len(recs))

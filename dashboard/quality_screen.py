@@ -95,19 +95,29 @@ def render_quality_trace(run_mode: str | None = None):
     with st.expander("سجل التشغيلات الأخيرة والمحاولات"):
         st.dataframe([{"run_id": h["run_id"], "kind": h["kind"], "status": h["status"], "مرجع": _local(h["reference_hour"]),
                        "accepted": h["accepted_cells"], "rejected": h["rejected_cells"],
+                       "attempts (failed run)": len(((h.get("error_details") or {}).get("attempt_metadata_paths")) or []),
                        "error": sanitize_text(_json(h["error_details"]))[:160] if h.get("error_details") else ""}
                       for h in snap["history"]], hide_index=True, use_container_width=True)
     st.subheader(f"محاولات الجلب — run {run['run_id']}")
     attempts = attempts_report(snap, artifacts)
+    if attempts["cities"]:
+        st.caption("لكل مدينة من manifest.cities: العدادات والإحداثيات المطلوبة والراجعة")
+        st.dataframe([{"city_id": c["city_id"], "المدينة": c["city_name"], "expected": c["expected_cells"],
+                       "accepted": c["accepted_cells"], "rejected": c["rejected_cells"],
+                       "مطلوبة": _json(c["requested_coordinates"]), "راجعة": _json(c["returned_coordinates"]),
+                       "retrieved_at_utc": c["retrieved_at_utc"]} for c in attempts["cities"]],
+                     hide_index=True, use_container_width=True)
     if attempts["rows"]:
-        st.dataframe([{k: (sanitize_text(_json(v)) if isinstance(v, (dict, list)) else v) for k, v in r.items()}
+        st.caption(f"المحاولات ({len(attempts['rows'])}) — سبب الفشل يظهر بعد التنقيح")
+        st.dataframe([{k: r.get(k) for k in ("city", "attempt", "result", "response_status", "error_type",
+                                             "retrieved_at_utc", "metadata_path", "read_error")}
                       for r in attempts["rows"]], hide_index=True, use_container_width=True)
     _checks_table(attempts["checks"])
 
     st.subheader(f"العزل (quarantine) — run {run['run_id']}")
     q = quarantine_report(snap, artifacts)
-    if q["path"]:
-        st.caption(f"الملف: {q['path']}")
+    if q["records"]:
+        st.caption(f"المصدر: {q['source']} · الملف: {q['path'] or '—'}")
         st.dataframe([{"error_code": k[0], "variable_id": k[1], "العدد": v} for k, v in q["by_reason"].items()], hide_index=True)
         with st.expander(f"السجلات ({len(q['records'])})"):
             st.dataframe(q["records"], use_container_width=True)
