@@ -146,20 +146,21 @@ def main():
         for table in ("cities", "ingestion_runs", "weather_values"):
             if conn.execute(f"SELECT COUNT(*) FROM public.{table}").fetchone()[0]:
                 fail(f"table {table} is not empty")
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         config_hash = hashlib.sha256(json.dumps({"alert_threshold_c": 40}, sort_keys=True).encode()).hexdigest()
         with conn.transaction():
             conn.execute("""INSERT INTO public.ingestion_runs (run_id, kind, is_test, status, reference_hour, started_at,
-                                finished_at, published_at, config_snapshot, manifest)
-                            OVERRIDING SYSTEM VALUE VALUES (%s, 'bootstrap', FALSE, 'published', %s, %s, %s, %s, %s, %s)""",
-                         (GEO_RUN, ANCHOR, geo_time, geo_time, geo_time, Jsonb(geo_config), Jsonb(geo_manifest)))
+                                finished_at, published_at, config_snapshot, manifest, code_revision)
+                            OVERRIDING SYSTEM VALUE VALUES (%s, 'bootstrap', FALSE, 'published', %s, %s, %s, %s, %s, %s, %s)""",
+                         (GEO_RUN, ANCHOR, geo_time, geo_time, geo_time, Jsonb(geo_config), Jsonb(geo_manifest), revision))
             conn.execute("""INSERT INTO public.ingestion_runs (run_id, kind, is_test, status, reference_hour, started_at,
-                                finished_at, published_at, config_snapshot, config_hash, manifest,
+                                finished_at, published_at, config_snapshot, config_hash, manifest, code_revision,
                                 expected_cells, accepted_cells, rejected_cells,
                                 inserted_cells, changed_cells, unchanged_cells)
-                            OVERRIDING SYSTEM VALUE VALUES (%s, 'forecast', FALSE, 'published', %s, %s, %s, %s, %s, %s, %s,
+                            OVERRIDING SYSTEM VALUE VALUES (%s, 'forecast', FALSE, 'published', %s, %s, %s, %s, %s, %s, %s, %s,
                                 576, 576, 0, 576, 0, 0)""",
                          (FORECAST_RUN, ANCHOR, ANCHOR, fc_time, fc_time, Jsonb({"alert_threshold_c": 40}),
-                          config_hash, Jsonb(manifest)))
+                          config_hash, Jsonb(manifest), revision))
             for c in cities:
                 conn.execute("""INSERT INTO public.cities (city_id, name, latitude, longitude, timezone, country_code,
                                     feature_code, admin_region, source_record, geo_run_id, geo_retrieved_at,

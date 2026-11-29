@@ -113,7 +113,13 @@ def fx(tmp_path):
     lineage = {"views": {"v_weather_enriched": {"columns": {"value": {"source": "weather_values.value"}}},
                          "v_hourly_analytics": {"columns": {"moving_avg_3h": {"transformation": "AVG t-2h..t"}}}},
                "columns": {"weather_values.value": {"source": "/hourly/{source_key}/{index}"}}}
-    snap = {"db_name": "swm_test", "run": run, "cells": cells, "cities": {108410: city}, "hourly": hourly,
+    geo_runs = {GEO_RUN: {"run_id": GEO_RUN, "kind": "bootstrap", "status": "published", "is_test": True,
+                          "published_at": REF - timedelta(days=1),
+                          "manifest": {"run_id": GEO_RUN, "kind": "bootstrap", "cities": [
+                              {"city_id": 108410, "raw_path": geo_path, "raw_sha256": city["geo_raw_sha256"],
+                               "selected_json_pointer": "/results/1"}]}}}
+    snap = {"db_name": "swm_test", "run": run, "cells": cells, "cities": {108410: city}, "geo_runs": geo_runs,
+            "hourly": hourly,
             "enriched": enriched, "b07_module": True, "lineage": lineage,
             "view_sql": {"v_weather_enriched": "SELECT ...", "v_hourly_analytics": "SELECT ..."}}
     art = ArtifactsRoot.create(root, "test")
@@ -431,3 +437,19 @@ def test_b07_verdict_controls_final_status(fx):
     assert r["status"] == "failed" and r["b07_trace"] == {"error": "Forecast manifest source mismatch"}
     m = add_b07_check(trace_moving_avg(108410, 1, at, fx["snap"], fx["art"], fx["attempts"]), {"ok": True, "result": {}})
     assert m["status"] == "verified" and "trace_hourly_metric" in m["checks"][-1]["check"]
+
+
+def test_geo_uses_manifest_pointer_not_first_id_match(fx):
+    """B07 fixture shape: an airport candidate with the SAME id sits before the city at /results/0."""
+    city = fx["snap"]["cities"][108410]
+    geo = {"results": [dict(city["source_record"], feature_code="AIRP"), city["source_record"]]}
+    city["geo_raw_sha256"] = _write(fx["root"], city["geo_raw_path"], json.dumps(geo).encode())
+    fx["snap"]["geo_runs"][GEO_RUN]["manifest"]["cities"][0]["raw_sha256"] = city["geo_raw_sha256"]
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
+    assert failed(r) == [] and r["geo_enrichment"]["selected"]["feature_code"] == "PPLC"
+
+
+def test_geo_without_bootstrap_manifest_is_incomplete(fx):
+    fx["snap"]["geo_runs"] = {}
+    r = trace_view_cell(108410, 1, REF + timedelta(hours=5), fx["snap"], fx["art"], fx["attempts"])
+    assert r["status"] == "incomplete" and failed(r) == []

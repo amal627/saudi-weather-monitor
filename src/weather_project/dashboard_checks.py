@@ -185,10 +185,32 @@ def attempts_report(snap: dict, artifacts: ArtifactsRoot) -> dict:
 
 
 # --------------------------------------------------------------------------- geography
-def verify_geography(city: dict, artifacts: ArtifactsRoot) -> dict:
+def verify_geography(city: dict, artifacts: ArtifactsRoot, geo_run: dict | None = None) -> dict:
+    """City reference -> bootstrap run manifest -> geocoding raw at the SELECTED pointer (B07 contract).
+
+    The candidate is never searched by id: Open-Meteo may return several results for one place
+    (B07's fixture has an airport with the same id). The pointer comes from
+    geo_run.manifest.cities[city_id].selected_json_pointer.
+    """
     checks: list = []
     out = {"geo_run_id": city.get("geo_run_id"), "geo_raw_path": city.get("geo_raw_path"),
            "geo_retrieved_at_utc": _iso(city.get("geo_retrieved_at")), "selected": None, "checks": checks}
+    entry = None
+    if not geo_run:
+        _check(checks, "bootstrap run of cities.geo_run_id read in the same snapshot", None, city.get("geo_run_id"),
+               "not loaded", "Selected pointer cannot be verified without the bootstrap manifest.")
+    else:
+        out["geo_run"] = {k: _plain(geo_run.get(k)) for k in ("run_id", "kind", "status", "is_test", "published_at")}
+        _check(checks, "geo run is a published bootstrap", geo_run.get("kind") == "bootstrap"
+               and geo_run.get("status") == "published", "bootstrap/published",
+               f"{geo_run.get('kind')}/{geo_run.get('status')}")
+        entries = [e for e in ((geo_run.get("manifest") or {}).get("cities") or [])
+                   if isinstance(e, dict) and e.get("city_id") == city["city_id"]]
+        if _check(checks, "one bootstrap manifest entry for this city", len(entries) == 1, 1, len(entries)):
+            entry = entries[0]
+            _check(checks, "manifest raw_path/sha256 = cities.geo_raw_path/geo_raw_sha256",
+                   (entry.get("raw_path"), entry.get("raw_sha256")) == (city.get("geo_raw_path"), city.get("geo_raw_sha256")),
+                   [city.get("geo_raw_path"), city.get("geo_raw_sha256")], [entry.get("raw_path"), entry.get("raw_sha256")])
     try:
         raw = artifacts.read_bytes(city["geo_raw_path"])
     except ArtifactAccessError as e:
@@ -196,16 +218,24 @@ def verify_geography(city: dict, artifacts: ArtifactsRoot) -> dict:
         return out
     _check(checks, "sha256(geocoding bytes) = cities.geo_raw_sha256", sha256_hex(raw) == city["geo_raw_sha256"],
            city["geo_raw_sha256"], sha256_hex(raw))
-    results = (json.loads(raw).get("results") or [])
-    idx = next((i for i, r in enumerate(results) if r.get("id") == city["city_id"]), None)
-    if not _check(checks, "city_id present in geocoding results", idx is not None, city["city_id"],
-                  [r.get("id") for r in results]):
+    doc = json.loads(raw)
+    ptr = (entry or {}).get("selected_json_pointer")
+    if not ptr:
+        if entry is not None:
+            _check(checks, "manifest has selected_json_pointer", None, "/results/<i>", "missing")
         return out
-    sel, ptr = results[idx], f"/results/{idx}"
+    try:
+        sel = resolve_json_pointer(doc, ptr)
+    except (KeyError, IndexError, ValueError) as e:
+        _check(checks, f"selected pointer {ptr} resolves", False, ptr, type(e).__name__)
+        return out
     out["selected"] = {"json_pointer": ptr, **{k: sel.get(k) for k in (
         "id", "name", "country_code", "feature_code", "admin1", "timezone", "latitude", "longitude")}}
-    out["rejected_candidates"] = [{"id": r.get("id"), "name": r.get("name"), "feature_code": r.get("feature_code")}
-                                  for r in results if r.get("id") != city["city_id"]]
+    results = doc.get("results") or []
+    out["other_candidates"] = [{"json_pointer": f"/results/{i}", "id": r.get("id"), "name": r.get("name"),
+                                "feature_code": r.get("feature_code")}
+                               for i, r in enumerate(results) if f"/results/{i}" != ptr]
+    _check(checks, f"raw {ptr}/id = cities.city_id", sel.get("id") == city["city_id"], city["city_id"], sel.get("id"))
     for raw_key, col in (("country_code", "country_code"), ("feature_code", "feature_code"),
                          ("timezone", "timezone"), ("latitude", "latitude"), ("longitude", "longitude")):
         _check(checks, f"cities.{col} = raw {ptr}/{raw_key}", sel.get(raw_key) == city.get(col), city.get(col), sel.get(raw_key))
@@ -374,7 +404,7 @@ def trace_view_cell(city_id: int, variable_id: int, valid_at: datetime, snap: di
             _check(res["checks"], "requested coordinates = cities reference (not grid)",
                    (req["latitude"], req["longitude"]) == (city["latitude"], city["longitude"]),
                    [city["latitude"], city["longitude"]], [req["latitude"], req["longitude"]])
-        geo = verify_geography(city, artifacts)
+        geo = verify_geography(city, artifacts, (snap.get("geo_runs") or {}).get(city.get("geo_run_id")))
         res["geo_enrichment"] = geo
         res["checks"] += [dict(c, check="geo: " + c["check"]) for c in geo["checks"]]
     else:

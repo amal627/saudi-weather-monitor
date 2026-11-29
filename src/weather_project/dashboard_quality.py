@@ -38,6 +38,8 @@ HISTORY_SQL = """SELECT run_id, kind, is_test, status, reference_hour, started_a
        expected_cells, accepted_cells, rejected_cells, error_details
 FROM ingestion_runs WHERE is_test = %s ORDER BY started_at DESC LIMIT 24"""
 CITIES_SQL = "SELECT * FROM cities ORDER BY city_id"
+GEO_RUNS_SQL = """SELECT run_id, kind, is_test, status, published_at, manifest
+FROM ingestion_runs WHERE run_id = ANY(%s)"""
 CELLS_SQL = """SELECT wv.*, v.source_key
 FROM weather_values wv JOIN weather_variables v ON v.variable_id = wv.variable_id
 WHERE wv.last_seen_run_id = %s ORDER BY wv.city_id, wv.variable_id, wv.valid_at"""
@@ -89,6 +91,11 @@ def read_quality_snapshot(conn, run_mode: str) -> dict:
                 history = [redact(r) for r in cur.fetchall()]  # error_details sanitized
                 cur.execute(CITIES_SQL)
                 cities = {r["city_id"]: r for r in cur.fetchall()}
+                geo_ids = sorted({c["geo_run_id"] for c in cities.values() if c.get("geo_run_id") is not None})
+                geo_runs = {}
+                if geo_ids:
+                    cur.execute(GEO_RUNS_SQL, (geo_ids,))
+                    geo_runs = {r["run_id"]: r for r in cur.fetchall()}
                 cells, hourly, view_sql, enriched = [], {}, {}, {}
                 if run:
                     cur.execute(CELLS_SQL, (run["run_id"],))
@@ -113,5 +120,5 @@ def read_quality_snapshot(conn, run_mode: str) -> dict:
     if run is not None and bool(run["is_test"]) != is_test:
         raise ModeGuardError("selected run is_test does not match RUN_MODE")
     return {"db_name": session["db"], "session": session, "run_mode": run_mode, "run": run, "history": history,
-            "cities": cities, "cells": cells, "hourly": hourly, "enriched": enriched,
+            "cities": cities, "geo_runs": geo_runs, "cells": cells, "hourly": hourly, "enriched": enriched,
             "b07_module": importlib.util.find_spec("weather_project.lineage") is not None, "view_sql": view_sql, "lineage": load_lineage()}
