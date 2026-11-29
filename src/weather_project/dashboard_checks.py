@@ -341,8 +341,6 @@ def _lineage_checks(snap: dict, view: str, column: str, checks: list) -> dict:
     sql = sql_for(snap, view, column)
     _check(checks, f"B07 mapping docs/column-lineage.json -> {view}.{column}", True if sql["lineage_mapping"] else None,
            "mapping", "present" if sql["lineage_mapping"] else "missing")
-    _check(checks, "B07 module weather_project.lineage available", True if snap.get("b07_module") else None,
-           "src/weather_project/lineage.py", "present" if snap.get("b07_module") else "missing")
     _check(checks, f"live SQL definition of {view}", True if sql["view_definition"] else None, "pg_get_viewdef",
            "present" if sql["view_definition"] else "missing")
     return sql
@@ -427,6 +425,24 @@ def trace_moving_avg(city_id: int, variable_id: int, valid_at: datetime, snap: d
             _check(res["checks"], "gap/short window -> view is NULL", res["view_value"] is None, None, res["view_value"])
     res["sql"] = _lineage_checks(snap, "v_hourly_analytics", "moving_avg_3h", res["checks"])
     return _finish(res)
+
+
+def add_b07_check(result: dict, b07: dict | None) -> dict:
+    """Attach B07's own verdict (weather_project.lineage, approved e421016) for the same key and run.
+
+    b07 = {"ok": True, "result": {...}} | {"ok": False, "error": "..."} | None (not run: test mode / unavailable).
+    B07 raises TraceError on the first broken link, so ok=False fails the trace and None leaves it incomplete.
+    """
+    name = ("B07 lineage.trace_cell (same run and key)" if result["kind"] == "value_cell"
+            else "B07 lineage.trace_hourly_metric('moving_avg_3h') (same run and key)")
+    if b07 is None:
+        _check(result["checks"], name, None, "B07 verdict", "not run",
+               "B07 capture_trace_snapshot serves only the production database swm.")
+    else:
+        _check(result["checks"], name, b07.get("ok"), "PASS", "PASS" if b07.get("ok") else b07.get("error"),
+               b07.get("note"))
+        result["b07_trace"] = b07.get("result") if b07.get("ok") else {"error": b07.get("error")}
+    return _finish(result)
 
 
 def run_summary(run: dict) -> dict:

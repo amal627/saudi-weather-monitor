@@ -418,3 +418,16 @@ def test_t18_quarantine_record_outside_root_is_rejected(fx):
     q = quarantine_report(fx["snap"], fx["art"])
     bad = [c for c in q["checks"] if c["check"].startswith("raw_value") and c["ok"] is False]
     assert bad and "traversal" in bad[0]["observed"][0]
+
+
+# ---------------------------------------------------------------- B07 verdict (approved lineage e421016)
+def test_b07_verdict_controls_final_status(fx):
+    from weather_project.dashboard_checks import add_b07_check
+    at = REF + timedelta(hours=5)
+    base = lambda: trace_view_cell(108410, 1, at, fx["snap"], fx["art"], fx["attempts"])
+    assert add_b07_check(base(), {"ok": True, "result": {"run_id": RUN_ID}})["status"] == "verified"
+    assert add_b07_check(base(), None)["status"] == "incomplete"            # test mode / B07 not run
+    r = add_b07_check(base(), {"ok": False, "error": "Forecast manifest source mismatch"})
+    assert r["status"] == "failed" and r["b07_trace"] == {"error": "Forecast manifest source mismatch"}
+    m = add_b07_check(trace_moving_avg(108410, 1, at, fx["snap"], fx["art"], fx["attempts"]), {"ok": True, "result": {}})
+    assert m["status"] == "verified" and "trace_hourly_metric" in m["checks"][-1]["check"]
