@@ -21,10 +21,21 @@ set -euo pipefail
 CONTAINER=swm-d04-scratch
 PORT=55440
 IMAGE=postgres:17
-ENV_FILE=${D04_SCRATCH_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/swm-d04/scratch.env}
+ENV_FILE_SETTING=${D04_SCRATCH_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/swm-d04/scratch.env}
 EVIDENCE_SOURCES="sql tests scripts dashboard"
 
+# Resolve the password-file path BEFORE anything is created: relative to the
+# caller's folder, with ~, "..", and symbolic links of existing parents resolved.
+ENV_FILE=$(python3 -c 'import os, sys; print(os.path.realpath(os.path.expanduser(sys.argv[1])))' \
+           "$ENV_FILE_SETTING")
 cd "$(dirname "$0")/.."
+REPO_ROOT=$(pwd -P)
+case "$ENV_FILE" in
+    "$REPO_ROOT"|"$REPO_ROOT"/*)
+        echo "Password file must be outside the repository: $ENV_FILE_SETTING -> $ENV_FILE" >&2
+        echo "Nothing was created. Unset D04_SCRATCH_ENV or point it outside $REPO_ROOT." >&2
+        exit 2 ;;
+esac
 
 load_passwords() {
     if [ ! -f "$ENV_FILE" ]; then
@@ -40,9 +51,6 @@ load_passwords() {
         )
         echo "== generated local passwords in $ENV_FILE"
     fi
-    case "$(cd "$(dirname "$ENV_FILE")" && pwd)/" in
-        "$(pwd)"/*) echo "Password file must be outside the repository: $ENV_FILE" >&2; exit 2 ;;
-    esac
     # shellcheck disable=SC1090
     . "$ENV_FILE"
     : "${D04_ADMIN_PASSWORD:?missing in $ENV_FILE}" "${D04_READER_PASSWORD:?missing in $ENV_FILE}"
