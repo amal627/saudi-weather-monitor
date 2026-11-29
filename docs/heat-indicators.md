@@ -56,6 +56,10 @@ scripts/d04_scratch.sh dashboard t06          # prints the command that opens th
 scripts/d04_scratch.sh stop                   # removes swm-d04-scratch only
 ```
 
+No password is stored in the repository. On first use the script generates random passwords into a local file outside the repository (`~/.config/swm-d04/scratch.env`, mode 600; another path can be set with `D04_SCRATCH_ENV`). The `dashboard` command prints a line that reads the password from that file when it runs, so the password is never printed.
+
+Evidence is tied to the code that produced it. A scenario refuses to write `evidence/E-D04-sql-<scenario>.txt` while `sql/`, `tests/`, `scripts/` or `dashboard/` have uncommitted changes, and each log records the full commit ID with the note "committed, no local changes". `D04_ALLOW_DIRTY=1` allows a trial run whose log is marked "UNCOMMITTED CHANGES - NOT EVIDENCE".
+
 Each scenario builds a fresh database `swm_d04_<scenario>` from `sql/001_schema.sql`, `sql/002_seed_variables.sql`, `sql/migrations/002_city_provenance.sql`, `sql/003_views.sql` and `tests/d04_seed_scratch.sql`. It then applies its scenario file and runs the B06 view plus `sql/checks_d04_heat.sql` for the scenario's run.
 
 | Scenario | SQL applied after the seed | run_id | Expected |
@@ -70,18 +74,23 @@ Unit tests (no network, no database): `python3 -m unittest tests.test_heat -v`, 
 
 ## 4. Evidence E-D04
 
-- `E-D04-unittest.txt`: unit tests at the delivery commit (recorded by the release script).
-- `E-D04-sql-complete.txt`, `E-D04-sql-incomplete.txt`, `E-D04-sql-t06.txt`: B06 view output, independent heat summary, hourly ranks, rank comparison with the view and publication coverage for the scenario's run.
+- `E-D04-unittest.txt`: unit tests at the delivered commit (recorded by the release script).
+- `E-D04-sql-complete.txt`, `E-D04-sql-incomplete.txt`, `E-D04-sql-t06.txt` (recorded by the release script at the delivered commit): B06 view output, independent heat summary, hourly ranks, rank comparison with the view and publication coverage for the scenario's run.
 - `E-D04-heat-complete.png`, `E-D04-heat-incomplete.png`: heat section, complete and Makkah 23/24.
 - `E-D04-rank-incomplete.png`: City Ranking by Hour, temperature, rank hidden at 8:00 AM.
 - `E-D04-expected-observed.csv`: expected vs. dashboard vs. SQL for every number.
 - Shared T06 evidence: `E-T06-dashboard-humidity-150.png` (Publication Coverage 575/576, 1 quarantined, humidity 191/192 at Makkah 10:00 AM) and `E-T06-dashboard-heat-24of24.png` (heat table, every city 24/24).
 
-## 5. Delivery bundle without the old B05 test password
+## 5. Delivery bundle (cleaned history, evidence recorded at the delivered commit)
 
-`scripts/d04_release_bundle.sh` clones `member-d-d04` into a temporary folder outside the repository. It replaces the value typed at a hidden prompt with `REDACTED_LOCAL_TEST_PASSWORD` in every file and commit message of that copy (this covers `docs/evidence/RV-B05.md`), records the unit tests again at the rewritten commit, and writes `member-d-d04.bundle` to the output folder. Finally it searches every object inside the bundle and fails unless the value occurs 0 times. The working repository is not rewritten.
+`scripts/d04_release_bundle.sh` (Docker must be running):
 
-Rewriting changes the commit IDs of the whole branch, including B's and A's commits, in the delivery copy only. The final integrated release (I05/I07) needs the same clean-up, or B's source `RV-B05.md` should be corrected so the value does not return.
+1. Asks for each value to remove, with hidden input and an empty line to finish: the old B05 test password and the two fixed scratch passwords of earlier D04 versions.
+2. Clones `member-d-d04` into a temporary folder outside the repository and replaces those values with `REDACTED_LOCAL_TEST_PASSWORD` in every file and commit message of that copy. This covers `docs/evidence/RV-B05.md` and old versions of `scripts/d04_scratch.sh`.
+3. In the cleaned copy, runs the unit tests and the three scenarios, so `E-D04-unittest.txt` and the three `E-D04-sql-*.txt` logs record the delivered commit. It checks that each log names that commit and shows 0 rank mismatches, then commits the logs.
+4. Writes `member-d-d04.bundle` to the output folder (default `~/Desktop/D04`, never inside the repository). It then searches every object and the full history of the bundle for the removed values and for the local scratch passwords, and fails unless all counts are 0.
+
+The working repository is not rewritten. Cleaning changes the commit IDs of the whole branch, including B's and A's commits, in the delivery copy only. The final integrated release (I05/I07) needs the same clean-up, or B's source `RV-B05.md` should be corrected so the value does not return.
 
 ## 6. Notes for review (B06 / C01 / C05 / D02)
 
