@@ -24,8 +24,9 @@ with distinct local values. The collector and dashboard can use those writer
 and reader passwords directly. Keep the actual environment file local.
 
 ```bash
-sudo env SWM_INSTANCE=swm-i01 SWM_DASHBOARD_PORT=18501 \
-  bash scripts/start-local.sh --collect-once
+sudo -v
+sudo -n env SWM_INSTANCE=swm-i01 SWM_DASHBOARD_PORT=18501 \
+  bash scripts/start-local.sh --collect-once </dev/null
 ```
 
 Open <http://127.0.0.1:18501>. The launcher initializes PostgreSQL 17, registers
@@ -47,6 +48,37 @@ sudo env SWM_INSTANCE=swm-i01 bash scripts/stop-local.sh
 ```
 
 The PostgreSQL volume and local artifacts are retained for replay and review.
+
+## Run the I01 fixture tests
+
+The app image uses Python 3.12 and the pinned `requirements.lock.txt`.
+Archive the committed checkout for testing so the container can read the
+reference samples as well as `tests/`.
+
+```bash
+(
+  set -euo pipefail
+  sudo -v
+  sudo -n docker build --tag swm-i01-app:a05 \
+    --build-arg "SWM_CODE_REVISION=$(git rev-parse HEAD)" .
+
+  i01_fixture_source="$(mktemp -d)"
+  git archive HEAD | tar -x -C "$i01_fixture_source"
+
+  sudo -n docker run --rm --user "$(id -u):$(id -g)" \
+    --mount "type=bind,src=$i01_fixture_source,dst=/app,readonly" \
+    swm-i01-app:a05 bash -c '
+      python -m pip install --quiet --disable-pip-version-check \
+        --target /tmp/i01-pytest pytest &&
+      PYTHONPATH=/tmp/i01-pytest:/app/src \
+        python -m pytest -q -p no:cacheprovider tests
+    '
+)
+```
+
+Database tests with explicit opt-in are skipped in this fixture run.
+See [I01 integration issues](docs/I01-integration-issues.md) for the
+observed results and resolutions.
 
 ## Share the baseline
 
