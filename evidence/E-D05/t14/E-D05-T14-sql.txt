@@ -1,0 +1,137 @@
+E-D05 T14 SQL evidence - reader account, isolated synthetic DB, same run as the screen
+ current_database | current_user 
+------------------+--------------
+ swm              | swm_reader
+(1 row)
+
+ run_id |   kind    | is_test |  status   |     reference_hour     |      published_at      |              code_revision               | expected_cells | accepted_cells | rejected_cells | request_count 
+--------+-----------+---------+-----------+------------------------+------------------------+------------------------------------------+----------------+----------------+----------------+---------------
+      1 | bootstrap | f       | published | 2026-01-01 00:00:00+00 | 2025-12-31 23:50:00+00 | 18ed36b1fee32bcd860a074de74f69d29b7e1c49 |              0 |              0 |              0 | 
+      2 | forecast  | f       | published | 2026-01-01 00:00:00+00 | 2026-01-01 00:05:00+00 | 18ed36b1fee32bcd860a074de74f69d29b7e1c49 |            576 |            576 |              0 | 5
+(2 rows)
+
+ run_id | city_id | variable_id |        valid_at        | value | unit |                                    raw_path                                     |                            raw_sha256                            |       json_pointer       
+--------+---------+-------------+------------------------+-------+------+---------------------------------------------------------------------------------+------------------------------------------------------------------+--------------------------
+      2 |  104515 |           1 | 2026-01-01 00:00:00+00 |    30 | °C   | raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin | f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86 | /hourly/temperature_2m/0
+(1 row)
+
+ run_id |        valid_at        | value |       json_pointer       
+--------+------------------------+-------+--------------------------
+      2 | 2026-01-01 00:00:00+00 |    30 | /hourly/temperature_2m/0
+      2 | 2026-01-01 01:00:00+00 |    31 | /hourly/temperature_2m/1
+      2 | 2026-01-01 02:00:00+00 |    32 | /hourly/temperature_2m/2
+(3 rows)
+
+ run_id | city_id | variable_id |        valid_at        | value | moving_avg_3h | moving_avg_coverage 
+--------+---------+-------------+------------------------+-------+---------------+---------------------
+      2 |  104515 |           1 | 2026-01-01 02:00:00+00 |    32 |            31 |                   3
+(1 row)
+
+                                                   forecast_manifest                                                   
+-----------------------------------------------------------------------------------------------------------------------
+ {                                                                                                                    +
+     "kind": "forecast",                                                                                              +
+     "cities": [                                                                                                      +
+         {                                                                                                            +
+             "city_id": 104515,                                                                                       +
+             "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",           +
+             "city_name": "Makkah",                                                                                   +
+             "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",                        +
+             "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",+
+             "accepted_cells": 144,                                                                                   +
+             "expected_cells": 144,                                                                                   +
+             "rejected_cells": 0,                                                                                     +
+             "retrieved_at_utc": "2026-01-01T00:05:00+00:00",                                                         +
+             "returned_coordinates": {                                                                                +
+                 "latitude": 21.01,                                                                                   +
+                 "longitude": 39.01                                                                                   +
+             },                                                                                                       +
+             "requested_coordinates": {                                                                               +
+                 "latitude": 21.0,                                                                                    +
+                 "longitude": 39.0                                                                                    +
+             },                                                                                                       +
+             "attempt_metadata_paths": [                                                                              +
+                 "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json"              +
+             ]                                                                                                        +
+         },                                                                                                           +
+         {                                                                                                            +
+             "city_id": 105343,                                                                                       +
+             "raw_path": "raw/source=forecast/city=105343/date=2026-01-01/run_id=2/attempt=2/response.bin",           +
+             "city_name": "Jeddah",                                                                                   +
+             "raw_sha256": "8a3d284c3353d2a4ec60ad21cc0522c1586c81ef73d09a1f72fcf2a671adea7a",                        +
+             "metadata_path": "raw/source=forecast/city=105343/date=2026-01-01/run_id=2/attempt=2/response-meta.json",+
+             "accepted_cells": 144,                                                                                   +
+             "expected_cells": 144,                                                                                   +
+             "rejected_cells": 0,                                                                                     +
+             "retrieved_at_utc": "2026-01-01T00:05:00+00:00",                                                         +
+             "returned_coordinates": {                                                                                +
+                 "latitude": 22.01,                                                                                   +
+                 "longitude": 40.01                                                                                   +
+             },                                                                                                       +
+             "requested_coordinates": {                                                                               +
+                 "latitude": 22.0,                                                                                    +
+                 "longitude": 40.0                                                                                    +
+             },                                                                                                       +
+             "attempt_metadata_paths": [                                                                              +
+                 "raw/source=forecast/city=105343/date=2026-01-01/run_id=2/attempt=1/response-meta.json",             +
+                 "raw/source=forecast/city=105343/date=2026-01-01/run_id=2/attempt=2/response-meta.json"              +
+             ]                                                                                                        +
+         },                                                                                                           +
+         {                                                                                                            +
+             "city_id": 108410,                                                                                       +
+             "raw_path": "raw/source=forecast/city=108410/date=2026-01-01/run_id=2/attempt=1/response.bin",           +
+             "city_name": "Riyadh",                                                                                   +
+             "raw_sha256": "769c8c5fe5b5bb377b25835eef0114de54b89a574e768fcd9ac49c3f84878c5a",                        +
+             "metadata_path": "raw/source=forecast/city=108410/date=2026-01-01/run_id=2/attempt=1/response-meta.json",+
+             "accepted_cells": 144,                                                                                   +
+             "expected_cells": 144,                                                                                   +
+             "rejected_cells": 0,                                                                                     +
+             "retrieved_at_utc": "2026-01-01T00:05:00+00:00",                                                         +
+             "returned_coordinates": {                                                                                +
+                 "latitude": 23.01,                                                                                   +
+                 "longitude": 41.01                                                                                   +
+             },                                                                                                       +
+             "requested_coordinates": {                                                                               +
+                 "latitude": 23.0,                                                                                    +
+                 "longitude": 41.0                                                                                    +
+             },                                                                                                       +
+             "attempt_metadata_paths": [                                                                              +
+                 "raw/source=forecast/city=108410/date=2026-01-01/run_id=2/attempt=1/response-meta.json"              +
+             ]                                                                                                        +
+         },                                                                                                           +
+         {                                                                                                            +
+             "city_id": 110336,                                                                                       +
+             "raw_path": "raw/source=forecast/city=110336/date=2026-01-01/run_id=2/attempt=1/response.bin",           +
+             "city_name": "Dammam",                                                                                   +
+             "raw_sha256": "f0a8920081e810c425b1412bfb81f3817b6e738cb656dce8278551c03c477a2a",                        +
+             "metadata_path": "raw/source=forecast/city=110336/date=2026-01-01/run_id=2/attempt=1/response-meta.json",+
+             "accepted_cells": 144,                                                                                   +
+             "expected_cells": 144,                                                                                   +
+             "rejected_cells": 0,                                                                                     +
+             "retrieved_at_utc": "2026-01-01T00:05:00+00:00",                                                         +
+             "returned_coordinates": {                                                                                +
+                 "latitude": 24.01,                                                                                   +
+                 "longitude": 42.01                                                                                   +
+             },                                                                                                       +
+             "requested_coordinates": {                                                                               +
+                 "latitude": 24.0,                                                                                    +
+                 "longitude": 42.0                                                                                    +
+             },                                                                                                       +
+             "attempt_metadata_paths": [                                                                              +
+                 "raw/source=forecast/city=110336/date=2026-01-01/run_id=2/attempt=1/response-meta.json"              +
+             ]                                                                                                        +
+         }                                                                                                            +
+     ],                                                                                                               +
+     "run_id": 2,                                                                                                     +
+     "status": "published",                                                                                           +
+     "is_test": false,                                                                                                +
+     "quarantine": [                                                                                                  +
+     ],                                                                                                               +
+     "request_count": 5,                                                                                              +
+     "accepted_cells": 576,                                                                                           +
+     "expected_cells": 576,                                                                                           +
+     "reference_hour": "2026-01-01T00:00:00+00:00",                                                                   +
+     "rejected_cells": 0                                                                                              +
+ }
+(1 row)
+
