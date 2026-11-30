@@ -16,7 +16,7 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: --no-deps -r requir
     && python -c "import requests, psycopg, pydantic, streamlit, plotly"
 
 COPY . /app
-RUN mkdir -p /data && chown 1000:1000 /data
+RUN chmod -R a+rX /app && mkdir -p /data && chown 1000:1000 /data
 USER 1000:1000
 
 CMD ["python", "-m", "weather_project.cli", "--help"]

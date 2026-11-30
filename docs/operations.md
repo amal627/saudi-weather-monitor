@@ -90,3 +90,94 @@ publication after recovery. Capture its output in the A06 evidence.
   PYTHONPATH=src python -m pytest -q tests/test_runtime.py -s
 )
 ```
+
+## I03 restart, backup, and restore
+
+The original exercise used the isolated I03 `swm_test` instance on PostgreSQL 17.
+The input was the synthetic `demo-invalid --target test` fixture. It stored 576
+weather rows. The latest publication accepted 575 cells and quarantined one.
+See `E-I03/T11-setup.txt` in the I03 handoff and `E-I03/T11-demo.json`.
+
+### Capture and restart the source
+
+Use Ubuntu or WSL. Set `work` to the absolute path of the isolated I03
+workspace. Run these commands from the extracted package directory after the
+synthetic data is loaded in that workspace.
+
+```bash
+set -euo pipefail
+package="$(pwd -P)"
+work=/path/to/the/i03-workspace
+instance="$(cat "$work/I03-instance.txt")"
+[[ "$instance" == swm-i03-* ]]
+db="$instance-db"
+sudo -v
+
+snapshot() {
+  sudo docker exec -i "$db" sh -c '
+    export PGPASSWORD="$POSTGRES_PASSWORD"
+    exec psql -XqAt -h 127.0.0.1 -U "$POSTGRES_USER" -d swm_test -v ON_ERROR_STOP=1
+  ' < "$package/T11-snapshot.sql"
+}
+
+artifact_snapshot() (
+  cd "$work/artifacts/test"
+  find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum
+)
+
+snapshot > "$work/restart-before.txt"
+artifact_snapshot > "$work/restart-before.sha256"
+sudo docker stop "$db"
+sudo docker start "$db"
+for attempt in {1..30}; do
+  if sudo docker exec "$db" pg_isready -q -h 127.0.0.1 -d swm_test; then
+    break
+  fi
+  sleep 1
+done
+sudo docker exec "$db" pg_isready -h 127.0.0.1 -d swm_test
+snapshot | diff -u "$work/restart-before.txt" -
+artifact_snapshot | diff -u "$work/restart-before.sha256" -
+```
+
+Stopping and starting the same named container reuses its PostgreSQL volume.
+The recorded run compared the volume name, latest publication, four table
+counts and hashes, and the SHA-256 list for 42 files. See `E-I03/T11-restart.txt` in the I03 handoff.
+
+### Create and verify the backup
+
+Use the same shell and the same isolated source. The collector should be idle.
+Save the PostgreSQL custom-format dump and artifact archive together with
+their source snapshot and checksum list.
+
+```bash
+umask 077
+backup="$(mktemp -d "$work/T11-backup.XXXXXX")"
+snapshot > "$backup/source-db.txt"
+artifact_snapshot > "$backup/source-artifacts.sha256"
+sudo docker exec "$db" sh -c '
+  export PGPASSWORD="$POSTGRES_PASSWORD"
+  exec pg_dump --format=custom --no-owner --no-privileges \
+    -h 127.0.0.1 -U "$POSTGRES_USER" -d swm_test
+' > "$backup/swm_test.dump"
+tar -C "$work/artifacts" -cf "$backup/artifacts-test.tar" test
+snapshot | diff -u "$backup/source-db.txt" -
+artifact_snapshot | diff -u "$backup/source-artifacts.sha256" -
+(
+  cd "$backup"
+  sha256sum swm_test.dump artifacts-test.tar source-db.txt source-artifacts.sha256 > SHA256SUMS
+  sha256sum -c SHA256SUMS
+)
+```
+
+The manifest for the supplied backup records the database, tested revision,
+source volume, latest publication, file sizes, and hashes. See `backup/T11-backup-manifest.json` in the I03 handoff.
+
+### Restore and compare independently
+
+Run `bash peer-i03.sh` from the package directory. After the rebuild, it
+validates the packaged backup, creates an empty PostgreSQL 17 `swm_test` in
+a new container with `--network none`, and uses `pg_restore` in one transaction.
+It runs the same read-only SQL snapshot and compares the extracted archive's
+SHA-256 list with the source. Save the peer log and SQL output to verify the
+latest publication and the 42 files. See `T11-snapshot.sql` in the I03 handoff.

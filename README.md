@@ -18,7 +18,7 @@ Ubuntu on WSL 2 and Docker Engine are the verified environment on the primary pr
 ## Run the integrated pipeline locally
 
 Use Ubuntu with Docker Engine, Git, and Bash. Run these commands from a clean
-checkout of the I01 integration branch. For a new checkout, copy
+checkout of the approved integration source. For a new checkout, copy
 `.env.db.example` to `.env.db` and replace the three password placeholders
 with distinct local values. The collector and dashboard can use those writer
 and reader passwords directly. Keep the actual environment file local.
@@ -79,6 +79,14 @@ reference samples as well as `tests/`.
 Database tests with explicit opt-in are skipped in this fixture run.
 See [I01 integration issues](docs/I01-integration-issues.md) for the
 observed results and resolutions.
+
+## Restart, backup, and restore
+
+The I03 exercise verifies persistence after restart and recovery into an
+isolated PostgreSQL 17 test database. The I03 handoff includes the synthetic
+backup, the checksum manifest, the SQL snapshot, and the peer runner.
+The peer runner can be used from macOS with Docker Desktop or Ubuntu/WSL
+with Docker. [I03 operations guide](docs/operations.md#i03-restart-backup-and-restore)
 
 ## Share the baseline
 
