@@ -1,0 +1,12 @@
+E-D05 T06: approved C05 record vs D05 run 3 record
+C05 file: evidence/tests/t06-cli/rejected.jsonl at C05 b524675 | 669 bytes | sha256 c6b1157282af8ed050619f37872e4bc2435e520feecd3c306489da3733730a35
+MATCH  run_id: C05='3'  D05='3'
+MATCH  is_test: C05=True  D05=True
+MATCH  city_id: C05=104515  D05=104515
+MATCH  variable_id: C05=2  D05=2
+MATCH  valid_at_utc: C05='2026-01-01T07:00:00Z'  D05='2026-01-01T07:00:00Z'
+MATCH  raw_value: C05=150  D05=150
+MATCH  error_code: C05='humidity_out_of_range'  D05='humidity_out_of_range'
+MATCH  json_pointer: C05='/hourly/relative_humidity_2m/7'  D05='/hourly/relative_humidity_2m/7'
+MATCH  raw_sha256: C05='723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd'  D05='723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd'
+note   raw_path date folder is the run date: C05=raw/source=forecast/city=104515/date=2026-11-26/run_id=3/attempt=1/response.bin  D05=raw/source=forecast/city=104515/date=2026-11-30/run_id=3/attempt=1/response.bin
