@@ -1,7 +1,7 @@
 E-D05 unified test log
-Tested commit: 1075d9fd6f03a1e6d484d83fcdc6675908d0c297 (d05-quality-trace)
+Tested commit: be5afcc0cfb56b1643e86d8ef04793003e9d1ed5 (d05-release, base D04 0deda7f + B07 e421016)
 Working tree clean: yes
-Run at: 2026-11-30T00:43:24Z | Python 3.9.6
+Run at: 2026-11-30T00:53:34Z | Python 3.9.6
 
 $ PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py tests/test_dashboard_snapshot.py
 ============================= test session starts ==============================
@@ -51,7 +51,7 @@ tests/test_dashboard_snapshot.py::test_t17_refuses_wrong_database_before_insert 
 tests/test_dashboard_snapshot.py::test_t17_fails_when_reader_has_insert_privilege PASSED [ 97%]
 tests/test_dashboard_snapshot.py::test_dashboard_reads_newly_published_run_on_next_snapshot PASSED [100%]
 
-============================== 41 passed in 0.69s ==============================
+============================== 41 passed in 0.95s ==============================
 exit code: 0
 
 $ PYTHONPATH=src python scripts/d05_t18_live_check.py ~/swm-d05-artifacts ~/swm-c05-artifacts/test
