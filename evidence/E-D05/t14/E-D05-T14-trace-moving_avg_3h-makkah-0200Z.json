@@ -1,0 +1,640 @@
+{
+  "schema": "swm.d05.trace.v2",
+  "kind": "derived:v_hourly_analytics.moving_avg_3h",
+  "run": {
+    "run_id": 2,
+    "kind": "forecast",
+    "is_test": false,
+    "status": "published",
+    "reference_hour": "2026-01-01T00:00:00Z",
+    "started_at": "2026-01-01T00:00:00Z",
+    "finished_at": "2026-01-01T00:05:00Z",
+    "published_at": "2026-01-01T00:05:00Z",
+    "expected_cells": 576,
+    "accepted_cells": 576,
+    "rejected_cells": 0,
+    "inserted_cells": 576,
+    "changed_cells": 0,
+    "unchanged_cells": 0
+  },
+  "key": {
+    "city_id": 104515,
+    "variable_id": 1,
+    "valid_at_utc": "2026-01-01T02:00:00Z"
+  },
+  "window": {
+    "from_utc": "2026-01-01T00:00:00Z",
+    "to_utc": "2026-01-01T02:00:00Z",
+    "required_cells": 3
+  },
+  "expected_keys": [
+    "2026-01-01T00:00:00Z",
+    "2026-01-01T01:00:00Z",
+    "2026-01-01T02:00:00Z"
+  ],
+  "missing_keys": [],
+  "formula": "AVG(value) over t-2h..t; NULL unless 3 cells",
+  "inputs": [
+    {
+      "valid_at_utc": "2026-01-01T00:00:00Z",
+      "value": 30.0,
+      "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "json_pointer": "/hourly/temperature_2m/0",
+      "sha256_ok": true,
+      "status": "verified"
+    },
+    {
+      "valid_at_utc": "2026-01-01T01:00:00Z",
+      "value": 31.0,
+      "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "json_pointer": "/hourly/temperature_2m/1",
+      "sha256_ok": true,
+      "status": "verified"
+    },
+    {
+      "valid_at_utc": "2026-01-01T02:00:00Z",
+      "value": 32.0,
+      "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "json_pointer": "/hourly/temperature_2m/2",
+      "sha256_ok": true,
+      "status": "verified"
+    }
+  ],
+  "checks": [
+    {
+      "check": "every input cell verified against raw",
+      "ok": true,
+      "expected": "verified",
+      "observed": "verified",
+      "note": null
+    },
+    {
+      "check": "moving_avg_coverage = cells found",
+      "ok": true,
+      "expected": 3,
+      "observed": 3,
+      "note": null
+    },
+    {
+      "check": "view = recomputed mean",
+      "ok": true,
+      "expected": 31.0,
+      "observed": 31.0,
+      "note": null
+    },
+    {
+      "check": "B07 mapping docs/column-lineage.json -> v_hourly_analytics.moving_avg_3h",
+      "ok": true,
+      "expected": "mapping",
+      "observed": "present",
+      "note": null
+    },
+    {
+      "check": "live SQL definition of v_hourly_analytics",
+      "ok": true,
+      "expected": "pg_get_viewdef",
+      "observed": "present",
+      "note": null
+    },
+    {
+      "check": "B07 lineage.trace_hourly_metric('moving_avg_3h') (same run and key)",
+      "ok": true,
+      "expected": "PASS",
+      "observed": "PASS",
+      "note": null
+    }
+  ],
+  "count": 3,
+  "recomputed": 31.0,
+  "view_value": 31.0,
+  "view_coverage": 3,
+  "sql": {
+    "lineage_mapping": {
+      "source": "v_weather_enriched: value, valid_at",
+      "unit": "°C or %",
+      "transformation": "AVG(value) over t-2h through t; require 3 cells",
+      "business_key": [
+        "run_id",
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "view": "v_hourly_analytics",
+      "sql_file": "sql/003_views.sql"
+    },
+    "upstream_mapping": {
+      "source": "/hourly/{source_key}/{index}",
+      "unit": "°C or %",
+      "transformation": "Validate numeric type and finite value; require humidity in [0,100]; convert to float without explicit rounding",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "view_definition": " WITH hourly AS (\n         SELECT e.city_id,\n            e.city_name,\n            e.admin_region,\n            e.variable_id,\n            e.variable_name,\n            e.valid_at,\n            e.value,\n            e.unit,\n            e.retrieved_at,\n            e.raw_path,\n            e.raw_sha256,\n            e.json_pointer,\n            e.first_seen_run_id,\n            e.last_seen_run_id,\n            e.last_changed_run_id,\n            e.first_seen_at,\n            e.last_seen_at,\n            e.last_changed_at,\n            e.city_timezone,\n            e.run_id,\n            e.reference_hour,\n            e.geo_run_id,\n            e.geo_retrieved_at,\n            e.geo_raw_path,\n            e.geo_raw_sha256,\n            avg(e.value) OVER rolling_window AS rolling_average,\n            count(*) OVER rolling_window AS rolling_count,\n            lag(e.value) OVER hourly_window AS previous_value,\n            lag(e.valid_at) OVER hourly_window AS previous_hour\n           FROM v_weather_enriched e\n          WINDOW hourly_window AS (PARTITION BY e.city_id, e.variable_id ORDER BY e.valid_at), rolling_window AS (PARTITION BY e.city_id, e.variable_id ORDER BY e.valid_at RANGE BETWEEN '02:00:00'::interval PRECEDING AND CURRENT ROW)\n        ), ranked AS (\n         SELECT h.city_id,\n            h.city_name,\n            h.admin_region,\n            h.variable_id,\n            h.variable_name,\n            h.valid_at,\n            h.value,\n            h.unit,\n            h.retrieved_at,\n            h.raw_path,\n            h.raw_sha256,\n            h.json_pointer,\n            h.first_seen_run_id,\n            h.last_seen_run_id,\n            h.last_changed_run_id,\n            h.first_seen_at,\n            h.last_seen_at,\n            h.last_changed_at,\n            h.city_timezone,\n            h.run_id,\n            h.reference_hour,\n            h.geo_run_id,\n            h.geo_retrieved_at,\n            h.geo_raw_path,\n            h.geo_raw_sha256,\n            h.rolling_average,\n            h.rolling_count,\n            h.previous_value,\n            h.previous_hour,\n            count(*) OVER (PARTITION BY h.variable_id, h.valid_at) AS cities_with_value,\n            dense_rank() OVER (PARTITION BY h.variable_id, h.valid_at ORDER BY h.value DESC) AS calculated_rank\n           FROM hourly h\n        )\n SELECT city_id,\n    city_name,\n    variable_id,\n    variable_name,\n    valid_at,\n    value,\n    unit,\n        CASE\n            WHEN rolling_count = 3 THEN rolling_average\n            ELSE NULL::double precision\n        END AS moving_avg_3h,\n        CASE\n            WHEN previous_hour = (valid_at - '01:00:00'::interval) THEN value - previous_value\n            ELSE NULL::double precision\n        END AS hourly_change,\n        CASE\n            WHEN cities_with_value = 4 THEN calculated_rank\n            ELSE NULL::bigint\n        END AS city_rank,\n    rolling_count AS moving_avg_coverage,\n    cities_with_value AS ranking_coverage,\n    cities_with_value = 4 AS ranking_complete,\n    run_id,\n    reference_hour\n   FROM ranked;",
+    "live_filter": "weather_values.last_seen_run_id = selected run_id (same REPEATABLE READ snapshot)"
+  },
+  "status": "verified",
+  "ok": true,
+  "b07_trace": {
+    "trace_type": "hourly_aggregate",
+    "metric": "moving_avg_3h",
+    "run_id": 2,
+    "reference_hour": "2026-01-01T00:00:00+00:00",
+    "city_id": 104515,
+    "variable_id": 1,
+    "valid_at": "2026-01-01T02:00:00+00:00",
+    "value": 31.0,
+    "unit": "°C",
+    "formula": "AVG(value) over elapsed hours [t-2h,t]; requires 3 cells",
+    "sql_file": "sql/003_views.sql",
+    "sql_view": "v_hourly_analytics",
+    "window": {
+      "start_utc": "2026-01-01T00:00:00+00:00",
+      "end_utc": "2026-01-01T02:00:00+00:00",
+      "inclusive": true
+    },
+    "coverage": {
+      "expected_cells": 3,
+      "available_cells": 3,
+      "missing_cells": 0,
+      "ratio": 1.0,
+      "complete": true
+    },
+    "contributing_cells": [
+      {
+        "trace_type": "forecast_cell",
+        "business_key": {
+          "city_id": 104515,
+          "variable_id": 1,
+          "valid_at": "2026-01-01T00:00:00+00:00"
+        },
+        "run_id": 2,
+        "reference_hour": "2026-01-01T00:00:00+00:00",
+        "displayed_value": 30.0,
+        "unit": "°C",
+        "source_field": "temperature_2m",
+        "timestamp_pointer": "/hourly/time/0",
+        "unit_pointer": "/hourly_units/temperature_2m",
+        "transformation": {
+          "python": "quality.flatten_cells and ValueCell",
+          "numeric_conversion": "float",
+          "time_conversion": "Unix timestamp to UTC",
+          "sql_file": "sql/003_views.sql",
+          "view": "v_weather_enriched",
+          "sql_filter": "last_seen_run_id = selected run_id"
+        },
+        "forecast_source": {
+          "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+          "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "computed_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "hash_verified": true,
+          "json_pointer": "/hourly/temperature_2m/0",
+          "raw_value": 30,
+          "request_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/request.json",
+          "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",
+          "request": {
+            "method": "GET",
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "2",
+            "attempt": 1,
+            "is_test": false,
+            "finished_at_utc": "2026-01-01T00:05:00+00:00",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.0,
+              "longitude": 39.0,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            }
+          },
+          "response_metadata": {
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+            "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+            "response_status": 200,
+            "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+            "error_type": null,
+            "requested_coordinates": {
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "returned_coordinates": {
+              "latitude": 21.01,
+              "longitude": 39.01
+            }
+          },
+          "manifest_verified": true,
+          "manifest_run_id": 2,
+          "requested_coordinates": {
+            "latitude": 21.0,
+            "longitude": 39.0
+          },
+          "returned_coordinates": {
+            "latitude": 21.01,
+            "longitude": 39.01
+          },
+          "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+          "request_window": {
+            "start_hour": "2026-01-01T00:00",
+            "end_hour": "2026-01-02T23:00",
+            "timezone": "GMT",
+            "hours": 48
+          }
+        },
+        "geographic_lineage": {
+          "trace_type": "geographic_metadata",
+          "city_id": 104515,
+          "geo_run_id": 1,
+          "canonical_city_name": "Makkah",
+          "canonical_name_source": "Bootstrap config_snapshot.cities[].name",
+          "original_config_file": "config/cities.json",
+          "geocoding_query": "Mecca",
+          "bootstrap_manifest_verified": true,
+          "field_pointers": {
+            "city_id": "/results/1/id",
+            "latitude": "/results/1/latitude",
+            "longitude": "/results/1/longitude",
+            "timezone": "/results/1/timezone",
+            "country_code": "/results/1/country_code",
+            "feature_code": "/results/1/feature_code",
+            "admin_region": "/results/1/admin1",
+            "source_record": "/results/1"
+          },
+          "transformation": {
+            "python": "geocoding.select_city",
+            "storage": "city_store.insert_city_reference",
+            "sql_table": "public.cities",
+            "join_key": "city_id"
+          },
+          "geocoding_source": {
+            "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+            "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "computed_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "hash_verified": true,
+            "json_pointer": "/results/1",
+            "raw_value": {
+              "id": 104515,
+              "name": "Makkah",
+              "country_code": "SA",
+              "feature_code": "PPLA",
+              "timezone": "Asia/Riyadh",
+              "admin1": "Synthetic",
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "request_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/request.json",
+            "metadata_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response-meta.json",
+            "request": {
+              "method": "GET",
+              "source": "geocoding",
+              "city": "104515",
+              "run_id": "1",
+              "attempt": 1,
+              "is_test": false,
+              "finished_at_utc": "2025-12-31T23:50:00+00:00",
+              "url": "https://geocoding-api.open-meteo.com/v1/search",
+              "params": {
+                "name": "Mecca",
+                "countryCode": "SA",
+                "count": 20,
+                "language": "en",
+                "format": "json"
+              }
+            },
+            "response_metadata": {
+              "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+              "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+              "response_status": 200,
+              "retrieved_at_utc": "2025-12-31T23:50:00+00:00",
+              "error_type": null
+            },
+            "retrieved_at_utc": "2025-12-31T23:50:00+00:00"
+          }
+        }
+      },
+      {
+        "trace_type": "forecast_cell",
+        "business_key": {
+          "city_id": 104515,
+          "variable_id": 1,
+          "valid_at": "2026-01-01T01:00:00+00:00"
+        },
+        "run_id": 2,
+        "reference_hour": "2026-01-01T00:00:00+00:00",
+        "displayed_value": 31.0,
+        "unit": "°C",
+        "source_field": "temperature_2m",
+        "timestamp_pointer": "/hourly/time/1",
+        "unit_pointer": "/hourly_units/temperature_2m",
+        "transformation": {
+          "python": "quality.flatten_cells and ValueCell",
+          "numeric_conversion": "float",
+          "time_conversion": "Unix timestamp to UTC",
+          "sql_file": "sql/003_views.sql",
+          "view": "v_weather_enriched",
+          "sql_filter": "last_seen_run_id = selected run_id"
+        },
+        "forecast_source": {
+          "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+          "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "computed_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "hash_verified": true,
+          "json_pointer": "/hourly/temperature_2m/1",
+          "raw_value": 31,
+          "request_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/request.json",
+          "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",
+          "request": {
+            "method": "GET",
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "2",
+            "attempt": 1,
+            "is_test": false,
+            "finished_at_utc": "2026-01-01T00:05:00+00:00",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.0,
+              "longitude": 39.0,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            }
+          },
+          "response_metadata": {
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+            "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+            "response_status": 200,
+            "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+            "error_type": null,
+            "requested_coordinates": {
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "returned_coordinates": {
+              "latitude": 21.01,
+              "longitude": 39.01
+            }
+          },
+          "manifest_verified": true,
+          "manifest_run_id": 2,
+          "requested_coordinates": {
+            "latitude": 21.0,
+            "longitude": 39.0
+          },
+          "returned_coordinates": {
+            "latitude": 21.01,
+            "longitude": 39.01
+          },
+          "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+          "request_window": {
+            "start_hour": "2026-01-01T00:00",
+            "end_hour": "2026-01-02T23:00",
+            "timezone": "GMT",
+            "hours": 48
+          }
+        },
+        "geographic_lineage": {
+          "trace_type": "geographic_metadata",
+          "city_id": 104515,
+          "geo_run_id": 1,
+          "canonical_city_name": "Makkah",
+          "canonical_name_source": "Bootstrap config_snapshot.cities[].name",
+          "original_config_file": "config/cities.json",
+          "geocoding_query": "Mecca",
+          "bootstrap_manifest_verified": true,
+          "field_pointers": {
+            "city_id": "/results/1/id",
+            "latitude": "/results/1/latitude",
+            "longitude": "/results/1/longitude",
+            "timezone": "/results/1/timezone",
+            "country_code": "/results/1/country_code",
+            "feature_code": "/results/1/feature_code",
+            "admin_region": "/results/1/admin1",
+            "source_record": "/results/1"
+          },
+          "transformation": {
+            "python": "geocoding.select_city",
+            "storage": "city_store.insert_city_reference",
+            "sql_table": "public.cities",
+            "join_key": "city_id"
+          },
+          "geocoding_source": {
+            "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+            "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "computed_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "hash_verified": true,
+            "json_pointer": "/results/1",
+            "raw_value": {
+              "id": 104515,
+              "name": "Makkah",
+              "country_code": "SA",
+              "feature_code": "PPLA",
+              "timezone": "Asia/Riyadh",
+              "admin1": "Synthetic",
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "request_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/request.json",
+            "metadata_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response-meta.json",
+            "request": {
+              "method": "GET",
+              "source": "geocoding",
+              "city": "104515",
+              "run_id": "1",
+              "attempt": 1,
+              "is_test": false,
+              "finished_at_utc": "2025-12-31T23:50:00+00:00",
+              "url": "https://geocoding-api.open-meteo.com/v1/search",
+              "params": {
+                "name": "Mecca",
+                "countryCode": "SA",
+                "count": 20,
+                "language": "en",
+                "format": "json"
+              }
+            },
+            "response_metadata": {
+              "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+              "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+              "response_status": 200,
+              "retrieved_at_utc": "2025-12-31T23:50:00+00:00",
+              "error_type": null
+            },
+            "retrieved_at_utc": "2025-12-31T23:50:00+00:00"
+          }
+        }
+      },
+      {
+        "trace_type": "forecast_cell",
+        "business_key": {
+          "city_id": 104515,
+          "variable_id": 1,
+          "valid_at": "2026-01-01T02:00:00+00:00"
+        },
+        "run_id": 2,
+        "reference_hour": "2026-01-01T00:00:00+00:00",
+        "displayed_value": 32.0,
+        "unit": "°C",
+        "source_field": "temperature_2m",
+        "timestamp_pointer": "/hourly/time/2",
+        "unit_pointer": "/hourly_units/temperature_2m",
+        "transformation": {
+          "python": "quality.flatten_cells and ValueCell",
+          "numeric_conversion": "float",
+          "time_conversion": "Unix timestamp to UTC",
+          "sql_file": "sql/003_views.sql",
+          "view": "v_weather_enriched",
+          "sql_filter": "last_seen_run_id = selected run_id"
+        },
+        "forecast_source": {
+          "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+          "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "computed_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+          "hash_verified": true,
+          "json_pointer": "/hourly/temperature_2m/2",
+          "raw_value": 32,
+          "request_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/request.json",
+          "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",
+          "request": {
+            "method": "GET",
+            "source": "forecast",
+            "city": "104515",
+            "run_id": "2",
+            "attempt": 1,
+            "is_test": false,
+            "finished_at_utc": "2026-01-01T00:05:00+00:00",
+            "url": "https://api.open-meteo.com/v1/forecast",
+            "params": {
+              "latitude": 21.0,
+              "longitude": 39.0,
+              "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+              "start_hour": "2026-01-01T00:00",
+              "end_hour": "2026-01-02T23:00",
+              "timezone": "GMT",
+              "timeformat": "unixtime",
+              "temperature_unit": "celsius"
+            }
+          },
+          "response_metadata": {
+            "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+            "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+            "response_status": 200,
+            "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+            "error_type": null,
+            "requested_coordinates": {
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "returned_coordinates": {
+              "latitude": 21.01,
+              "longitude": 39.01
+            }
+          },
+          "manifest_verified": true,
+          "manifest_run_id": 2,
+          "requested_coordinates": {
+            "latitude": 21.0,
+            "longitude": 39.0
+          },
+          "returned_coordinates": {
+            "latitude": 21.01,
+            "longitude": 39.01
+          },
+          "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+          "request_window": {
+            "start_hour": "2026-01-01T00:00",
+            "end_hour": "2026-01-02T23:00",
+            "timezone": "GMT",
+            "hours": 48
+          }
+        },
+        "geographic_lineage": {
+          "trace_type": "geographic_metadata",
+          "city_id": 104515,
+          "geo_run_id": 1,
+          "canonical_city_name": "Makkah",
+          "canonical_name_source": "Bootstrap config_snapshot.cities[].name",
+          "original_config_file": "config/cities.json",
+          "geocoding_query": "Mecca",
+          "bootstrap_manifest_verified": true,
+          "field_pointers": {
+            "city_id": "/results/1/id",
+            "latitude": "/results/1/latitude",
+            "longitude": "/results/1/longitude",
+            "timezone": "/results/1/timezone",
+            "country_code": "/results/1/country_code",
+            "feature_code": "/results/1/feature_code",
+            "admin_region": "/results/1/admin1",
+            "source_record": "/results/1"
+          },
+          "transformation": {
+            "python": "geocoding.select_city",
+            "storage": "city_store.insert_city_reference",
+            "sql_table": "public.cities",
+            "join_key": "city_id"
+          },
+          "geocoding_source": {
+            "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+            "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "computed_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+            "hash_verified": true,
+            "json_pointer": "/results/1",
+            "raw_value": {
+              "id": 104515,
+              "name": "Makkah",
+              "country_code": "SA",
+              "feature_code": "PPLA",
+              "timezone": "Asia/Riyadh",
+              "admin1": "Synthetic",
+              "latitude": 21.0,
+              "longitude": 39.0
+            },
+            "request_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/request.json",
+            "metadata_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response-meta.json",
+            "request": {
+              "method": "GET",
+              "source": "geocoding",
+              "city": "104515",
+              "run_id": "1",
+              "attempt": 1,
+              "is_test": false,
+              "finished_at_utc": "2025-12-31T23:50:00+00:00",
+              "url": "https://geocoding-api.open-meteo.com/v1/search",
+              "params": {
+                "name": "Mecca",
+                "countryCode": "SA",
+                "count": 20,
+                "language": "en",
+                "format": "json"
+              }
+            },
+            "response_metadata": {
+              "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+              "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+              "response_status": 200,
+              "retrieved_at_utc": "2025-12-31T23:50:00+00:00",
+              "error_type": null
+            },
+            "retrieved_at_utc": "2025-12-31T23:50:00+00:00"
+          }
+        }
+      }
+    ],
+    "missing_keys": []
+  }
+}

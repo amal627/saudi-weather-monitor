@@ -1,0 +1,718 @@
+{
+  "schema": "swm.d05.trace.v2",
+  "kind": "value_cell",
+  "db_name": "swm",
+  "run_mode": "production",
+  "generated_at_utc": "2026-11-29T23:50:33.167547Z",
+  "key": {
+    "city_id": 104515,
+    "variable_id": 1,
+    "valid_at_utc": "2026-01-01T00:00:00Z"
+  },
+  "job": {
+    "program": "collect_cycle",
+    "code_revision": "18ed36b1fee32bcd860a074de74f69d29b7e1c49",
+    "config_hash": "675bcf0b1e9a636f4603471aa5623e72a2dfdeadb79cc5a6602e80ea224bf862"
+  },
+  "run": {
+    "run_id": 2,
+    "kind": "forecast",
+    "is_test": false,
+    "status": "published",
+    "reference_hour": "2026-01-01T00:00:00Z",
+    "started_at": "2026-01-01T00:00:00Z",
+    "finished_at": "2026-01-01T00:05:00Z",
+    "published_at": "2026-01-01T00:05:00Z",
+    "expected_cells": 576,
+    "accepted_cells": 576,
+    "rejected_cells": 0,
+    "inserted_cells": 576,
+    "changed_cells": 0,
+    "unchanged_cells": 0
+  },
+  "checks": [
+    {
+      "check": "cell belongs to selected run (last_seen_run_id)",
+      "ok": true,
+      "expected": 2,
+      "observed": 2,
+      "note": null
+    },
+    {
+      "check": "sha256(raw bytes) = weather_values.raw_sha256",
+      "ok": true,
+      "expected": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "observed": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "note": null
+    },
+    {
+      "check": "pointer shape /hourly/<source_key>/<index>",
+      "ok": true,
+      "expected": "/hourly/<key>/<i>",
+      "observed": "/hourly/temperature_2m/0",
+      "note": null
+    },
+    {
+      "check": "pointer field = weather_variables.source_key",
+      "ok": true,
+      "expected": "temperature_2m",
+      "observed": "temperature_2m",
+      "note": null
+    },
+    {
+      "check": "raw value is int/float (not bool/string/null)",
+      "ok": true,
+      "expected": "number",
+      "observed": "int",
+      "note": null
+    },
+    {
+      "check": "float(raw value) = DB value (no rounding)",
+      "ok": true,
+      "expected": 30.0,
+      "observed": 30,
+      "note": null
+    },
+    {
+      "check": "raw /hourly/time/0 (unixtime) = valid_at",
+      "ok": true,
+      "expected": 1767225600,
+      "observed": 1767225600,
+      "note": null
+    },
+    {
+      "check": "raw /hourly_units/temperature_2m = weather_values.unit",
+      "ok": true,
+      "expected": "°C",
+      "observed": "°C",
+      "note": null
+    },
+    {
+      "check": "index = hours since run.reference_hour (0..47)",
+      "ok": true,
+      "expected": 0,
+      "observed": 0,
+      "note": null
+    },
+    {
+      "check": "attempt response-meta raw_sha256 = raw bytes",
+      "ok": true,
+      "expected": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "observed": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "note": null
+    },
+    {
+      "check": "manifest city entry raw_sha256 = raw bytes",
+      "ok": true,
+      "expected": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "observed": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "note": null
+    },
+    {
+      "check": "manifest returned_coordinates = raw /latitude,/longitude",
+      "ok": true,
+      "expected": [
+        21.01,
+        39.01
+      ],
+      "observed": [
+        21.01,
+        39.01
+      ],
+      "note": null
+    },
+    {
+      "check": "request params lat/lon = manifest requested_coordinates",
+      "ok": true,
+      "expected": [
+        21.0,
+        39.0
+      ],
+      "observed": [
+        21.0,
+        39.0
+      ],
+      "note": null
+    },
+    {
+      "check": "request start_hour matches reference_hour window",
+      "ok": true,
+      "expected": "2026-01-01T00:00",
+      "observed": "2026-01-01T00:00",
+      "note": null
+    },
+    {
+      "check": "request end_hour matches reference_hour window",
+      "ok": true,
+      "expected": "2026-01-02T23:00",
+      "observed": "2026-01-02T23:00",
+      "note": null
+    },
+    {
+      "check": "request hourly includes this variable",
+      "ok": true,
+      "expected": "temperature_2m",
+      "observed": "temperature_2m,relative_humidity_2m,apparent_temperature",
+      "note": null
+    },
+    {
+      "check": "requested coordinates = cities reference (not grid)",
+      "ok": true,
+      "expected": [
+        21.0,
+        39.0
+      ],
+      "observed": [
+        21.0,
+        39.0
+      ],
+      "note": null
+    },
+    {
+      "check": "geo: geo run is a published bootstrap",
+      "ok": true,
+      "expected": "bootstrap/published",
+      "observed": "bootstrap/published",
+      "note": null
+    },
+    {
+      "check": "geo: one bootstrap manifest entry for this city",
+      "ok": true,
+      "expected": 1,
+      "observed": 1,
+      "note": null
+    },
+    {
+      "check": "geo: manifest raw_path/sha256 = cities.geo_raw_path/geo_raw_sha256",
+      "ok": true,
+      "expected": [
+        "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+        "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d"
+      ],
+      "observed": [
+        "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+        "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d"
+      ],
+      "note": null
+    },
+    {
+      "check": "geo: sha256(geocoding bytes) = cities.geo_raw_sha256",
+      "ok": true,
+      "expected": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+      "observed": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+      "note": null
+    },
+    {
+      "check": "geo: raw /results/1/id = cities.city_id",
+      "ok": true,
+      "expected": 104515,
+      "observed": 104515,
+      "note": null
+    },
+    {
+      "check": "geo: cities.country_code = raw /results/1/country_code",
+      "ok": true,
+      "expected": "SA",
+      "observed": "SA",
+      "note": null
+    },
+    {
+      "check": "geo: cities.feature_code = raw /results/1/feature_code",
+      "ok": true,
+      "expected": "PPLA",
+      "observed": "PPLA",
+      "note": null
+    },
+    {
+      "check": "geo: cities.timezone = raw /results/1/timezone",
+      "ok": true,
+      "expected": "Asia/Riyadh",
+      "observed": "Asia/Riyadh",
+      "note": null
+    },
+    {
+      "check": "geo: cities.latitude = raw /results/1/latitude",
+      "ok": true,
+      "expected": 21.0,
+      "observed": 21.0,
+      "note": null
+    },
+    {
+      "check": "geo: cities.longitude = raw /results/1/longitude",
+      "ok": true,
+      "expected": 39.0,
+      "observed": 39.0,
+      "note": null
+    },
+    {
+      "check": "geo: cities.admin_region = raw /results/1/admin1 (may be missing)",
+      "ok": true,
+      "expected": "Synthetic",
+      "observed": "Synthetic",
+      "note": null
+    },
+    {
+      "check": "geo: cities.source_record = raw /results/1",
+      "ok": true,
+      "expected": "selected raw object",
+      "observed": "equal",
+      "note": null
+    },
+    {
+      "check": "geo: populated place, not airport (PPL*)",
+      "ok": true,
+      "expected": "PPL*",
+      "observed": "PPLA",
+      "note": null
+    },
+    {
+      "check": "SQL: v_weather_enriched.run_id = source row",
+      "ok": true,
+      "expected": 2,
+      "observed": 2,
+      "note": null
+    },
+    {
+      "check": "SQL: v_weather_enriched.value = source row",
+      "ok": true,
+      "expected": 30.0,
+      "observed": 30.0,
+      "note": null
+    },
+    {
+      "check": "SQL: v_weather_enriched.raw_path = source row",
+      "ok": true,
+      "expected": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "observed": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "note": null
+    },
+    {
+      "check": "SQL: v_weather_enriched.raw_sha256 = source row",
+      "ok": true,
+      "expected": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "observed": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "note": null
+    },
+    {
+      "check": "SQL: v_weather_enriched.json_pointer = source row",
+      "ok": true,
+      "expected": "/hourly/temperature_2m/0",
+      "observed": "/hourly/temperature_2m/0",
+      "note": null
+    },
+    {
+      "check": "B07 mapping docs/column-lineage.json -> v_weather_enriched.value",
+      "ok": true,
+      "expected": "mapping",
+      "observed": "present",
+      "note": null
+    },
+    {
+      "check": "live SQL definition of v_weather_enriched",
+      "ok": true,
+      "expected": "pg_get_viewdef",
+      "observed": "present",
+      "note": null
+    },
+    {
+      "check": "B07 lineage.trace_cell (same run and key)",
+      "ok": true,
+      "expected": "PASS",
+      "observed": "PASS",
+      "note": null
+    }
+  ],
+  "cell": {
+    "city_id": 104515,
+    "variable_id": 1,
+    "valid_at": "2026-01-01T00:00:00Z",
+    "value": 30.0,
+    "unit": "°C",
+    "retrieved_at": "2026-01-01T00:05:00Z",
+    "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+    "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+    "json_pointer": "/hourly/temperature_2m/0",
+    "first_seen_run_id": 2,
+    "last_seen_run_id": 2,
+    "last_changed_run_id": 2,
+    "first_seen_at": "2026-01-01T00:05:00Z",
+    "last_seen_at": "2026-01-01T00:05:00Z",
+    "last_changed_at": "2026-01-01T00:05:00Z",
+    "source_key": "temperature_2m"
+  },
+  "dataset": {
+    "source": "open-meteo forecast",
+    "retrieved_at_utc": "2026-01-01T00:05:00Z",
+    "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+    "raw_sha256_db": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+    "json_pointer": "/hourly/temperature_2m/0",
+    "raw_sha256_recomputed": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+    "raw_value": 30,
+    "time_pointer": "/hourly/time/0",
+    "returned_coordinates": {
+      "latitude": 21.01,
+      "longitude": 39.01,
+      "source": "raw /latitude, /longitude"
+    },
+    "attempt": {
+      "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",
+      "response_status": 200,
+      "retrieved_at_utc": "2026-01-01T00:05:00+00:00"
+    },
+    "request": {
+      "source": "request.json of manifest attempt",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "attempt": 1,
+      "params": {
+        "latitude": 21.0,
+        "longitude": 39.0,
+        "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+        "start_hour": "2026-01-01T00:00",
+        "end_hour": "2026-01-02T23:00",
+        "timezone": "GMT",
+        "timeformat": "unixtime",
+        "temperature_unit": "celsius"
+      }
+    },
+    "requested_coordinates": {
+      "latitude": 21.0,
+      "longitude": 39.0,
+      "source": "request.json of manifest attempt /params"
+    },
+    "grid_distance_km": 1.521
+  },
+  "geo_enrichment": {
+    "geo_run_id": 1,
+    "geo_raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+    "geo_retrieved_at_utc": "2025-12-31T23:50:00Z",
+    "selected": {
+      "json_pointer": "/results/1",
+      "id": 104515,
+      "name": "Makkah",
+      "country_code": "SA",
+      "feature_code": "PPLA",
+      "admin1": "Synthetic",
+      "timezone": "Asia/Riyadh",
+      "latitude": 21.0,
+      "longitude": 39.0
+    },
+    "checks": [
+      {
+        "check": "geo run is a published bootstrap",
+        "ok": true,
+        "expected": "bootstrap/published",
+        "observed": "bootstrap/published",
+        "note": null
+      },
+      {
+        "check": "one bootstrap manifest entry for this city",
+        "ok": true,
+        "expected": 1,
+        "observed": 1,
+        "note": null
+      },
+      {
+        "check": "manifest raw_path/sha256 = cities.geo_raw_path/geo_raw_sha256",
+        "ok": true,
+        "expected": [
+          "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+          "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d"
+        ],
+        "observed": [
+          "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+          "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d"
+        ],
+        "note": null
+      },
+      {
+        "check": "sha256(geocoding bytes) = cities.geo_raw_sha256",
+        "ok": true,
+        "expected": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+        "observed": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+        "note": null
+      },
+      {
+        "check": "raw /results/1/id = cities.city_id",
+        "ok": true,
+        "expected": 104515,
+        "observed": 104515,
+        "note": null
+      },
+      {
+        "check": "cities.country_code = raw /results/1/country_code",
+        "ok": true,
+        "expected": "SA",
+        "observed": "SA",
+        "note": null
+      },
+      {
+        "check": "cities.feature_code = raw /results/1/feature_code",
+        "ok": true,
+        "expected": "PPLA",
+        "observed": "PPLA",
+        "note": null
+      },
+      {
+        "check": "cities.timezone = raw /results/1/timezone",
+        "ok": true,
+        "expected": "Asia/Riyadh",
+        "observed": "Asia/Riyadh",
+        "note": null
+      },
+      {
+        "check": "cities.latitude = raw /results/1/latitude",
+        "ok": true,
+        "expected": 21.0,
+        "observed": 21.0,
+        "note": null
+      },
+      {
+        "check": "cities.longitude = raw /results/1/longitude",
+        "ok": true,
+        "expected": 39.0,
+        "observed": 39.0,
+        "note": null
+      },
+      {
+        "check": "cities.admin_region = raw /results/1/admin1 (may be missing)",
+        "ok": true,
+        "expected": "Synthetic",
+        "observed": "Synthetic",
+        "note": null
+      },
+      {
+        "check": "cities.source_record = raw /results/1",
+        "ok": true,
+        "expected": "selected raw object",
+        "observed": "equal",
+        "note": null
+      },
+      {
+        "check": "populated place, not airport (PPL*)",
+        "ok": true,
+        "expected": "PPL*",
+        "observed": "PPLA",
+        "note": null
+      }
+    ],
+    "geo_run": {
+      "run_id": 1,
+      "kind": "bootstrap",
+      "status": "published",
+      "is_test": false,
+      "published_at": "2025-12-31T23:50:00Z"
+    },
+    "other_candidates": [
+      {
+        "json_pointer": "/results/0",
+        "id": 104515,
+        "name": "Makkah",
+        "feature_code": "AIRP"
+      }
+    ]
+  },
+  "sql_evidence": {
+    "query": "SELECT run_id, value, raw_path, raw_sha256, json_pointer FROM public.v_weather_enriched WHERE city_id = 104515 AND variable_id = 1 AND valid_at = '2026-01-01T00:00:00Z'",
+    "row": {
+      "run_id": 2,
+      "city_id": 104515,
+      "variable_id": 1,
+      "valid_at": "2026-01-01T00:00:00Z",
+      "value": 30.0,
+      "unit": "°C",
+      "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "json_pointer": "/hourly/temperature_2m/0"
+    }
+  },
+  "sql": {
+    "lineage_mapping": {
+      "source": "weather_values.value",
+      "unit": "°C or %",
+      "transformation": "Select or alias source column",
+      "business_key": [
+        "run_id",
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "view": "v_weather_enriched",
+      "sql_file": "sql/003_views.sql"
+    },
+    "upstream_mapping": {
+      "source": "/hourly/{source_key}/{index}",
+      "unit": "°C or %",
+      "transformation": "Validate numeric type and finite value; require humidity in [0,100]; convert to float without explicit rounding",
+      "business_key": [
+        "city_id",
+        "variable_id",
+        "valid_at"
+      ],
+      "views": [
+        "v_weather_enriched",
+        "v_hourly_analytics",
+        "v_city_summary",
+        "v_daily_analytics"
+      ]
+    },
+    "view_definition": " WITH latest_run AS (\n         SELECT ingestion_runs.run_id,\n            ingestion_runs.reference_hour\n           FROM ingestion_runs\n          WHERE ingestion_runs.kind::text = 'forecast'::text AND ingestion_runs.is_test = false AND (ingestion_runs.status::text = ANY (ARRAY['published'::character varying, 'published_with_quarantine'::character varying]::text[])) AND ingestion_runs.published_at IS NOT NULL\n          ORDER BY ingestion_runs.published_at DESC, ingestion_runs.run_id DESC\n         LIMIT 1\n        )\n SELECT w.city_id,\n    c.name AS city_name,\n    c.admin_region,\n    w.variable_id,\n    v.source_key AS variable_name,\n    w.valid_at,\n    w.value,\n    w.unit,\n    w.retrieved_at,\n    w.raw_path,\n    w.raw_sha256,\n    w.json_pointer,\n    w.first_seen_run_id,\n    w.last_seen_run_id,\n    w.last_changed_run_id,\n    w.first_seen_at,\n    w.last_seen_at,\n    w.last_changed_at,\n    c.timezone AS city_timezone,\n    r.run_id,\n    r.reference_hour,\n    c.geo_run_id,\n    c.geo_retrieved_at,\n    c.geo_raw_path,\n    c.geo_raw_sha256\n   FROM weather_values w\n     JOIN latest_run r ON w.last_seen_run_id = r.run_id\n     JOIN cities c ON c.city_id = w.city_id\n     JOIN weather_variables v ON v.variable_id = w.variable_id\n  WHERE w.valid_at >= r.reference_hour AND w.valid_at < (r.reference_hour + '48:00:00'::interval) AND (w.city_id = ANY (ARRAY[104515, 105343, 108410, 110336])) AND (w.variable_id = ANY (ARRAY[1, 2, 3]));",
+    "live_filter": "weather_values.last_seen_run_id = selected run_id (same REPEATABLE READ snapshot)"
+  },
+  "status": "verified",
+  "ok": true,
+  "b07_trace": {
+    "trace_type": "forecast_cell",
+    "business_key": {
+      "city_id": 104515,
+      "variable_id": 1,
+      "valid_at": "2026-01-01T00:00:00+00:00"
+    },
+    "run_id": 2,
+    "reference_hour": "2026-01-01T00:00:00+00:00",
+    "displayed_value": 30.0,
+    "unit": "°C",
+    "source_field": "temperature_2m",
+    "timestamp_pointer": "/hourly/time/0",
+    "unit_pointer": "/hourly_units/temperature_2m",
+    "transformation": {
+      "python": "quality.flatten_cells and ValueCell",
+      "numeric_conversion": "float",
+      "time_conversion": "Unix timestamp to UTC",
+      "sql_file": "sql/003_views.sql",
+      "view": "v_weather_enriched",
+      "sql_filter": "last_seen_run_id = selected run_id"
+    },
+    "forecast_source": {
+      "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+      "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "computed_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+      "hash_verified": true,
+      "json_pointer": "/hourly/temperature_2m/0",
+      "raw_value": 30,
+      "request_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/request.json",
+      "metadata_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response-meta.json",
+      "request": {
+        "method": "GET",
+        "source": "forecast",
+        "city": "104515",
+        "run_id": "2",
+        "attempt": 1,
+        "is_test": false,
+        "finished_at_utc": "2026-01-01T00:05:00+00:00",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "params": {
+          "latitude": 21.0,
+          "longitude": 39.0,
+          "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+          "start_hour": "2026-01-01T00:00",
+          "end_hour": "2026-01-02T23:00",
+          "timezone": "GMT",
+          "timeformat": "unixtime",
+          "temperature_unit": "celsius"
+        }
+      },
+      "response_metadata": {
+        "raw_path": "raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin",
+        "raw_sha256": "f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86",
+        "response_status": 200,
+        "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+        "error_type": null,
+        "requested_coordinates": {
+          "latitude": 21.0,
+          "longitude": 39.0
+        },
+        "returned_coordinates": {
+          "latitude": 21.01,
+          "longitude": 39.01
+        }
+      },
+      "manifest_verified": true,
+      "manifest_run_id": 2,
+      "requested_coordinates": {
+        "latitude": 21.0,
+        "longitude": 39.0
+      },
+      "returned_coordinates": {
+        "latitude": 21.01,
+        "longitude": 39.01
+      },
+      "retrieved_at_utc": "2026-01-01T00:05:00+00:00",
+      "request_window": {
+        "start_hour": "2026-01-01T00:00",
+        "end_hour": "2026-01-02T23:00",
+        "timezone": "GMT",
+        "hours": 48
+      }
+    },
+    "geographic_lineage": {
+      "trace_type": "geographic_metadata",
+      "city_id": 104515,
+      "geo_run_id": 1,
+      "canonical_city_name": "Makkah",
+      "canonical_name_source": "Bootstrap config_snapshot.cities[].name",
+      "original_config_file": "config/cities.json",
+      "geocoding_query": "Mecca",
+      "bootstrap_manifest_verified": true,
+      "field_pointers": {
+        "city_id": "/results/1/id",
+        "latitude": "/results/1/latitude",
+        "longitude": "/results/1/longitude",
+        "timezone": "/results/1/timezone",
+        "country_code": "/results/1/country_code",
+        "feature_code": "/results/1/feature_code",
+        "admin_region": "/results/1/admin1",
+        "source_record": "/results/1"
+      },
+      "transformation": {
+        "python": "geocoding.select_city",
+        "storage": "city_store.insert_city_reference",
+        "sql_table": "public.cities",
+        "join_key": "city_id"
+      },
+      "geocoding_source": {
+        "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+        "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+        "computed_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+        "hash_verified": true,
+        "json_pointer": "/results/1",
+        "raw_value": {
+          "id": 104515,
+          "name": "Makkah",
+          "country_code": "SA",
+          "feature_code": "PPLA",
+          "timezone": "Asia/Riyadh",
+          "admin1": "Synthetic",
+          "latitude": 21.0,
+          "longitude": 39.0
+        },
+        "request_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/request.json",
+        "metadata_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response-meta.json",
+        "request": {
+          "method": "GET",
+          "source": "geocoding",
+          "city": "104515",
+          "run_id": "1",
+          "attempt": 1,
+          "is_test": false,
+          "finished_at_utc": "2025-12-31T23:50:00+00:00",
+          "url": "https://geocoding-api.open-meteo.com/v1/search",
+          "params": {
+            "name": "Mecca",
+            "countryCode": "SA",
+            "count": 20,
+            "language": "en",
+            "format": "json"
+          }
+        },
+        "response_metadata": {
+          "raw_path": "raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin",
+          "raw_sha256": "466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d",
+          "response_status": 200,
+          "retrieved_at_utc": "2025-12-31T23:50:00+00:00",
+          "error_type": null
+        },
+        "retrieved_at_utc": "2025-12-31T23:50:00+00:00"
+      }
+    }
+  }
+}

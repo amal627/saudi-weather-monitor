@@ -1,0 +1,3 @@
+E-D05 T14 sha256 check (synthetic isolated DB swm-d05-trace-test, production DB NOT used)
+f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86  raw/source=forecast/city=104515/date=2026-01-01/run_id=2/attempt=1/response.bin
+466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d  raw/source=geocoding/city=104515/date=2025-12-31/run_id=1/attempt=1/response.bin
