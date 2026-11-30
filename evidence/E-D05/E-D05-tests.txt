@@ -1,0 +1,77 @@
+E-D05 unified test log
+Tested commit: 1075d9fd6f03a1e6d484d83fcdc6675908d0c297 (d05-quality-trace)
+Working tree clean: yes
+Run at: 2026-11-30T00:43:24Z | Python 3.9.6
+
+$ PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py tests/test_dashboard_snapshot.py
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05/.venv/bin/python
+rootdir: /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05
+collecting ... collected 41 items
+
+tests/test_dashboard_quality.py::test_t18_traversal_absolute_backslash_and_symlink_rejected PASSED [  2%]
+tests/test_dashboard_quality.py::test_t18_production_root_cannot_reach_test_subtree PASSED [  4%]
+tests/test_dashboard_quality.py::test_t18_mode_and_root_must_agree PASSED [  7%]
+tests/test_dashboard_quality.py::test_redaction_and_pointer_escapes PASSED [  9%]
+tests/test_dashboard_quality.py::test_t14_value_trace_passes_and_is_serialisable PASSED [ 12%]
+tests/test_dashboard_quality.py::test_t14_tampered_raw_is_detected PASSED [ 14%]
+tests/test_dashboard_quality.py::test_t14_static_mapping_is_detected PASSED [ 17%]
+tests/test_dashboard_quality.py::test_t14_quarantined_cell_is_absent_not_filled PASSED [ 19%]
+tests/test_dashboard_quality.py::test_t14_moving_avg_shows_all_three_inputs PASSED [ 21%]
+tests/test_dashboard_quality.py::test_t14_moving_avg_gap_requires_null PASSED [ 24%]
+tests/test_dashboard_quality.py::test_quarantine_report_and_counters PASSED [ 26%]
+tests/test_dashboard_quality.py::test_quarantine_stale_fill_is_detected PASSED [ 29%]
+tests/test_dashboard_quality.py::test_quarantine_record_from_other_run_is_flagged PASSED [ 31%]
+tests/test_dashboard_quality.py::test_reader_uses_d02_selection_in_one_read_only_snapshot PASSED [ 34%]
+tests/test_dashboard_quality.py::test_reader_rejects_view_row_from_other_run PASSED [ 36%]
+tests/test_dashboard_quality.py::test_reader_refuses_wrong_database_before_any_query PASSED [ 39%]
+tests/test_dashboard_quality.py::test_reader_refuses_test_run_in_production PASSED [ 41%]
+tests/test_dashboard_quality.py::test_t14_response_only_is_incomplete_not_verified PASSED [ 43%]
+tests/test_dashboard_quality.py::test_t14_missing_b07_files_is_incomplete PASSED [ 46%]
+tests/test_dashboard_quality.py::test_t14_sql_row_from_other_value_fails PASSED [ 48%]
+tests/test_dashboard_quality.py::test_attempts_come_from_manifest_cities PASSED [ 51%]
+tests/test_dashboard_quality.py::test_failed_attempt_reason_shown_sanitized PASSED [ 53%]
+tests/test_dashboard_quality.py::test_c05_forecast_3_manifest_has_four_attempts PASSED [ 56%]
+tests/test_dashboard_quality.py::test_failed_run_attempts_from_error_details PASSED [ 58%]
+tests/test_dashboard_quality.py::test_attempts_missing_everywhere_is_unverified PASSED [ 60%]
+tests/test_dashboard_quality.py::test_quarantine_file_must_match_manifest PASSED [ 63%]
+tests/test_dashboard_quality.py::test_t18_attempt_path_outside_root_is_rejected PASSED [ 65%]
+tests/test_dashboard_quality.py::test_t18_quarantine_record_outside_root_is_rejected PASSED [ 68%]
+tests/test_dashboard_quality.py::test_b07_verdict_controls_final_status PASSED [ 70%]
+tests/test_dashboard_quality.py::test_geo_uses_manifest_pointer_not_first_id_match PASSED [ 73%]
+tests/test_dashboard_quality.py::test_geo_without_bootstrap_manifest_is_incomplete PASSED [ 75%]
+tests/test_dashboard_snapshot.py::test_reads_one_read_only_repeatable_read_snapshot PASSED [ 78%]
+tests/test_dashboard_snapshot.py::test_no_published_run_returns_empty_datasets_but_keeps_latest_attempt PASSED [ 80%]
+tests/test_dashboard_snapshot.py::test_rejects_rows_that_do_not_match_selected_run PASSED [ 82%]
+tests/test_dashboard_snapshot.py::test_failed_latest_attempt_does_not_replace_last_published_run PASSED [ 85%]
+tests/test_dashboard_snapshot.py::test_postgres_error_is_wrapped_and_transaction_is_closed[published_run_query] PASSED [ 87%]
+tests/test_dashboard_snapshot.py::test_postgres_error_is_wrapped_and_transaction_is_closed[latest_attempt_query] PASSED [ 90%]
+tests/test_dashboard_snapshot.py::test_postgres_error_is_wrapped_and_transaction_is_closed[view_query] PASSED [ 92%]
+tests/test_dashboard_snapshot.py::test_t17_refuses_wrong_database_before_insert PASSED [ 95%]
+tests/test_dashboard_snapshot.py::test_t17_fails_when_reader_has_insert_privilege PASSED [ 97%]
+tests/test_dashboard_snapshot.py::test_dashboard_reads_newly_published_run_on_next_snapshot PASSED [100%]
+
+============================== 41 passed in 0.69s ==============================
+exit code: 0
+
+$ PYTHONPATH=src python scripts/d05_t18_live_check.py ~/swm-d05-artifacts ~/swm-c05-artifacts/test
+PASS  production mode on the test artifacts root  -> refused: mode_mismatch
+PASS  test mode on the production artifacts root  -> refused: mode_mismatch
+PASS  production: '..' traversal to home  -> refused: traversal
+PASS  production: absolute path /etc/passwd  -> refused: absolute_path
+PASS  production: backslash path  -> refused: bad_characters
+PASS  production: prefix outside raw/quarantine/manifests  -> refused: mode_mismatch
+PASS  test: '..' traversal to home  -> refused: traversal
+PASS  test: absolute path /etc/passwd  -> refused: absolute_path
+PASS  test: backslash path  -> refused: bad_characters
+PASS  test: prefix outside raw/quarantine/manifests  -> refused: mode_mismatch
+PASS  production root cannot reach a test/ subtree  -> refused: mode_mismatch
+PASS  RUN_MODE=production with DB_NAME=swm_test  -> refused: RUN_MODE=production requires database swm, got swm_test
+PASS  RUN_MODE=test with DB_NAME=swm  -> refused: RUN_MODE=test requires database swm_test, got swm
+PASS  live: production mode connected to swm_test  -> refused: RUN_MODE=production requires database swm, got swm_test
+PASS  live: test mode connected to swm  -> refused: RUN_MODE=test requires database swm_test, got swm
+PASS  live: swm_reader has no INSERT on swm  -> has_table_privilege=False
+PASS  live: swm_reader has no INSERT on swm_test  -> has_table_privilege=False
+PASS  error text sanitized (passwords, DSN credentials, home path)  -> connection failed: password=*** dsn postgresql://swm_reader:***@127.0.0.1/swm at ~/x
+T18 live: 18/18 passed
+exit code: 0
