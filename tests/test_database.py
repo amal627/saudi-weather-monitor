@@ -1,5 +1,7 @@
 """B04 PostgreSQL integration tests using isolated synthetic data."""
 
+import hashlib
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -142,6 +144,11 @@ def first_row(conn):
     """, (BASE,)).fetchone()
 
 
+def snapshot_sha256(rows):
+    payload = json.dumps(rows, default=str, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def mark_published(conn, run_id, result):
     conn.execute("""
         UPDATE public.ingestion_runs
@@ -183,11 +190,19 @@ def test_same_acquisition_replay(conn):
 
     replay = upsert_batch(conn, run_id, cells, is_test=True)
 
+    after = snapshot(conn)
+    before_hash = snapshot_sha256(before)
+    after_hash = snapshot_sha256(after)
+
     assert replay.replayed
     assert counts(replay) == (0, 0, 0)
-    assert snapshot(conn) == before
+    assert len(before) == len(after) == 576
+    assert after == before
+    assert after_hash == before_hash
 
-    print("Replay run:", run_id, counts(replay))
+    print(f"T02 run_id={run_id}, replayed={replay.replayed}, counters={counts(replay)}")
+    print(f"T02 SQL before: rows={len(before)}, sha256={before_hash}")
+    print(f"T02 SQL after: rows={len(after)}, sha256={after_hash}")
 
 
 def test_new_acquisition_same_values(conn):

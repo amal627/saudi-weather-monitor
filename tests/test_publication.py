@@ -5,9 +5,11 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import Mock
 
 import psycopg
 import pytest
+import requests
 from psycopg.types.json import Jsonb
 
 from weather_project import db
@@ -20,19 +22,24 @@ ANCHOR = datetime(2026, 1, 1, tzinfo=timezone.utc)
 CITY_IDS = (104515, 105343, 108410, 110336)
 
 
+def connect_publication_test_db():
+    return psycopg.connect(
+        host="127.0.0.1",
+        port=os.environ.get("SWM_B05_TEST_PORT", "55433"),
+        dbname="swm_test",
+        user="b05_admin",
+        password=os.environ["SWM_B05_TEST_PASSWORD"],
+        autocommit=True,
+        connect_timeout=5,
+    )
+
+
 @pytest.fixture
 def publication_db():
     if os.getenv("SWM_B05_INTEGRATION") != "1":
         pytest.skip("B05 integration tests require explicit opt-in")
 
-    with psycopg.connect(
-        host="127.0.0.1",
-        port=55433,
-        dbname="swm_test",
-        user="b05_admin",
-        password=os.environ["SWM_B05_TEST_PASSWORD"],
-        autocommit=True,
-    ) as conn:
+    with connect_publication_test_db() as conn:
         assert conn.execute(
             "SELECT current_database()"
         ).fetchone()[0] == "swm_test"
@@ -351,6 +358,22 @@ def test_full_atomic_publication(
     assert exported is True
 
     assert len(weather_snapshot(conn)) == 576
+    cell_count, city_hours, cities, hours = conn.execute(
+        """
+        SELECT count(*),
+               count(DISTINCT (city_id, valid_at)),
+               count(DISTINCT city_id),
+               count(DISTINCT valid_at)
+        FROM public.weather_values
+        WHERE last_seen_run_id = %s
+        """,
+        (run_id,),
+    ).fetchone()
+    assert (cell_count, city_hours, cities, hours) == (576, 192, 4, 48)
+    print(
+        f"T01 SQL run_id={run_id}, cells={cell_count}, "
+        f"city_hours={city_hours}, cities={cities}, utc_hours={hours}"
+    )
 
     audit = conn.execute(
         """
@@ -590,14 +613,7 @@ def test_t06_scalar_rejection(
 def assert_previous_publication_independent(
     conn, previous_id, previous_audit, before, failed_id
 ):
-    with psycopg.connect(
-        host="127.0.0.1",
-        port=55433,
-        dbname="swm_test",
-        user="b05_admin",
-        password=os.environ["SWM_B05_TEST_PASSWORD"],
-        autocommit=True,
-    ) as observer:
+    with connect_publication_test_db() as observer:
         assert observer.info.backend_pid != conn.info.backend_pid
 
         assert weather_snapshot(observer) == before
@@ -647,7 +663,7 @@ def assert_previous_publication_independent(
     print("Failed run: visible, no publication, zero new cells")
 
 
-from weather_project.clients import RequestFailed
+from weather_project.clients import RequestFailed, fetch_city_forecast
 from weather_project.schemas import EnvelopeError
 
 
@@ -688,6 +704,8 @@ def test_t07_structural_failure(
 
     started_at = ANCHOR + timedelta(minutes=15)
     attempted_runs = []
+    timeout_session = Mock(spec=requests.Session)
+    timeout_session.get.side_effect = requests.exceptions.Timeout("Injected city timeout")
 
     def collect_and_transform(run_id, reference_hour):
         attempted_runs.append(run_id)
@@ -704,10 +722,21 @@ def test_t07_structural_failure(
         ).fetchone()[0] == "running"
 
         if fault == "timeout":
-            raise RequestFailed(
-                "Injected city timeout",
-                attempts=[],
+            clock = Mock(return_value=started_at)
+
+            def wait(seconds):
+                clock.return_value += timedelta(seconds=seconds)
+
+            fetch_city_forecast(
+                publication_cities[104515],
+                reference_hour,
+                run_id,
+                publication_settings,
+                session=timeout_session,
+                clock=clock,
+                wait=wait,
             )
+            raise AssertionError("The mocked timeout should have exhausted the retries")
 
         return build_fixture_batch(
             fault,
@@ -763,6 +792,31 @@ def test_t07_structural_failure(
 
     if fault == "timeout":
         assert details["error_type"] == "RequestFailed"
+        assert timeout_session.get.call_count == 3
+        attempts = error.value.attempts
+        assert [attempt.attempt for attempt in attempts] == [1, 2, 3]
+        assert details["attempt_metadata_paths"] == [
+            attempt.metadata_path for attempt in attempts
+        ]
+
+        root = publication_settings.artifacts_dir
+        for attempt in attempts:
+            metadata_path = root / attempt.metadata_path
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            request = json.loads(
+                metadata_path.with_name("request.json").read_text(encoding="utf-8")
+            )
+            assert request["run_id"] == run_id
+            assert request["city"] == "104515"
+            assert request["attempt"] == attempt.attempt
+            assert request["is_test"] is True
+            assert metadata["error_type"] == "timeout"
+            assert metadata["response_status"] is None
+            assert metadata["raw_path"] is None
+            assert metadata["raw_sha256"] is None
+            assert not metadata_path.with_name("response.bin").exists()
+            print(f"T07 timeout attempt={attempt.attempt}, metadata={attempt.metadata_path}")
+        print(f"T07 timeout HTTP attempts={timeout_session.get.call_count}")
     else:
         expected_codes = {
             "missing-array": "invalid_envelope_structure",
@@ -1131,14 +1185,7 @@ def test_t09_export_failure_and_retry(
 
     assert len(committed_snapshot) == 576
 
-    with psycopg.connect(
-        host="127.0.0.1",
-        port=55433,
-        dbname="swm_test",
-        user="b05_admin",
-        password=os.environ["SWM_B05_TEST_PASSWORD"],
-        autocommit=True,
-    ) as observer:
+    with connect_publication_test_db() as observer:
         assert observer.execute(
             """
             SELECT COUNT(*)
@@ -1316,14 +1363,7 @@ def test_collector_lock_before_collection(
     def first_collector(run_id, reference_hour):
         first_calls.append(run_id)
 
-        with psycopg.connect(
-            host="127.0.0.1",
-            port=55433,
-            dbname="swm_test",
-            user="b05_admin",
-            password=os.environ["SWM_B05_TEST_PASSWORD"],
-            autocommit=True,
-        ) as observer:
+        with connect_publication_test_db() as observer:
 
             assert observer.info.backend_pid != conn.info.backend_pid
 
@@ -1395,14 +1435,7 @@ def test_collector_lock_before_collection(
     assert result.accepted_cells == 576
     assert exported is True
 
-    with psycopg.connect(
-        host="127.0.0.1",
-        port=55433,
-        dbname="swm_test",
-        user="b05_admin",
-        password=os.environ["SWM_B05_TEST_PASSWORD"],
-        autocommit=True,
-    ) as observer:
+    with connect_publication_test_db() as observer:
         with db.forecast_cycle_lock(observer, is_test=True):
             assert len(weather_snapshot(observer)) == 576
 

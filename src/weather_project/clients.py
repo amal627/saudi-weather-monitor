@@ -120,6 +120,17 @@ class _RequestBudget:
             return _from_epoch(state["next_allowed_at"])
 
 
+def request_resume_at(settings: Settings) -> datetime | None:
+    """Read a previously saved HTTP pause without reserving an attempt."""
+    budget = _RequestBudget(settings)
+    try:
+        state = json.loads(budget.path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    blocked_until = state["next_allowed_at"]
+    return None if blocked_until is None else _from_epoch(blocked_until)
+
+
 def _retry_at(header: str | None, now: datetime, fallback: int) -> datetime:
     if header:
         value = header.strip()
