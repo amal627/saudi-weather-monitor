@@ -1,0 +1,6 @@
+E-D05 T06 raw check: quarantined cell of run 3
+raw file: archive/raw/source=forecast/city=104515/date=2026-11-30/run_id=3/attempt=1/response.bin
+sha256(raw bytes): 723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd
+manifest.quarantine: run_id=3 sha_match=True pointer=/hourly/relative_humidity_2m/7 raw_value=150
+rejected.jsonl: run_id=3 sha_match=True pointer=/hourly/relative_humidity_2m/7 raw_value=150
+value at pointer in raw: 150 | /hourly/time/7 = 1767250800 | matches raw_value: True

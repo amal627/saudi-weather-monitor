@@ -1,0 +1,22 @@
+E-D05 T18: demo-invalid must refuse outside test mode BEFORE any write
+Code: C05 approved b524675 (~/swm-c05-run, mounted read-only). Credentials given: ADMIN of isolated swm. Passwords not printed.
+
+== Row counts BEFORE
+swm (isolated, swm-d05-trace-test): runs=2 max_run=2 cells=576
+swm_test (isolated, swm-d05-t06-db): runs=3 max_run=3 cells=576
+
+$ RUN_MODE=production DB_NAME=swm python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+
+$ RUN_MODE=test DB_NAME=swm python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+
+$ RUN_MODE=production DB_NAME=swm_test python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+
+== Row counts AFTER (must equal BEFORE)
+swm (isolated, swm-d05-trace-test): runs=2 max_run=2 cells=576
+swm_test (isolated, swm-d05-t06-db): runs=3 max_run=3 cells=576
