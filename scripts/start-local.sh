@@ -6,7 +6,8 @@ mode="${1:---collect-once}"
 case "$mode" in
     --collect-once|--collect-loop|--db-only) ;;
     --help|-h)
-        printf '%s\n' 'Usage: scripts/start-local.sh [--collect-once | --collect-loop | --db-only]'
+        printf '%s\n' 'Usage: scripts/start-local.sh [--collect-once | --collect-loop | --db-only]' \
+            'Optional: SWM_INSTANCE (default swm), SWM_DASHBOARD_PORT (default 8501).'
         exit 0
         ;;
     *) printf 'Unknown option: %s\n' "$mode" >&2; exit 2 ;;
@@ -15,10 +16,12 @@ esac
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$root"
 
-db=swm-db
-network=swm-net
-volume=swm-pgdata
-app_image=swm-app:a05
+instance="${SWM_INSTANCE:-swm}"
+dashboard_port="${SWM_DASHBOARD_PORT:-8501}"
+db="$instance-db"
+network="$instance-net"
+volume="$instance-pgdata"
+app_image="$instance-app:a05"
 db_image='postgres:17-bookworm@sha256:837bed18782820fe967067cb5328b02b0d9992c1be9a37ee0c9c492cfc03af3b'
 db_file=.env.db
 artifacts="$root/artifacts"
@@ -50,7 +53,7 @@ running() {
 
 networked() {
     [[ "$(docker container inspect \
-        --format '{{if index .NetworkSettings.Networks "swm-net"}}yes{{end}}' "$1")" == yes ]]
+        --format "{{if index .NetworkSettings.Networks \"$network\"}}yes{{end}}" "$1")" == yes ]]
 }
 
 ensure_db_container() {
@@ -212,6 +215,9 @@ start_app_container() {
     printf 'Started %s.\n' "$name"
 }
 
+[[ "$instance" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || fail 'SWM_INSTANCE must be a lowercase Docker name starting with a letter.'
+[[ "$dashboard_port" =~ ^[1-9][0-9]{0,4}$ ]] && (( dashboard_port <= 65535 )) \
+    || fail 'SWM_DASHBOARD_PORT must be a port from 1 to 65535.'
 command -v docker >/dev/null 2>&1 || fail 'Docker is required.'
 docker info --format '{{.ServerVersion}}' >/dev/null || fail 'Docker is unavailable to this user.'
 [[ -f "$db_file" ]] || fail 'Set local database credentials using .env.db.example.'
@@ -253,8 +259,8 @@ app_manifest_id="$(docker image inspect --platform "$app_platform" \
 
 if [[ "$(db_sql -d swm -c 'SELECT count(*) FROM public.cities')" == 0 ]]; then
     # Initialize A03 city references through the existing bootstrap function.
-    DB_PASSWORD="$admin_password" docker run --rm --name swm-bootstrap --network "$network" \
-        --user "$app_user" --env DB_PASSWORD --env "SWM_ADMIN_USER=$admin_user" \
+    DB_PASSWORD="$admin_password" docker run --rm --name "$instance-bootstrap" --network "$network" \
+        --user "$app_user" --env DB_PASSWORD --env "DB_HOST=$db" --env "SWM_ADMIN_USER=$admin_user" \
         --mount "type=bind,src=$artifacts,dst=/data" "$app_image" python -c '
 import json
 import os
@@ -264,12 +270,15 @@ import psycopg
 from weather_project.bootstrap import bootstrap_cities
 from weather_project.settings import load_settings
 
-with psycopg.connect(host="swm-db", dbname="swm", user=os.environ["SWM_ADMIN_USER"],
+with psycopg.connect(host=os.environ["DB_HOST"], dbname="swm", user=os.environ["SWM_ADMIN_USER"],
                      password=os.environ["DB_PASSWORD"], autocommit=True) as connection:
     result = bootstrap_cities(connection, load_settings(), Path.cwd(), os.environ["CODE_REVISION"])
 print(json.dumps(result))
 '
 fi
+
+# The analytics views use A03 provenance columns and the B02 reader role.
+db_sql -d swm --single-transaction -f - < sql/003_views.sql
 
 collector_password="$(setting .env.collector DB_PASSWORD)"
 collector_password="${collector_password:-$writer_password}"
@@ -284,14 +293,14 @@ for key in FORECAST_HOURS HTTP_CONNECT_TIMEOUT_SECONDS HTTP_READ_TIMEOUT_SECONDS
     fi
 done
 
-collector_name=swm-collector
+collector_name="$instance-collector"
 if [[ "$mode" == --collect-loop ]]; then
-    collector_name=swm-collector-loop
+    collector_name="$instance-collector-loop"
     collector_options+=(--stop-timeout 120)
 fi
 
 DB_PASSWORD="$collector_password" start_app_container "$collector_name" \
-    --env DB_PASSWORD --env DB_HOST=swm-db --env DB_NAME=swm --env DB_USER=swm_writer \
+    --env DB_PASSWORD --env "DB_HOST=$db" --env DB_NAME=swm --env DB_USER=swm_writer \
     --env RUN_MODE=production "${collector_options[@]}" \
     --mount "type=bind,src=$artifacts,dst=/data" "$app_image" \
     python -m weather_project.cli "${mode#--}"
@@ -312,9 +321,9 @@ fi
 dashboard_password="$(setting .env.dashboard DB_PASSWORD)"
 dashboard_password="${dashboard_password:-$reader_password}"
 require_password "$dashboard_password" 'DB_PASSWORD (.env.dashboard) or SWM_READER_PASSWORD (.env.db)'
-DB_PASSWORD="$dashboard_password" start_app_container swm-dashboard \
-    --env DB_PASSWORD --env DB_HOST=swm-db --env DB_NAME=swm --env DB_USER=swm_reader \
-    --publish 127.0.0.1:8501:8501 \
+DB_PASSWORD="$dashboard_password" start_app_container "$instance-dashboard" \
+    --env DB_PASSWORD --env "DB_HOST=$db" --env DB_NAME=swm --env DB_USER=swm_reader \
+    --publish "127.0.0.1:$dashboard_port:8501" \
     --mount "type=bind,src=$artifacts,dst=/data,readonly" "$app_image" \
     python -m streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=8501 \
     --server.headless=true --browser.gatherUsageStats=false

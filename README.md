@@ -15,6 +15,39 @@ Ubuntu on WSL 2 and Docker Engine are the verified environment on the primary pr
 | `config/variables.json` | Weather variable identifiers, source fields, and units |
 | `docs/review-log.md` | Reviews, resolved findings, and merge approvals |
 
+## Run the integrated pipeline locally
+
+Use Ubuntu with Docker Engine, Git, and Bash. Run these commands from a clean
+checkout of the I01 integration branch. For a new checkout, copy
+`.env.db.example` to `.env.db` and replace the three password placeholders
+with distinct local values. The collector and dashboard can use those writer
+and reader passwords directly. Keep the actual environment file local.
+
+```bash
+sudo env SWM_INSTANCE=swm-i01 SWM_DASHBOARD_PORT=18501 \
+  bash scripts/start-local.sh --collect-once
+```
+
+Open <http://127.0.0.1:18501>. The launcher initializes PostgreSQL 17, registers
+the four cities, applies the analytics views, runs one forecast cycle, and
+starts the dashboard. The instance name gives this checkout its own Docker
+containers, network, image, and PostgreSQL volume. Use a separate checkout
+for each instance to keep its `artifacts/` directory separate. The default
+instance is `swm` and the default dashboard port is `8501`.
+
+The collector log reports the published run and manifest. In the dashboard,
+select a city and hour in **Quality & Trace** and verify the archived response
+and SQL row match the publication displayed in the chart. The dashboard
+connects as `swm_reader` and mounts archived artifacts read-only.
+
+Stop this instance with
+
+```bash
+sudo env SWM_INSTANCE=swm-i01 bash scripts/stop-local.sh
+```
+
+The PostgreSQL volume and local artifacts are retained for replay and review.
+
 ## Share the baseline
 
 The baseline is the first shared commit on `main`. After that commit is created, the repository lead runs the following from the project repository:
