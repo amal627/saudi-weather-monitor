@@ -1,9 +1,9 @@
 E-D05 unified test log
-Tested commit: be5afcc0cfb56b1643e86d8ef04793003e9d1ed5 (d05-release, base D04 0deda7f + B07 e421016)
+Tested commit: ebbcdb9876cf0c4e7d9b1eec677d428323060c88 (d05-release-v2, base D04 0deda7f + B07 files e421016)
 Working tree clean: yes
-Run at: 2026-11-30T00:53:34Z | Python 3.9.6
+Run at: 2026-11-30T04:55:22Z | Python 3.9.6
 
-$ PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py tests/test_dashboard_snapshot.py
+== 1. Unit tests: $ PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py tests/test_dashboard_snapshot.py
 ============================= test session starts ==============================
 platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05/.venv/bin/python
 rootdir: /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05
@@ -51,10 +51,10 @@ tests/test_dashboard_snapshot.py::test_t17_refuses_wrong_database_before_insert 
 tests/test_dashboard_snapshot.py::test_t17_fails_when_reader_has_insert_privilege PASSED [ 97%]
 tests/test_dashboard_snapshot.py::test_dashboard_reads_newly_published_run_on_next_snapshot PASSED [100%]
 
-============================== 41 passed in 0.95s ==============================
+============================== 41 passed in 0.65s ==============================
 exit code: 0
 
-$ PYTHONPATH=src python scripts/d05_t18_live_check.py ~/swm-d05-artifacts ~/swm-c05-artifacts/test
+== 2. T18 live: $ PYTHONPATH=src python scripts/d05_t18_live_check.py ~/swm-d05-artifacts ~/swm-c05-artifacts/test
 PASS  production mode on the test artifacts root  -> refused: mode_mismatch
 PASS  test mode on the production artifacts root  -> refused: mode_mismatch
 PASS  production: '..' traversal to home  -> refused: traversal
@@ -75,3 +75,20 @@ PASS  live: swm_reader has no INSERT on swm_test  -> has_table_privilege=False
 PASS  error text sanitized (passwords, DSN credentials, home path)  -> connection failed: password=*** dsn postgresql://swm_reader:***@127.0.0.1/swm at ~/x
 T18 live: 18/18 passed
 exit code: 0
+
+== 3. T18 demo-invalid outside test mode (C05 b524675, admin credentials of isolated swm)
+Row counts BEFORE
+swm (isolated, swm-d05-trace-test): runs=2 max_run=2 cells=576
+swm_test (isolated, swm-d05-t06-db): runs=3 max_run=3 cells=576
+$ RUN_MODE=production DB_NAME=swm python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+$ RUN_MODE=test DB_NAME=swm python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+$ RUN_MODE=production DB_NAME=swm_test python -m weather_project.cli demo-invalid --target test
+demo-invalid stopped: demo-invalid requires RUN_MODE=test and DB_NAME=swm_test
+exit code: 1
+Row counts AFTER
+swm (isolated, swm-d05-trace-test): runs=2 max_run=2 cells=576
+swm_test (isolated, swm-d05-t06-db): runs=3 max_run=3 cells=576
