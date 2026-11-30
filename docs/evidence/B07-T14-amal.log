@@ -1,0 +1,15 @@
+Independent B07 T14 | Amal Mustafa | commit 97de7c57101e85e88f618afc5ffe04d592e20665
+Started UTC: 2026-11-25T18:33:09Z
+Snapshot capture: PASS
+Snapshot cells: 576/576
+Geographic references: 4/4
+All four views share run ID: PASS
+SQL-to-manifest-to-raw run ID: PASS
+Independent geographic run ID: PASS
+SHA-256 and JSON pointer: PASS
+Captured aggregate lineage: PASS
+Snapshot transaction closed: PASS
+B07 end-to-end snapshot: PASS
+Isolated synthetic data cleaned up
+.
+1 passed in 0.44s
