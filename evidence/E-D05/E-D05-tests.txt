@@ -1,11 +1,12 @@
 E-D05 unified test log
-Tested commit: ebbcdb9876cf0c4e7d9b1eec677d428323060c88 (d05-release-v2, base D04 0deda7f + B07 files e421016)
+Tested commit: 1ed3f0265026c61590f29a00b03d1fcc7988f128 (d05-release-v2, base D04 0deda7f + B07 files e421016; English UI 75d3989, English screenshots 1ed3f02)
 Working tree clean: yes
-Run at: 2026-11-30T04:55:22Z | Python 3.9.6
+Run at: 2026-11-30T12:37:52Z | Python 3.9.6
 
 == 1. Unit tests: $ PYTHONPATH=src python -m pytest -v tests/test_dashboard_quality.py tests/test_dashboard_snapshot.py
 ============================= test session starts ==============================
 platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05/.venv/bin/python
+cachedir: .pytest_cache
 rootdir: /Users/alaaadnan/Downloads/Saudi-Weather-Monitor-A05
 collecting ... collected 41 items
 
@@ -51,7 +52,7 @@ tests/test_dashboard_snapshot.py::test_t17_refuses_wrong_database_before_insert 
 tests/test_dashboard_snapshot.py::test_t17_fails_when_reader_has_insert_privilege PASSED [ 97%]
 tests/test_dashboard_snapshot.py::test_dashboard_reads_newly_published_run_on_next_snapshot PASSED [100%]
 
-============================== 41 passed in 0.65s ==============================
+============================== 41 passed in 0.69s ==============================
 exit code: 0
 
 == 2. T18 live: $ PYTHONPATH=src python scripts/d05_t18_live_check.py ~/swm-d05-artifacts ~/swm-c05-artifacts/test
