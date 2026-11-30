@@ -7,3 +7,13 @@ evidence/
 .pytest_cache/
 **/__pycache__/
 **/*.py[cod]
+docs/evidence/
+tests/
+venv/
+**/.venv/
+*.bundle
+*.patch
+*.zip
+*.backup
+**/*.pem
+**/*.key

@@ -1,0 +1,39 @@
+Test commit: 7a17508bc5166df7b16b556b256dd1523a04c5b0 | Wasan Alharbi
+Started UTC: 2026-11-26T09:18:49Z
+{
+  "fixture": "humidity-150",
+  "baseline": {
+    "run_id": 2,
+    "status": "published",
+    "expected_cells": 576,
+    "accepted_cells": 576,
+    "rejected_cells": 0,
+    "inserted_cells": 576,
+    "changed_cells": 0,
+    "unchanged_cells": 0,
+    "replayed": false,
+    "reference_hour": "2026-01-01T00:00:00+00:00",
+    "manifest_path": "manifests/forecast-2.json",
+    "request_count": 4,
+    "manifest_exported": true,
+    "artifact_export_warning": false
+  },
+  "invalid": {
+    "run_id": 3,
+    "status": "published_with_quarantine",
+    "expected_cells": 576,
+    "accepted_cells": 575,
+    "rejected_cells": 1,
+    "inserted_cells": 0,
+    "changed_cells": 0,
+    "unchanged_cells": 575,
+    "replayed": false,
+    "reference_hour": "2026-01-01T00:00:00+00:00",
+    "manifest_path": "manifests/forecast-3.json",
+    "request_count": 4,
+    "manifest_exported": true,
+    "artifact_export_warning": false
+  }
+}
+SQL current_cells|humidity_150_rows|rejected_in_current|old_cell_retained: 575|0|0|1
+PASS: T06 CLI published 575 cells and excluded the stale humidity cell.

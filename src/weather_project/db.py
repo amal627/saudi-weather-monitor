@@ -355,6 +355,26 @@ def _require_forecast_lock(conn):
         )
 
 
+def abandon_interrupted_forecasts(conn, *, is_test):
+    """Close incomplete runs only after acquiring the forecast session lock."""
+    _require_idle_connection(conn, is_test=is_test)
+    _require_forecast_lock(conn)
+
+    rows = conn.execute("""
+        UPDATE public.ingestion_runs
+        SET status = 'abandoned',
+            finished_at = clock_timestamp(),
+            error_details = COALESCE(error_details, '{}'::jsonb) || %s
+        WHERE kind = 'forecast'
+          AND is_test = %s
+          AND status = 'running'
+          AND published_at IS NULL
+        RETURNING run_id
+    """, (Jsonb({"error_type": "CollectorInterrupted",
+                 "error_code": "previous_lock_owner_gone"}), is_test)).fetchall()
+    return sorted(row[0] for row in rows)
+
+
 def start_forecast_run(
     conn,
     *,
