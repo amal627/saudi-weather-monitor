@@ -1,0 +1,1 @@
+{"method": "GET", "source": "geocoding", "city": "105343", "run_id": "1", "attempt": 1, "is_test": false, "finished_at_utc": "2025-12-31T23:50:00+00:00", "url": "https://geocoding-api.open-meteo.com/v1/search", "params": {"name": "Jeddah", "countryCode": "SA", "count": 20, "language": "en", "format": "json"}}

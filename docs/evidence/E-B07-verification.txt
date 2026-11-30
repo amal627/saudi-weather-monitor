@@ -1,0 +1,80 @@
+===== E-B07 EXPORTED EVIDENCE VERIFICATION =====
+Data: synthetic fixtures only
+Production database used: NO
+
+===== ARCHIVE SHA-256 VERIFICATION =====
+Source: forecast
+City: 104515
+SHA-256: f08ccd2920c09d437accddbe436ab1d2d1e891243e76fcffc50218490f676f86
+Hash match: PASS
+
+Source: forecast
+City: 105343
+SHA-256: 8a3d284c3353d2a4ec60ad21cc0522c1586c81ef73d09a1f72fcf2a671adea7a
+Hash match: PASS
+
+Source: forecast
+City: 108410
+SHA-256: 769c8c5fe5b5bb377b25835eef0114de54b89a574e768fcd9ac49c3f84878c5a
+Hash match: PASS
+
+Source: forecast
+City: 110336
+SHA-256: f0a8920081e810c425b1412bfb81f3817b6e738cb656dce8278551c03c477a2a
+Hash match: PASS
+
+Source: geocoding
+City: 104515
+SHA-256: 466110ad399eba8927a92cb8363085b64582b8deb3d1b2140e47a04c35521a6d
+Hash match: PASS
+
+Source: geocoding
+City: 105343
+SHA-256: f99baaad82b1c0be78ea78a5da95ae5582fdf18e6fffd4481e417cf6d9856def
+Hash match: PASS
+
+Source: geocoding
+City: 108410
+SHA-256: ffd0a632ebcc3c187c4728b1b025d5cb5d14beed441cf1e19c83a88a3a1d1901
+Hash match: PASS
+
+Source: geocoding
+City: 110336
+SHA-256: 8e12e19c05b21f70d7cb94f91492260c8102853de041f1414b362a38aefc0c25
+Hash match: PASS
+
+Raw responses: 8/8 PASS
+Archive files: 24/24 PASS
+
+===== FORECAST CELL VERIFICATION =====
+Business key: {'city_id': 104515, 'variable_id': 1, 'valid_at': '2026-01-01T02:00:00+00:00'}
+Forecast run: 2
+JSON pointer: /hourly/temperature_2m/2
+Raw value: 32
+Displayed value: 32.0
+Unit: °C
+Forecast cell: PASS
+
+===== GEOGRAPHIC LINEAGE VERIFICATION =====
+Geographic run: 1
+Geographic pointer: /results/1
+Geographic city ID: 104515
+Separate geographic lineage: PASS
+
+===== AGGREGATE RECONSTRUCTION =====
+Contributing key: {'city_id': 104515, 'variable_id': 1, 'valid_at': '2026-01-01T00:00:00+00:00'}
+Verified value: 30.0
+Contributing key: {'city_id': 104515, 'variable_id': 1, 'valid_at': '2026-01-01T01:00:00+00:00'}
+Verified value: 31.0
+Contributing key: {'city_id': 104515, 'variable_id': 1, 'valid_at': '2026-01-01T02:00:00+00:00'}
+Verified value: 32.0
+Contributing cells: 3
+Formula: SUM(values) / 3
+Reconstructed average: 31.0
+Trace average: 31.0
+SQL average: 31.0
+Aggregate reconstruction: PASS
+
+===== FINAL RESULT =====
+Exported evidence verification: PASS
+Independent reviewer D verification: PENDING

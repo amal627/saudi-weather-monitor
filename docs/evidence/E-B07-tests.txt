@@ -1,0 +1,185 @@
+===== E-B07 TEST EVIDENCE =====
+Task: B07 - Lineage and Storage Tradeoffs
+Environment: Local WSL / isolated PostgreSQL
+Data: Synthetic fixtures only
+Production database used: NO
+
+===== EXECUTION TIME UTC =====
+Wed Nov 25 15:44:38 UTC 2026
+
+===== BASE COMMIT =====
+85ba3eddc6396b2293000d596000edde4a085dcb
+
+===== PYTHON VERSION =====
+Python 3.14.4
+
+===== REGRESSION TESTS =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collected 183 items
+
+tests/test_analytics.py ..............                                   [  7%]
+tests/test_c03_path_security.py ...                                      [  9%]
+tests/test_city_bootstrap.py .......                                     [ 13%]
+tests/test_clients.py .......                                            [ 16%]
+tests/test_database.py sssssssssssssss                                   [ 25%]
+tests/test_lineage.py .................................................. [ 52%]
+............                                                             [ 59%]
+tests/test_publication.py ...................                            [ 69%]
+tests/test_quality.py .......................                            [ 81%]
+tests/test_schemas.py .................                                  [ 91%]
+tests/test_transform.py ................                                 [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_database.py:166: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:178: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:193: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:237: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:304: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:338: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:358: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:378: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:390: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:406: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:422: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:436: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:448: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:476: Explicit B04 integration opt-in required
+SKIPPED [1] tests/test_database.py:523: Explicit B04 integration opt-in required
+======================= 168 passed, 15 skipped in 16.45s =======================
+
+===== B07 END-TO-END T14 =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/shaden/.venvs/swm-b03/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collecting ... collected 62 items / 61 deselected / 1 selected
+
+tests/test_lineage.py::test_t14_capture_snapshot Snapshot capture: PASS
+Snapshot cells: 576/576
+Geographic references: 4/4
+All four views share run ID: PASS
+SQL-to-manifest-to-raw run ID: PASS
+Independent geographic run ID: PASS
+SHA-256 and JSON pointer: PASS
+Captured aggregate lineage: PASS
+Snapshot transaction closed: PASS
+B07 end-to-end snapshot: PASS
+Isolated synthetic data cleaned up
+PASSED
+
+======================= 1 passed, 61 deselected in 1.96s =======================
+
+===== REGRESSION LIMITATION =====
+B04: 15 integration tests not executed.
+B04 database connection unavailable.
+B04 isolated T13 environment unavailable.
+Skipped tests are not counted as passed.
+
+===== REVIEW STATUS =====
+Independent reviewer D verification pending.
+
+===== B07 COMMITTED REVISION RETEST =====
+Test date (UTC): 2026-11-25T20:33:42Z
+Tested commit: 179896da90627a598744c6d75d38bbc8e24cc2cf
+Branch: member-b-storage
+Tracked working tree before tests: CLEAN
+Database: isolated synthetic swm
+Host: 127.0.0.1:55436
+PostgreSQL: 17.12
+===== B07 FULL TEST SUITE INCLUDING T14 =====
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/shaden/.venvs/swm-b03/bin/python
+cachedir: .pytest_cache
+rootdir: /mnt/c/Users/شادن/Desktop/saudi-weather-monitor-team
+collecting ... collected 62 items
+
+tests/test_lineage.py::test_archive_hash_and_pointer PASSED
+tests/test_lineage.py::test_trace_reproducible PASSED
+tests/test_lineage.py::test_modified_raw_rejected PASSED
+tests/test_lineage.py::test_wrong_hash_rejected PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[/hourly/temperature_2m/99] PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[/hourly/temperature_2m/-1] PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[/hourly/temperature_2m/01] PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[/hourly/missing] PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[/hourly/~2] PASSED
+tests/test_lineage.py::test_invalid_pointer_rejected[hourly/temperature_2m/0] PASSED
+tests/test_lineage.py::test_pointer_escaping PASSED
+tests/test_lineage.py::test_unsafe_path_rejected[/etc/passwd] PASSED
+tests/test_lineage.py::test_unsafe_path_rejected[../response.bin] PASSED
+tests/test_lineage.py::test_unsafe_path_rejected[raw/../../response.bin] PASSED
+tests/test_lineage.py::test_unsafe_path_rejected[C:\\Windows\\response.bin] PASSED
+tests/test_lineage.py::test_unsafe_path_rejected[C:/Windows/response.bin] PASSED
+tests/test_lineage.py::test_missing_archive_rejected PASSED
+tests/test_lineage.py::test_symlink_escape_rejected PASSED
+tests/test_lineage.py::test_production_cannot_read_test_archive PASSED
+tests/test_lineage.py::test_metadata_hash_mismatch PASSED
+tests/test_lineage.py::test_archive_mode_mismatch PASSED
+tests/test_lineage.py::test_hourly_metric[moving_avg_3h-31.0-3] PASSED
+tests/test_lineage.py::test_hourly_metric[hourly_change-1.0-2] PASSED
+tests/test_lineage.py::test_hourly_metric[city_rank-4-4] PASSED
+tests/test_lineage.py::test_hourly_missing_previous PASSED
+tests/test_lineage.py::test_hourly_dense_rank_tie PASSED
+tests/test_lineage.py::test_heat_metric[hot_hours-14-24] PASSED
+tests/test_lineage.py::test_heat_metric[max_temperature-54.0-24] PASSED
+tests/test_lineage.py::test_heat_metric[city_rank-4-96] PASSED
+tests/test_lineage.py::test_heat_first_exceedance PASSED
+tests/test_lineage.py::test_heat_missing_hour PASSED
+tests/test_lineage.py::test_heat_missing_threshold PASSED
+tests/test_lineage.py::test_daily_metric[daily_average-62.5] PASSED
+tests/test_lineage.py::test_daily_metric[available_hours_average-62.5] PASSED
+tests/test_lineage.py::test_daily_metric[daily_max_available-74.0] PASSED
+tests/test_lineage.py::test_daily_metric[daily_coverage_ratio-1.0] PASSED
+tests/test_lineage.py::test_daily_metric[window_coverage_ratio-1.0] PASSED
+tests/test_lineage.py::test_partial_local_day PASSED
+tests/test_lineage.py::test_daily_missing_cell PASSED
+tests/test_lineage.py::test_t14_verified_cell[1-32.0-\xb0C] PASSED
+tests/test_lineage.py::test_t14_verified_cell[2-60.0-%] PASSED
+tests/test_lineage.py::test_t14_verified_cell[3-34.0-\xb0C] PASSED
+tests/test_lineage.py::test_t14_invalid_cell_rejected[value-999.0] PASSED
+tests/test_lineage.py::test_t14_invalid_cell_rejected[unit-F] PASSED
+tests/test_lineage.py::test_t14_invalid_cell_rejected[last_seen_run_id-99] PASSED
+tests/test_lineage.py::test_t14_invalid_cell_rejected[json_pointer-/hourly/temperature_2m/3] PASSED
+tests/test_lineage.py::test_t14_invalid_cell_rejected[raw_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED
+tests/test_lineage.py::test_t14_geographic_manifest_mismatch PASSED
+tests/test_lineage.py::test_t14_verified_aggregate PASSED
+tests/test_lineage.py::test_t14_verified_heat_rank PASSED
+tests/test_lineage.py::test_t14_verified_daily_average PASSED
+tests/test_lineage.py::test_t14_postgresql_lineage SQL enriched rows matched: 576/576
+SQL hourly metrics matched: 3/3
+SQL heat metrics matched: 4/4
+SQL daily metrics matched: 5/5
+B07 SQL comparison: PASS
+PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_verified PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_source_mismatch[raw_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_source_mismatch[raw_path-incorrect/response.bin] PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_source_mismatch[metadata_path-incorrect/response-meta.json] PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_source_mismatch[attempt_metadata_paths-invalid3] PASSED
+tests/test_lineage.py::test_t14_forecast_manifest_run_mismatch PASSED
+tests/test_lineage.py::test_t14_missing_forecast_manifest PASSED
+tests/test_lineage.py::test_snapshot_rejects_test_database PASSED
+tests/test_lineage.py::test_snapshot_rejects_active_transaction PASSED
+tests/test_lineage.py::test_t14_capture_snapshot Snapshot capture: PASS
+Snapshot cells: 576/576
+Geographic references: 4/4
+All four views share run ID: PASS
+SQL-to-manifest-to-raw run ID: PASS
+Independent geographic run ID: PASS
+SHA-256 and JSON pointer: PASS
+Captured aggregate lineage: PASS
+Snapshot transaction closed: PASS
+B07 end-to-end snapshot: PASS
+Isolated synthetic data cleaned up
+PASSED
+
+============================== 62 passed in 3.92s ==============================
+===== VERIFY DATABASE CLEANUP =====
+ cities | runs | cells
+--------+------+-------
+      0 |    0 |     0
+(1 row)
+
+Tracked working tree after tests: CLEAN
+===== B07 RETEST COMPLETE =====

@@ -1,0 +1,1 @@
+{"raw_path": "raw/source=forecast/city=105343/date=2026-01-01/run_id=2/attempt=1/response.bin", "raw_sha256": "8a3d284c3353d2a4ec60ad21cc0522c1586c81ef73d09a1f72fcf2a671adea7a", "response_status": 200, "retrieved_at_utc": "2026-01-01T00:05:00+00:00", "requested_coordinates": {"latitude": 22.0, "longitude": 40.0}, "returned_coordinates": {"latitude": 22.01, "longitude": 40.01}}
