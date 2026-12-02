@@ -7,3 +7,7 @@ __pycache__/
 *.py[cod]
 
 init-db.ps1.backup
+
+# Generated local demo state and logs
+evidence/demo/
+evidence/local-verification/

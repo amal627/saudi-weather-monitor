@@ -1,0 +1,35 @@
+   demo.sh 6 | utc=2026-12-02T21:51:08Z | instance=swm-final | commit=5855661e1b55
+
+== Step 6 (C) — declared synthetic RH=150 fixture (swm_test only)
+$ docker run --rm --network swm-final-net --env RUN_MODE=test --env DB_NAME=swm_test ... swm-final-app:a05 python -m weather_project.cli demo-invalid --target test
+   baseline run 4: published  accepted=576 rejected=0
+   invalid  run 5: published_with_quarantine  accepted=575 rejected=1
+ run |          status           | reference_hour_utc  |       took        | exp | acc | rej | ins | chg | same | http_requests | published_riyadh |   age    
+-----+---------------------------+---------------------+-------------------+-----+-----+-----+-----+-----+------+---------------+------------------+----------
+   5 | published_with_quarantine | 2026-01-01 00:00:00 | 335 days 21:36:12 | 576 | 575 |   1 |   0 |   0 |  575 | 4             | 12-03 00:51      | 00:00:00
+(1 row)
+
+   quarantine record: test/quarantine/date=2026-01-01/run_id=5/rejected.jsonl
+{
+ "city_id": 104515,
+ "error_code": "humidity_out_of_range",
+ "error_message": "1 validation error for ValueCell\n  Value error, humidity_out_of_range [type=value_error, input_value={'city_id': 104515, 'vari...ty_2m/7', 'run_id': '5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+ "is_test": true,
+ "json_pointer": "/hourly/relative_humidity_2m/7",
+ "raw_path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=5/attempt=1/response.bin",
+ "raw_sha256": "723dac6c30ff97f427151f38729498965a938fd891a274541e24f584841f05cd",
+ "raw_value": 150,
+ "run_id": "5",
+ "valid_at_utc": "2026-01-01T07:00:00Z",
+ "variable_id": 2
+}
+      source_key      | cells_in_run 
+----------------------+--------------
+ apparent_temperature |          192
+ relative_humidity_2m |          191
+ temperature_2m       |          192
+(3 rows)
+
+   current cells | humidity > 100 stored: 575|0   (expected 575|0)
+   OK  production publication unchanged (run 34)
+   [6 invalid done in 6 s]

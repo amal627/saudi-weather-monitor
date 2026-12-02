@@ -18,3 +18,6 @@ tests/fixtures/** -text
 *.jpeg binary
 *.bin binary
 *.bundle binary
+
+# Preserve published verification evidence byte-for-byte.
+docs/verification-*/** -text

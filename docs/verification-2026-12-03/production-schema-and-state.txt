@@ -1,0 +1,46 @@
+BEGIN
+ current_database | current_user |                                                           version                                                            
+------------------+--------------+------------------------------------------------------------------------------------------------------------------------------
+ swm              | postgres     | PostgreSQL 17.12 (Debian 17.12-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+     table_name     
+--------------------
+ cities
+ ingestion_runs
+ swm_schema_version
+ weather_values
+ weather_variables
+(5 rows)
+
+                 conname                 |  source_table  |                             definition                              
+-----------------------------------------+----------------+---------------------------------------------------------------------
+ cities_geo_run_id_fkey                  | cities         | FOREIGN KEY (geo_run_id) REFERENCES ingestion_runs(run_id)
+ weather_values_city_id_fkey             | weather_values | FOREIGN KEY (city_id) REFERENCES cities(city_id)
+ weather_values_first_seen_run_id_fkey   | weather_values | FOREIGN KEY (first_seen_run_id) REFERENCES ingestion_runs(run_id)
+ weather_values_last_changed_run_id_fkey | weather_values | FOREIGN KEY (last_changed_run_id) REFERENCES ingestion_runs(run_id)
+ weather_values_last_seen_run_id_fkey    | weather_values | FOREIGN KEY (last_seen_run_id) REFERENCES ingestion_runs(run_id)
+ weather_values_variable_id_fkey         | weather_values | FOREIGN KEY (variable_id) REFERENCES weather_variables(variable_id)
+(6 rows)
+
+ run_id |   kind    |  status   | is_test |     reference_hour     | expected_cells | accepted_cells | rejected_cells | inserted_cells | changed_cells | unchanged_cells |                 code_revision                  
+--------+-----------+-----------+---------+------------------------+----------------+----------------+----------------+----------------+---------------+-----------------+------------------------------------------------
+      1 | bootstrap | published | f       | 2026-12-02 21:00:00+00 |              0 |              0 |              0 |              0 |             0 |               0 | 7a5715e35a5d711cc7cf1ccbcedccab4ae10f7e5-dirty
+      2 | forecast  | published | f       | 2026-12-02 21:00:00+00 |            576 |            576 |              0 |            576 |             0 |               0 | 7a5715e35a5d711cc7cf1ccbcedccab4ae10f7e5-dirty
+     34 | forecast  | published | f       | 2026-12-02 21:00:00+00 |            576 |            576 |              0 |              0 |             0 |             576 | 1ee8ba3bfa5814a8277c45cc8f574c0e7ef9d8dd
+(3 rows)
+
+ stored_values | duplicate_keys | min | max | min | max 
+---------------+----------------+-----+-----+-----+-----
+           576 |              0 |   2 |  34 |   2 |   2
+(1 row)
+
+ city_name | run_id | available_hours | expected_hours | hot_hours | max_temperature | city_rank 
+-----------+--------+-----------------+----------------+-----------+-----------------+-----------
+ Dammam    |     34 |              24 |             24 |         0 |            27.5 |         1
+ Jeddah    |     34 |              24 |             24 |         0 |            29.2 |         1
+ Makkah    |     34 |              24 |             24 |         0 |            27.2 |         1
+ Riyadh    |     34 |              24 |             24 |         0 |            24.2 |         1
+(4 rows)
+
+COMMIT

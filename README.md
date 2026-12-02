@@ -1,168 +1,102 @@
 # Saudi Weather Monitor
 
-Saudi Weather Monitor is a local data engineering project that collects hourly forecasts for Makkah, Jeddah, Riyadh, and Dammam. It uses Open-Meteo's forecast and geocoding datasets to compare the cities and show how many of the next 24 hours exceed the project's heat threshold.
+A local data engineering pipeline for hourly forecasts in **Makkah, Jeddah,
+Riyadh and Dammam**. Python collects two Open-Meteo datasets, validates and
+normalizes the data, publishes it to PostgreSQL, and serves interactive charts
+and heat-threshold analytics through Streamlit.
 
-The data design uses a shared 48-hour forecast window for the four cities, with one row per city, hour, and weather variable. PostgreSQL stores forecast times in UTC. The dashboard displays times in Saudi Arabia time and indicates when a result is based on incomplete data.
+![Actual temperature and humidity charts](docs/verification-2026-12-03/screenshots/real-temperature-and-humidity.jpg)
 
-## Development environment
+## Start locally
 
-Ubuntu on WSL 2 and Docker Engine are the verified environment on the primary project computer. Each contributor uses Git in a local working copy. OneDrive is used to exchange bundle files and review evidence.
-
-| Project reference | Purpose |
-| --- | --- |
-| `docs/environment.md` | Verified environment and Docker test results |
-| `docs/contracts.md` | Approved data and interface specifications |
-| `config/variables.json` | Weather variable identifiers, source fields, and units |
-| `docs/review-log.md` | Reviews, resolved findings, and merge approvals |
-
-## Run the integrated pipeline locally
-
-Use Ubuntu with Docker Engine, Git, and Bash. Run these commands from a clean
-checkout of the approved integration source. For a new checkout, copy
-`.env.db.example` to `.env.db` and replace the three password placeholders
-with distinct local values. The collector and dashboard can use those writer
-and reader passwords directly. Keep the actual environment file local.
+Use Ubuntu or WSL with Docker Engine and Git. Keep an Ubuntu terminal open
+while the local stack runs on WSL. The operating host and internet must remain
+available for new acquisitions. No hosted database or workflow orchestration
+platform is required. GitHub hosts source and documentation only.
 
 ```bash
-sudo -v
-sudo -n env SWM_INSTANCE=swm-i01 SWM_DASHBOARD_PORT=18501 \
-  bash scripts/start-local.sh --collect-once </dev/null
-```
-
-Open <http://127.0.0.1:18501>. The launcher initializes PostgreSQL 17, registers
-the four cities, applies the analytics views, runs one forecast cycle, and
-starts the dashboard. The instance name gives this checkout its own Docker
-containers, network, image, and PostgreSQL volume. Use a separate checkout
-for each instance to keep its `artifacts/` directory separate. The default
-instance is `swm` and the default dashboard port is `8501`.
-
-The collector log reports the published run and manifest. In the dashboard,
-select a city and hour in **Quality & Trace** and verify the archived response
-and SQL row match the publication displayed in the chart. The dashboard
-connects as `swm_reader` and mounts archived artifacts read-only.
-
-Stop this instance with
-
-```bash
-sudo env SWM_INSTANCE=swm-i01 bash scripts/stop-local.sh
-```
-
-The PostgreSQL volume and local artifacts are retained for replay and review.
-
-## Run the I01 fixture tests
-
-The app image uses Python 3.12 and the pinned `requirements.lock.txt`.
-Archive the committed checkout for testing so the container can read the
-reference samples as well as `tests/`.
-
-```bash
-(
-  set -euo pipefail
-  sudo -v
-  sudo -n docker build --tag swm-i01-app:a05 \
-    --build-arg "SWM_CODE_REVISION=$(git rev-parse HEAD)" .
-
-  i01_fixture_source="$(mktemp -d)"
-  git archive HEAD | tar -x -C "$i01_fixture_source"
-
-  sudo -n docker run --rm --user "$(id -u):$(id -g)" \
-    --mount "type=bind,src=$i01_fixture_source,dst=/app,readonly" \
-    swm-i01-app:a05 bash -c '
-      python -m pip install --quiet --disable-pip-version-check \
-        --target /tmp/i01-pytest pytest &&
-      PYTHONPATH=/tmp/i01-pytest:/app/src \
-        python -m pytest -q -p no:cacheprovider tests
-    '
-)
-```
-
-Database tests with explicit opt-in are skipped in this fixture run.
-See [I01 integration issues](docs/I01-integration-issues.md) for the
-observed results and resolutions.
-
-## Restart, backup, and restore
-
-The I03 exercise verifies persistence after restart and recovery into an
-isolated PostgreSQL 17 test database. The I03 handoff includes the synthetic
-backup, the checksum manifest, the SQL snapshot, and the peer runner.
-The peer runner can be used from macOS with Docker Desktop or Ubuntu/WSL
-with Docker. [I03 operations guide](docs/operations.md#i03-restart-backup-and-restore)
-
-## Share the baseline
-
-The baseline is the first shared commit on `main`. After that commit is created, the repository lead runs the following from the project repository:
-
-```sh
-git status --short
-git rev-parse main
-git log -1 --format='%H | %s' main
-git bundle create ../saudi-weather-monitor-baseline.bundle main
-git bundle verify ../saudi-weather-monitor-baseline.bundle
-```
-
-The shared handoff contains the verified bundle and the full baseline commit ID. The bundle contains the committed project files and their Git history. Actual environment credentials, private backups, and runtime data remain local. The committed `.env.*.example` files contain sample values.
-
-## Restore the baseline on another computer
-
-From the directory containing the downloaded bundle, a teammate uses Git to create a local working copy:
-
-```sh
-git clone --branch main "./saudi-weather-monitor-baseline.bundle" saudi-weather-monitor
+git clone https://github.com/amal627/saudi-weather-monitor.git
 cd saudi-weather-monitor
-git rev-parse HEAD
-git status --short
+cp .env.db.example .env.db
+# Set three distinct local passwords in .env.db. Keep this file private.
+sudo bash scripts/start-local.sh --collect-loop
 ```
 
-The restored commit ID must match the baseline commit ID in the handoff. An empty status report indicates that the working copy is clean. The teammate who performs the check records the commit ID and result.
+Open **http://127.0.0.1:8501**. To collect just one batch, use `--collect-once`.
+The launcher applies the schema, initializes verified city references, builds
+the application and starts the read-only dashboard. Stop local services with
+`sudo bash scripts/stop-local.sh`. The local volume and raw files remain.
 
-Each contributor sets their own Git name and email inside their working copy. The commands below use example values:
+## What the pipeline demonstrates
 
-```sh
-git config --local user.name "Your Name"
-git config --local user.email "your-email@example.com"
+| Stage | Implemented behavior |
+| --- | --- |
+| Generation | Upstream weather models generate forecasts. Geocoding supplies location references. These are two datasets from one provider. |
+| Ingestion | Four sequential forecast requests per hourly cycle, cached geocoding, bounded retries, persistent request budgets and raw response archive. |
+| Transformation | Nested-array flattening, city enrichment, Pydantic and Pandera contracts, quarantine, idempotent upserts and atomic publication. |
+| Serving | PostgreSQL analytical views, temperature and humidity charts, city and time filters, coverage-aware heat indicators and source traces. |
+
+A complete batch contains **4 × 48 × 3 = 576 values**. Four core tables share
+six foreign keys. A fifth table records migration versions. The configurable
+**40 °C** threshold is an educational project indicator. Forecasts are model
+estimates. They are not station observations or official warnings.
+
+## Verified results and source evidence
+
+The local Linux verification recorded **299 passing tests and 15 passing
+subtests**, with all database integration flags enabled and no skipped cases.
+The real production snapshot accepted **576/576** values and had **zero
+duplicate business keys**. A second acquisition advanced all 576 last-seen
+references without changing their numeric values. A separate generated
+humidity-150 test accepted **575/576**, quarantined one value, and preserved
+the production publication.
+
+- [Execution records, exact versions, raw responses and screenshots](docs/verification-2026-12-03/README.md)
+- [Architecture, schema and data contracts](docs/contracts.md)
+- [Operating and recovery guide](docs/operations.md)
+- [Original team Git workflow](docs/team-git-workflow.md)
+- [Team charter, task tracker, leadership log and contribution matrix](docs/team-records/)
+- [Original author history](../../commits/main/)
+- [Report and presentation](docs/submission/)
+
+The source history retains the students' original authors and dates.
+Release-preparation fixes use a distinct author and do not stand in for
+student peer approval or rehearsal evidence. Collaboration invitations will
+be added when the team supplies its GitHub usernames.
+
+## Run all tests
+
+Start the project once to build its image. Then, from a clean committed
+checkout with the example credentials replaced locally:
+
+```bash
+sudo bash scripts/verify-all-local.sh
 ```
 
-The chosen name and email become part of the contributor's commit metadata and travel with shared history.
+The runner creates disposable test clusters on loopback ports 55432–55436.
+It refuses to replace existing containers, tests a temporary Git archive,
+and removes only its labeled disposable containers. Test containers have
+no access to the host Docker socket. The production volume is never a test
+target. Set `SWM_TEST_APP_IMAGE` when using a non-default instance image.
 
-## Exchange and review changes
+## Team
 
-Each task branch starts from the agreed revision of `main`. The contributor records the full starting commit ID, branch name, summary of changes, and tests run. The review log records the reviewer, findings, verified fixes, and approval.
+| Member | Primary area |
+| --- | --- |
+| Amal Mustafa | Sources, collection and local containers |
+| Shaden Abdlgader | Database, transformations and SQL analytics |
+| Wasan Majed | Validation, tests and evidence |
+| Alaa Marshad | Dashboard, integration and demonstration |
 
-For example, a contributor can start a database task branch with:
+Every member is responsible for understanding the complete pipeline.
+The original records document cross-review beyond these primary roles.
 
-```sh
-git rev-parse main
-git switch -c member-b-storage main
-```
+## Data attribution and use
 
-After committing the intended changes, the contributor creates a bundle containing that branch and its history:
-
-```sh
-git bundle create ../member-b-storage.bundle member-b-storage
-git bundle verify ../member-b-storage.bundle
-```
-
-The reviewer or integration lead downloads the bundle beside their local project directory. From inside their repository, they verify it, fetch the branch for review, and inspect the differences:
-
-```sh
-git bundle verify ../member-b-storage.bundle
-git fetch ../member-b-storage.bundle refs/heads/member-b-storage:refs/heads/review/member-b-storage
-git diff main...review/member-b-storage
-```
-
-After reviewer approval, the integration lead merges the reviewed branch into a clean working copy of `main`:
-
-```sh
-git switch main
-git merge --no-ff review/member-b-storage
-```
-
-This merge retains the contributors' original commits and author details. The integration lead resolves any conflicts with the contributors, runs the relevant project tests, and records the resulting commit ID. Later handoffs identify the current approved `main` revision so contributors can start from a common version.
-
-## F04 verification evidence
-
-The F04 record consists of the baseline Git log, bundle verification output, and an independent clone check confirming the baseline commit ID. Review and test evidence is recorded when the work takes place.
-
-## References
-
-- [Git documentation — Bundles](https://git-scm.com/docs/git-bundle)
+Weather data: [Open-Meteo](https://open-meteo.com/), with the attribution and
+[CC BY 4.0 data conditions](https://open-meteo.com/en/licence). Location
+reference data comes from [GeoNames through Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api).
+The free API is for non-commercial use. Check the current
+[upstream terms](https://open-meteo.com/en/terms) before changing the workload.
+Normal hourly operation makes 96 forecast requests per day before retries.
+Application budgets count every attempt, including failed requests.

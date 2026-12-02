@@ -1,0 +1,42 @@
+[
+  {
+    "path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/response.bin",
+    "sha256": "9bebb6dc8205cf9b9d23cec1813a1c3f63f037b2cb88f95e7baa6f5d7cccddb2",
+    "bytes": 1527
+  },
+  {
+    "path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=34/attempt=1/response.bin",
+    "sha256": "8549ac3d46cb4dee2a1bfcf81b442a519d50ee0cd2c4ddac42280825e7e593ac",
+    "bytes": 1524
+  },
+  {
+    "path": "raw/source=forecast/city=108410/date=2026-12-02/run_id=34/attempt=1/response.bin",
+    "sha256": "d1cb82617f3f0fe9ced7e484db268cd496c4a23c65d424bd3e2f296298a50b11",
+    "bytes": 1527
+  },
+  {
+    "path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=34/attempt=1/response.bin",
+    "sha256": "9a5cccda0d155b928cc70d40a08567ed688fdad05117658cc49ce0410ca9e761",
+    "bytes": 1524
+  },
+  {
+    "path": "raw/source=geocoding/city=104515/date=2026-12-02/run_id=1/attempt=1/response.bin",
+    "sha256": "0a2e025b964c815393fb63c7d49705d4d28b14b57eff81e175ba832f91260b48",
+    "bytes": 557
+  },
+  {
+    "path": "raw/source=geocoding/city=105343/date=2026-12-02/run_id=1/attempt=1/response.bin",
+    "sha256": "eec3daddce70a8f78d3e9de4690e6fd3565f584164405cf52030a7e1920e5094",
+    "bytes": 842
+  },
+  {
+    "path": "raw/source=geocoding/city=108410/date=2026-12-02/run_id=1/attempt=1/response.bin",
+    "sha256": "82092eba7246d78020a9402764fad2174670ed29a8c9253bd3941965d54a7338",
+    "bytes": 1091
+  },
+  {
+    "path": "raw/source=geocoding/city=110336/date=2026-12-02/run_id=1/attempt=1/response.bin",
+    "sha256": "b0f4328a0c173b3ceecc025ea50114b0cf5a5f738301dbe738927d77350e6dd9",
+    "bytes": 569
+  }
+]

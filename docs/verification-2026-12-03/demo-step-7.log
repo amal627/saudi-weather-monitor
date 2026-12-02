@@ -1,0 +1,15 @@
+   demo.sh 7 | utc=2026-12-02T21:51:08Z | instance=swm-final | commit=5855661e1b55
+
+== Step 7 (D) — dashboard and the SQL behind it
+   OK  dashboard opens at http://127.0.0.1:18501
+   open http://127.0.0.1:18501 : change 'Cities', then the time period; then the Heat Alert panel
+  city  | run | threshold_c | coverage | hot_hours | first_exceed_riyadh | max_c | city_rank 
+--------+-----+-------------+----------+-----------+---------------------+-------+-----------
+ Dammam |  34 |        40.0 | 24/24    |         0 |                     |  27.5 |         1
+ Jeddah |  34 |        40.0 | 24/24    |         0 |                     |  29.2 |         1
+ Makkah |  34 |        40.0 | 24/24    |         0 |                     |  27.2 |         1
+ Riyadh |  34 |        40.0 | 24/24    |         0 |                     |  24.2 |         1
+(4 rows)
+
+   pick ONE number on screen and match it in this table (same run id)
+   [7 dashboard done in 0 s]

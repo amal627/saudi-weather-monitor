@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": 24.68773,
+    "longitude": 46.72185,
+    "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+    "start_hour": "2026-12-02T21:00",
+    "end_hour": "2026-12-04T20:00",
+    "timezone": "GMT",
+    "timeformat": "unixtime",
+    "temperature_unit": "celsius"
+  },
+  "source": "forecast",
+  "city": "108410",
+  "run_id": 34,
+  "attempt": 1,
+  "duration_ms": 356,
+  "finished_at_utc": "2026-12-02T21:35:21.187165+00:00",
+  "is_test": false
+}

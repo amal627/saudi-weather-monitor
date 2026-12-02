@@ -1,0 +1,13 @@
+{
+  "response_status": 200,
+  "retrieved_at_utc": "2026-12-02T21:28:45.272130+00:00",
+  "raw_path": "raw/source=geocoding/city=105343/date=2026-12-02/run_id=1/attempt=1/response.bin",
+  "raw_sha256": "eec3daddce70a8f78d3e9de4690e6fd3565f584164405cf52030a7e1920e5094",
+  "content_type": "application/json; charset=utf-8",
+  "content_encoding": "deflate",
+  "retry_after": null,
+  "body_representation": "requests_response_content",
+  "error_type": null,
+  "requested_coordinates": null,
+  "returned_coordinates": null
+}
