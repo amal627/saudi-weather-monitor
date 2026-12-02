@@ -1168,18 +1168,26 @@ def test_snapshot_rejects_active_transaction(
 def test_t14_capture_snapshot(verified_snapshot):
     from psycopg.types.json import Jsonb
     from psycopg.pq import TransactionStatus
-    import subprocess
 
     if os.getenv("SWM_B07_INTEGRATION") != "1":
         pytest.skip("Explicit B07 integration opt-in required")
 
-    label = subprocess.check_output([
-        "docker", "inspect", "-f",
-        '{{index .Config.Labels "swm.purpose"}}',
-        "swm-b07-snapshot-test",
-    ], text=True).strip()
-
-    assert label == "b07-synthetic-test"
+    # Verify the disposable target through the database connection itself.
+    # A containerized test runner must not need the host Docker socket merely
+    # to inspect a label. The host-side harness creates and labels the test
+    # container and installs this marker before enabling the integration test.
+    with psycopg.connect(
+        host="127.0.0.1", port=55436, dbname="swm", user="b07_admin",
+        password=os.environ["SWM_B07_TEST_PASSWORD"],
+    ) as isolation_check:
+        identity = isolation_check.execute("""
+            SELECT current_database(), current_user,
+                   shobj_description(oid, 'pg_database')
+            FROM pg_database WHERE datname = current_database()
+        """).fetchone()
+        assert identity == (
+            "swm", "b07_admin", "swm-b07-synthetic-test",
+        ), "B07 requires its explicitly marked disposable database"
 
     root, snapshot = verified_snapshot
 
