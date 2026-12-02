@@ -11,3 +11,6 @@ init-db.ps1.backup
 # Generated local demo state and logs
 evidence/demo/
 evidence/local-verification/
+
+# Internal team study material stays local.
+**/Arabic_Presentation_and_Project_Guide.html
