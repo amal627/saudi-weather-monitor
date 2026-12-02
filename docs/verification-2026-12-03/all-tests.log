@@ -1,0 +1,14 @@
+Prepared isolated test database: swm-final-b04-tests on loopback 55434
+Prepared isolated test database: swm-final-b05-tests on loopback 55433
+Prepared isolated test database: swm-final-b06-tests on loopback 55435
+Prepared isolated test database: swm-final-t13-tests on loopback 55432
+Prepared isolated test database: swm-b07-snapshot-test on loopback 55436
+Prepared isolated A06 test database: swm_test / a06_admin on loopback 55436
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+........................................................................ [ 24%]
+............................................................... [ 45%]
+........................................................................ [ 69%]
+.................................................................. [ 91%]
+..........................                                               [100%]
+299 passed, 15 subtests passed in 23.94s
+All explicit integration flags were enabled; test credentials were not logged.

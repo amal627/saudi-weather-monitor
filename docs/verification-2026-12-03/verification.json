@@ -1,0 +1,48 @@
+{
+  "date_saudi": "2026-12-03",
+  "classification": "automated technical verification",
+  "application_image_revision": "1ee8ba3bfa5814a8277c45cc8f574c0e7ef9d8dd",
+  "test_source_revision": "5855661e1b55e0843bbdb2bd35009a60add46fe6",
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "reported_summary": "299 passed, 15 subtests passed",
+  "production_run": 34,
+  "production_reference_hour_utc": "2026-12-02T21:00:00Z",
+  "expected": 576,
+  "accepted": 576,
+  "rejected": 0,
+  "duplicate_business_keys": 0,
+  "real_upsert_check": {
+    "first_seen_run_id": 2,
+    "last_seen_run_id": 34,
+    "last_changed_run_id": 2,
+    "unchanged": 576
+  },
+  "synthetic_demo": {
+    "database": "swm_test",
+    "latest_run": 5,
+    "expected": 576,
+    "accepted": 575,
+    "rejected": 1,
+    "raw_humidity": 150,
+    "production_run_unchanged": 34
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "postgresql": "17.12",
+    "docker": "29.10.1",
+    "ubuntu": "24.04.3 LTS",
+    "pandera": "0.36.0",
+    "pandas": "2.3.3",
+    "numpy": "2.3.5",
+    "pydantic": "2.14.4",
+    "streamlit": "1.54.0",
+    "plotly": "6.5.2",
+    "psycopg": "3.3.9"
+  },
+  "scope_note": "Technical tests do not certify a student peer approval, a timed team rehearsal, or a Blackboard upload.",
+  "junit_test_records_including_subtests": 314,
+  "test_functions_passed": 299,
+  "subtests_passed": 15
+}

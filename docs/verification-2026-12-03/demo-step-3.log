@@ -1,0 +1,43 @@
+   demo.sh 3 | utc=2026-12-02T21:51:02Z | instance=swm-final | commit=5855661e1b55
+
+== Step 3 (A) — last successful publication: request, raw partitions, manifest, hashes
+ run |  status   | reference_hour_utc  |   took   | exp | acc | rej | ins | chg | same | http_requests | published_riyadh |   age    
+-----+-----------+---------------------+----------+-----+-----+-----+-----+-----+------+---------------+------------------+----------
+  34 | published | 2026-12-02 21:00:00 | 00:00:02 | 576 | 576 |   0 |   0 |   0 |  576 | 4             | 12-03 00:35      | 00:15:41
+(1 row)
+
+   raw partitions source=/city=/date=/run_id=/attempt=:
+   raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/response.bin  1527 bytes
+   raw/source=forecast/city=105343/date=2026-12-02/run_id=34/attempt=1/response.bin  1524 bytes
+   raw/source=forecast/city=108410/date=2026-12-02/run_id=34/attempt=1/response.bin  1527 bytes
+   raw/source=forecast/city=110336/date=2026-12-02/run_id=34/attempt=1/response.bin  1524 bytes
+   one archived API request (raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/request.json):
+{
+ "method": "GET",
+ "url": "https://api.open-meteo.com/v1/forecast",
+ "params": {
+  "latitude": 21.42664,
+  "longitude": 39.82563,
+  "hourly": "temperature_2m,relative_humidity_2m,apparent_temperature",
+  "start_hour": "2026-12-02T21:00",
+  "end_hour": "2026-12-04T20:00",
+  "timezone": "GMT",
+  "timeformat": "unixtime",
+  "temperature_unit": "celsius"
+ },
+ "source": "forecast",
+ "city": "104515",
+ "run_id": 34,
+ "attempt": 1,
+ "duration_ms": 373,
+ "finished_at_utc": "2026-12-02T21:35:20.263352+00:00",
+ "is_test": false
+}
+$ sha256 /mnt/c/Users/AmeenCYS/Documents/Codex/2026-11-06/uk/work/github_release_2026_12_03/project/artifacts/manifests/forecast-34.json
+a7d339c6b48f87f9092ff4e91817f25c3a8f1245b112fddeeb0a985f357d2a64  /mnt/c/Users/AmeenCYS/Documents/Codex/2026-11-06/uk/work/github_release_2026_12_03/project/artifacts/manifests/forecast-34.json
+   hash check: raw_sha256 in DB vs bytes on disk
+   OK  9bebb6dc8205  raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/response.bin
+   OK  8549ac3d46cb  raw/source=forecast/city=105343/date=2026-12-02/run_id=34/attempt=1/response.bin
+   OK  d1cb82617f3f  raw/source=forecast/city=108410/date=2026-12-02/run_id=34/attempt=1/response.bin
+   OK  9a5cccda0d15  raw/source=forecast/city=110336/date=2026-12-02/run_id=34/attempt=1/response.bin
+   [3 run done in 3 s]

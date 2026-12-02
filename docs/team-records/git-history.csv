@@ -1,0 +1,108 @@
+commit,author_date,author_name,author_email,subject
+0a2b5c3853a119ed078e9f2d94f7f88eea96fc9c,2026-11-21T10:10:22+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Initialize Saudi Weather Monitor project
+6bd7a77508b1d228936782adf24a2a6022bcd12b,2026-11-21T15:26:08+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Complete C01 quality plan and fixtures
+b22c35b8b2c9d721ca4eabc4c0525743ac01bfe2,2026-11-22T02:36:41+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"B01: Add database schema, ER diagram, storage decisions and evidence"
+353bf07c883c560a6f01e424ea26dc8a21ce849b,2026-11-22T17:22:13+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"B01: update schema, ER diagram and storage evidence"
+123ab94b221d42cc38d23a392292da79ec85ee03,2026-11-22T18:53:22+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B01: fix ingestion runs ER cardinality
+6b93bc01ddde6fa8078996531a4473ed7769aeac,2026-11-22T20:11:39+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B01: fix ER diagram cardinality
+a1acf2c08bf736345703fdce4d106862cc459109,2026-11-22T23:06:48+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Complete C01 quality plan and test fixtures
+ace123e6b74e267c70fef57859e312e6190b2ffd,2026-11-23T00:16:28+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Implement weather API client and response archiving
+0f5400a5de8ba9309579ed56e150370a3f4055a2,2026-11-23T00:43:03+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Record requested and returned forecast coordinates
+8bc45a4d38a1beb52f06c94596d4287eddb3c3f6,2026-11-23T12:37:55+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"Complete B02 database setup, roles and validation"
+104c3e716ef608fc585fb12c4f67067cd42529a0,2026-11-23T12:54:33+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,Add repeatable database initialization script
+64cf41e2ff7c3904fb86fcd8e766a2254042c32d,2026-11-23T14:27:26+03:00,wasanalhebi-prog,wasan.alhebi@gmail.com,Merge branch 'feature/C01-quality-fixtures' of C:\Users\wasan_t42rki1\Downloads\SaudiWeather-C01-a1acf2c.bundle into feature/C02-schemas
+6beb88f9f27b1d0fb6d1fe84c0c159e46ec5880b,2026-11-23T15:55:27+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,Complete B02 database initialization and T17 verification
+f0723fa1503d2a04d072bf4efdb42e5f91a13456,2026-11-23T16:02:30+03:00,wasanalhebi-prog,wasan.alhebi@gmail.com,Complete C02 schema validation and tests
+8402352d4cd3d582fd1f27a4971e7e7b26049743,2026-11-23T16:06:00+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,Add B02 rerun data preservation evidence
+393f58d77b10ba9eb87e9a61eb8279cfc2bca11f,2026-11-23T16:07:37+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,Document successful B02 reinitialization
+e5e571341c06abe9f5ebec937cd188d57112ce74,2026-11-23T17:04:34+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B02: fix reader permissions and PK rollback evidence
+8d51e073ee1129d0ede72ec3e3e4715191f7893e,2026-11-23T17:21:48+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B02: add isolated clean-start verification evidence
+0e2c95cde6c42ab006776ff9cc4ed7443165a6dc,2026-11-23T17:42:34+03:00,Wasan Alharbi,wasan.alhebi@gmail.com,Complete C02 schema validation and evidence
+d36b796a2e76cba881a709cde28220514da1fa4a,2026-11-23T17:46:52+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B02: align final role verification with swm_reader
+707c02c0a5fc83afc0c79aef32e0a8254fbacd57,2026-11-23T18:27:45+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Merge approved B02 for A03 city bootstrap
+710e498360fe1e8499dc9afc21e9f707f96ed176,2026-11-23T18:52:36+03:00,Wasan Alharbi,wasan.alhebi@gmail.com,Update C02 city identity validation and evidence
+4d9694a64afdcb7d8728ee1c38744b9bf892a3a5,2026-11-23T19:18:31+03:00,Wasan Alharbi,wasan.alhebi@gmail.com,fix C02 archived request city validation evidence
+52e591319c8326a29f2395488527874df85fba52,2026-11-23T19:21:40+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Implement verified city bootstrap and provenance
+062ca9046bc5df6c5e053e3446bc7c4641c91c10,2026-11-23T19:27:58+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Record A03 live bootstrap and cache verification
+6f3c2840b6a1f73ded6599f18874d77abb4645b4,2026-11-23T20:12:45+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Add A03 city bootstrap tests and test evidence
+22ddbcd5b978828cdb5edc5e3b61ead5b7adec1c,2026-11-23T21:05:41+03:00,Wasan Alharbi,wasan.alhebi@gmail.com,Finalize C02 envelope validation and evidence
+e24f0f562470d420bc706bf6e4bb8495b71e3d14,2026-11-23T21:08:38+03:00,Wasan Alharbi,wasan.alhebi@gmail.com,Allow missing returned forecast coordinates
+be6550238fc02c9ff8f89719a9902843826807e1,2026-11-24T12:29:11+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Complete C03 quality validation and quarantine
+a6664366188ffa360cce50fa6afcfeae5eb640df,2026-11-24T13:20:25+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Correct C03 local quarantine evidence
+4689e77009416ade7309a50b5b22f637daadbc89,2026-11-24T16:24:14+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,Merge C03 quality dependencies for B03
+ef76b5544f4f17594a7ffcd05a50022afcc3e952,2026-11-24T16:58:23+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B03: implement forecast normalization and geographic join
+18d10a3f457cb3bef8cd177f05fee3686d51d48b,2026-11-24T17:23:45+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B03: address review feedback and document test reproduction
+31bfaae4d20cd5fe87cda92726f2d969a02ea8c8,2026-11-24T18:30:13+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B04: implement transactional upsert and acquisition replay protection
+5c2644521261b3d6690887a7c9872e8294f56bd1,2026-11-24T19:54:17+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"B04: address review findings for T03-T05, T13 and reproducibility"
+59b2ee8f50c305a0bcfe66b9776d4e782e79e9a0,2026-11-24T20:04:06+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B04: align review summary with final verified test results
+9002308c91b95c11a4eb5235470c7ceb9a566f7a,2026-11-24T21:32:16+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B05: implement atomic forecast publication and run audit
+78955c89ca9afe0a969f3b2cf97c9e8d80b12e3e,2026-11-24T22:07:04+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B05: address atomic publication review findings
+ab8ac5e6fd3a7eda28a26e1c9b01b9ce8881001a,2026-11-25T01:52:23+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"B06: implement SQL analytics, coverage checks and T12 evidence"
+fd19c118eac4f950dee840132244c3b38e89f15c,2026-11-25T02:56:45+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B06: address analytics review findings and verify PostgreSQL 17
+d1580abf6de5cf7aa634cd6f5b8b2a14d90656e4,2026-11-27T06:09:22+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,Implement D02 consistent dashboard snapshot
+79448da77651adff9154b9d623369cc92e24d44b,2026-11-27T07:31:42+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D02: add T10 value checks, DB error test and T17 database guard"
+c2f80c79fb8461fa4fd7f63ba78e61c99fe0ded3,2026-11-27T07:34:25+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D02: record test evidence for 254eafa
+7d60169c5a52efb4de89396a35db2792e2ca4116,2026-11-27T16:11:57+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D02: mark T10 fixtures as test runs and prove reader has no INSERT
+d6eee1272ed571b44a74b28bd75d1d6ddfef2e5d,2026-11-27T16:16:30+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D02: record test evidence for 594c0b3
+404996e4019e6af3f3bf40d224e65e739ae55013,2026-11-28T22:37:46+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D03: test mode, fixture scripts, refresh verification"
+4883ebaf75d493ff525a63cd2264d9cd1dba510a,2026-11-29T01:11:21+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D03: test mode, fixture scripts, refresh verification"
+beb5581d9c7ec91ef9eea6ad79d053fe6c1b1986,2026-11-29T08:11:48+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D03: fix review round 2 (refresh check, connection monitor, safe cleanup)"
+54827528a134824ff043370224aa652457f2bbb9,2026-11-29T10:07:27+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D03: cleanup checks recorded database name and reference hour before any delete
+bc718dc316828aa97b757052c6386b3a000a154f,2026-11-29T12:17:35+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D03: add review record RV-D03 (Accepted, version 0071a5c) and evidence README"
+db5758b161a26d7bccc017088ead9bd6d4aa7604,2026-11-29T20:06:46+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D04: heat alert, coverage and freshness panel"
+4fe8f6b24c67f282ff0d1e65b91ef44c0c442557,2026-11-29T20:07:01+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D04: record unit test run at the D04 commit
+e4f4de5f435be786302b747bc5d74b50af9a56e6,2026-11-29T21:09:16+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D04: hourly city rank, publication coverage, reproducible scenarios, clean release script"
+90b5c05d403ea2db39b539e15a35892116ca36fc,2026-11-29T21:30:57+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D04: scratch passwords generated locally; evidence logs recorded at the delivered commit
+216e2408ad928d790860c8d7da586ee146e79c2d,2026-11-29T21:46:50+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D04: check the scratch password path is outside the repository before creating it
+0deda7f76654ad3ebc53649860a7761bafd72b88,2026-11-29T21:48:03+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D04: record unit tests and SQL scenario logs at release commit 216e240
+0c16faf85451a0ca7f9388b1f7a46ced969ad56a,2026-11-30T07:34:16+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"Add approved B07 lineage files (e421016, member-b07-revised.bundle)"
+e3e092021aa14611637afa083d8fe2716e5c63a6,2026-11-30T00:04:58+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D05: quality, isolation and trace screen"
+e0cae7b00e02a57ab26ad65aaac1a29f4fb801a9,2026-11-30T00:05:52+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: T18 evidence screenshot
+3587d4f6417382bbe880da550bfb483e1f70ffb6,2026-11-30T00:31:03+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D05: address RV-D05 (incomplete trace status, attempt metadata, sanitized errors, T18 log)"
+1aecd97dbfefefd13358bb328ca21685643c5752,2026-11-30T02:33:25+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D05: read attempts from manifest.cities (C05 forecast-3: 4 attempts), failed-attempt reason, manifest quarantine"
+fe9d8347bd71750210d1714cbeec9215bca9aac6,2026-11-30T02:37:25+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: run approved B07 lineage on the same run/key; synthetic production seed for T14
+1c18db3e46a5e01f5a30fc63dbdb320c54fc4e6b,2026-11-30T02:50:27+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: select geocoding candidate by bootstrap manifest pointer; record seed code revision
+9c154e639b174bdb989fcfd5866f1bbd8e8ae806,2026-11-30T03:04:24+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"E-D05 T14: value + moving_avg_3h traces, sha256, same-run SQL, archive, screenshots (synthetic isolated swm)"
+0d7a79b8789a57f122a11a52280f7205acf7a0a7,2026-11-30T03:41:53+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"E-D05 T06: demo-invalid at C05 b524675 on isolated swm_test, same-run SQL 575|0|0|1, manifest, rejected, screenshots"
+df94f50efe5482a95fd7e768973e280a684e9f0d,2026-11-30T03:43:23+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: T18 live check on real artifacts roots and databases
+8b4ecf08a9ad1004b7b5b2b6f505c8de827afce5,2026-11-30T03:44:04+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,E-D05: unified test log (41 passed + T18 live 18/18) from the delivered commit; drop old split log
+a2df92a079d9522cde9d4d824f1dc11c5508d1a9,2026-11-30T03:53:37+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,E-D05: unified test log rerun on d05-release (D04 0deda7f + B07 e421016)
+ebbcdb9876cf0c4e7d9b1eec677d428323060c88,2026-11-30T07:49:58+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,E-D05: run 3 quarantined raw file + sha/pointer check; T18 demo-invalid refused outside test mode before any write
+ad3345d0c1b4a05d1846904d3ad9de75e3aec573,2026-11-30T07:57:04+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"E-D05: unified test log at ebbcdb9 (41 passed, T18 live 18/18, demo-invalid refused outside test mode x3)"
+2f4fa06c463014db714b139908964d9a92fa8030,2026-11-30T08:04:40+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"E-D05: corrected evidence summary (C05 rejected.jsonl is run 3), C05 comparison, clean bundle notes"
+5841082b8fde1a240b4ea343e51886c139f96809,2026-11-30T09:38:07+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,"D05: add RV-D05 review record (accepted 2f4fa06, Wasan Alharbi, 2026-11-30)"
+5aa68bc3446f830f1fc4bd31f8d92cf75eff9157,2026-11-24T23:20:35+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Add forecast collection and status commands
+8724f1cf9beb2c87d4278ecb899440ddc3cbcbc4,2026-11-24T23:26:00+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Record A04 live forecast collection evidence
+0c08b95017d42876f80c3de376b415dd741429ed,2026-11-25T00:02:20+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Attach A04 CLI and T01 execution evidence
+65a0772aa9c402471614c558b1f0c946b7e3985c,2026-11-25T00:22:40+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Record A04 test manifest and city-hour count
+6b2eaa273f832b12198d081d128fe318595d0069,2026-11-25T00:35:03+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Record T01 execution from the A04 handoff
+c25d44436a0e572f1b2bdc1699e32b1f45d4d7b3,2026-11-25T02:18:49+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Add A05 local container startup and verification evidence
+5416e2938f43281ad8075099cfbbd9eec1cfef81,2026-11-25T12:01:04+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Document A05 reproduction and persistence verification
+45aff6ca6b1768b0f0f1f2fb4866f1ea9748a171,2026-11-25T13:22:09+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Add hourly collector scheduling and interruption recovery
+b869e259ce3166b434bfd47fc8fdeb6a845a33eb,2026-11-26T10:58:08+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Strengthen C05 integration coverage and test evidence
+1d450341303c1e66937d13f9ee0aef98e5906d43,2026-11-26T11:29:42+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Record C05 evidence for T01 through T09
+124703c1ea355d113c5e41f251232efcc1894696,2026-11-26T12:08:21+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Run the T06 humidity fixture through demo-invalid
+1f825a2241b26199dd0915e8e8cc7e188a5c27e4,2026-11-26T12:25:37+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Record verified T06 command-line and SQL evidence
+9752bb73847aac74dd190e373d8aeb0f7d49f277,2026-11-26T12:49:27+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Clarify C05 evidence wording
+8779576389a43149e8a3fb5fb71eb349f86759d5,2026-11-26T12:55:46+03:00,Wasan Alharbi,307998628+wasan-alharbi@users.noreply.github.com,Record C05 peer review acceptance
+1262462ddfbc4218fe49881927cb7cd0bc57a7c0,2026-11-25T01:52:23+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,"B06: implement SQL analytics, coverage checks and T12 evidence"
+c1559a7ad94915d649e202f0c5abfab6871ab366,2026-11-25T02:56:45+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B06: address analytics review findings and verify PostgreSQL 17
+f7bad955b3dca8193f275ba5510f0635eea1284d,2026-11-25T18:48:04+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B07: implement verified lineage and document storage tradeoffs
+8857d5d8cafc696b371e6c05a97b810164070a4d,2026-11-25T23:32:39+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B07: document T14 reproduction and correct A03 approval
+f01043e72fc59fd831166efcb59dd31ccda5c4af,2026-11-25T23:34:36+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B07: record verified revision and successful T14 retest
+bc2811bf54e7343cc6e19bb626721c42e29e7a52,2026-11-26T00:36:09+03:00,Shaden Abdlgader,364260246+SFabdlgader@users.noreply.github.com,B07: record Amal independent T14 verification
+81fc65ee5f1f7ad5f5a8d0ccfaf4e526d02b043c,2026-11-30T10:49:09+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Merge approved B06 and B07 storage and lineage for I01
+715287a34b27c79681eec77ce87d43802bb25b85,2026-11-30T10:49:10+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Merge A04–A06 collection and C05 verification for I01
+afbbdaa40eaca9ba5e0b8212b00b8cbc8f252298,2026-11-30T10:56:35+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Start the integrated analytics and dashboard in a local instance
+75d39893a2c7b480cfd5ed44bbced74d825c5fc1,2026-11-30T14:54:29+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: English labels on the Quality & Trace tab (patch verified in I01)
+acf4dfa5f327d5c3879f3bba129782b34a1ed8d6,2026-11-30T15:04:01+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Document I01 startup and fixture verification
+1ed3f0265026c61590f29a00b03d1fcc7988f128,2026-11-30T15:29:28+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: replace Arabic screenshots with English UI (75d3989)
+afb8f7210e06e733ad41e4562426c50fcf5015bf,2026-11-30T15:40:07+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: unified log at 1ed3f02 and report for the English UI change
+9c5e6493ad30ba3d877db89eb1765b37c75326be,2026-11-30T15:50:35+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: report describes the delivered version
+e7dc025854128aa6d2d219776ccac6eb268e9764,2026-11-30T16:14:24+03:00,Alaa Marshad,358926981+alaamarshad@users.noreply.github.com,D05: RV-D05 accepted 9c5e649; D04 bundle name; T18 screenshot crop
+f4bb38f1c9e6699aed60c69b38405a05c411aeb1,2026-11-30T16:31:41+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Integrate the approved D05 handoff into I01
+f04bdc3ca915395d4e3c0d96dd6b8a958ef4fc5d,2026-12-01T02:06:00+03:00,Amal Mustafa,213958148+amal627@users.noreply.github.com,Fix Docker runtime permissions and document I03 recovery
+3e6bfecf26c7fa29f09a1de665da79cdb939a769,2026-12-02T14:05:02+03:00,Saudi Weather Monitor Release Preparation,swm-release@example.invalid,Integrate approved assets and align I05 presentation with course instructions
+7a5715e35a5d711cc7cf1ccbcedccab4ae10f7e5,2026-12-03T00:26:27+03:00,Saudi Weather Monitor Release Preparation,swm-release@example.invalid,Add Pandera validation before publication with regression cases
+1ee8ba3bfa5814a8277c45cc8f574c0e7ef9d8dd,2026-12-03T00:31:46+03:00,Saudi Weather Monitor Release Preparation,swm-release@example.invalid,Normalize source line endings for reproducible Linux builds
+5855661e1b55e0843bbdb2bd35009a60add46fe6,2026-12-03T00:37:10+03:00,Saudi Weather Monitor Release Preparation,swm-release@example.invalid,Verify isolated lineage test target through SQL without Docker socket access

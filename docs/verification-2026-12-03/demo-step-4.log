@@ -1,0 +1,16 @@
+   demo.sh 4 | utc=2026-12-02T21:51:05Z | instance=swm-final | commit=5855661e1b55
+
+== Step 4 (B) — trace one live value to its source bytes
+ run | live_cells | city_hours 
+-----+------------+------------
+  34 |        576 |        192
+(1 row)
+
+   cell: Makkah / temperature_2m / valid_at 2026-12-02T22:00Z (Riyadh 2026-12-03 01:00) = 21.2   run 34
+   raw_path: raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/response.bin
+   pointer : /hourly/temperature_2m/1
+   OK  sha256 of the file matches the DB (9bebb6dc8205cf9b...)
+   value at the pointer in the raw file: 21.2   value in DB: 21.2
+   OK  raw value == DB value
+   same chain in the UI: Quality & Trace tab -> 'Trace a Displayed Value'
+   [4 trace done in 1 s]

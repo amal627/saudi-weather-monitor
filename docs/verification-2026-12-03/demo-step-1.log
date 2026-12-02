@@ -1,0 +1,39 @@
+   demo.sh 1 | utc=2026-12-02T21:51:00Z | instance=swm-final | commit=5855661e1b55
+
+== Step 1 (A) — containerized stack
+$ docker ps -a --filter name=^swm-final-(db|collector|collector-loop|dashboard)$ --format table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}
+NAMES                 IMAGE                  STATUS                      PORTS
+swm-final-dashboard   swm-final-app:a05      Up 15 minutes               127.0.0.1:18501->8501/tcp
+swm-final-collector   swm-final-app:a05      Exited (0) 15 minutes ago   
+swm-final-db          postgres:17-bookworm   Up 17 minutes               5432/tcp
+$ docker volume ls --filter name=swm-final-pgdata
+DRIVER    VOLUME NAME
+local     swm-final-pgdata
+$ docker exec swm-final-dashboard python -m weather_project.cli status
+{
+  "latest_attempt": {
+    "run_id": 34,
+    "status": "published",
+    "reference_hour": "2026-12-02T21:00:00+00:00",
+    "started_at": "2026-12-02T21:35:19.867298+00:00",
+    "finished_at": "2026-12-02T21:35:22.220787+00:00",
+    "error_type": null,
+    "error_code": null,
+    "next_allowed_at": null
+  },
+  "latest_publication": {
+    "run_id": 34,
+    "status": "published",
+    "reference_hour": "2026-12-02T21:00:00+00:00",
+    "published_at": "2026-12-02T21:35:22.220787+00:00",
+    "manifest_path": "manifests/forecast-34.json",
+    "expected_cells": 576,
+    "accepted_cells": 576,
+    "rejected_cells": 0,
+    "inserted_cells": 0,
+    "changed_cells": 0,
+    "unchanged_cells": 576,
+    "artifact_export_warning": null
+  }
+}
+   [1 stack done in 2 s]

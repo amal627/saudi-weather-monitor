@@ -1,0 +1,16 @@
+   demo.sh 5 | utc=2026-12-02T21:51:06Z | instance=swm-final | commit=5855661e1b55
+
+== Step 5 (B) — latest-state upsert: no duplicates, history kept
+ run |  status   | reference_hour_utc  |   took   | exp | acc | rej | ins | chg | same | http_requests | published_riyadh |   age    
+-----+-----------+---------------------+----------+-----+-----+-----+-----+-----+------+---------------+------------------+----------
+  34 | published | 2026-12-02 21:00:00 | 00:00:02 | 576 | 576 |   0 |   0 |   0 |  576 | 4             | 12-03 00:35      | 00:15:45
+(1 row)
+
+ stored_keys | duplicate_keys | live_in_run | new_keys_in_run | changed_in_run | older_hours_kept 
+-------------+----------------+-------------+-----------------+----------------+------------------
+         576 |              0 |         576 |               0 |              0 |                0
+(1 row)
+
+   live_in_run = 576 · new keys come from the window moving forward
+   same value => last_seen moves, last_changed stays (T03/T04)
+   [5 history done in 2 s]
