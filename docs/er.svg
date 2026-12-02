@@ -1,6 +1,6 @@
 
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780">
-  <rect width="1200" height="780" fill="#f8fafc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <rect width="1600" height="900" fill="#f8fafc"/>
   <style>
     .heading { font: bold 26px Arial, sans-serif; fill: #0f172a; }
     .sub { font: 15px Arial, sans-serif; fill: #475569; }
@@ -14,10 +14,10 @@
   </style>
 
   <text x="40" y="45" class="heading">Saudi Weather Monitor - ER Diagram</text>
-  <text x="40" y="73" class="sub">B01 | Four core tables | Five foreign keys | PostgreSQL</text>
+  <text x="40" y="73" class="sub">B01 | Four core tables | Six foreign keys | PostgreSQL (incl. migration 002_city_provenance)</text>
 
   <!-- cities -->
-  <rect x="40" y="120" width="320" height="280" rx="10" class="table"/>
+  <rect x="40" y="120" width="320" height="400" rx="10" class="table"/>
   <path d="M50 120 H350 Q360 120 360 130 V165 H40 V130 Q40 120 50 120" class="head"/>
   <text x="60" y="150" class="name">cities</text>
   <text x="60" y="195" class="field">city_id</text>
@@ -28,15 +28,20 @@
   <text x="60" y="315" class="field">country_code, feature_code</text>
   <text x="60" y="345" class="field">admin_region</text>
   <text x="60" y="375" class="field">source_record</text>
+  <text x="60" y="405" class="field">geo_run_id</text>
+  <text x="290" y="405" class="key">FK</text>
+  <text x="60" y="435" class="field">geo_retrieved_at</text>
+  <text x="60" y="465" class="field">geo_raw_path</text>
+  <text x="60" y="495" class="field">geo_raw_sha256</text>
 
   <!-- weather_variables -->
-  <rect x="40" y="455" width="320" height="175" rx="10" class="table"/>
-  <path d="M50 455 H350 Q360 455 360 465 V500 H40 V465 Q40 455 50 455" class="head"/>
-  <text x="60" y="485" class="name">weather_variables</text>
-  <text x="60" y="530" class="field">variable_id</text>
-  <text x="290" y="530" class="key">PK</text>
-  <text x="60" y="560" class="field">source_key</text>
-  <text x="60" y="590" class="field">unit</text>
+  <rect x="40" y="575" width="320" height="175" rx="10" class="table"/>
+  <path d="M50 575 H350 Q360 575 360 585 V620 H40 V585 Q40 575 50 575" class="head"/>
+  <text x="60" y="605" class="name">weather_variables</text>
+  <text x="60" y="650" class="field">variable_id</text>
+  <text x="290" y="650" class="key">PK</text>
+  <text x="60" y="680" class="field">source_key</text>
+  <text x="60" y="710" class="field">unit</text>
 
   <!-- weather_values -->
   <rect x="475" y="150" width="330" height="445" rx="10" class="table"/>
@@ -81,8 +86,8 @@
   <text x="369" y="185" class="rel">1</text>
   <text x="450" y="216" class="rel">N</text>
 
-  <path d="M360 530 H420 V255 H475" class="line"/>
-  <text x="369" y="520" class="rel">1</text>
+  <path d="M360 650 H420 V255 H475" class="line"/>
+  <text x="369" y="640" class="rel">1</text>
   <text x="450" y="246" class="rel">N</text>
 
   <path d="M805 435 H855 V275 H900" class="line"/>
@@ -94,6 +99,10 @@
   <text x="882" y="265" class="rel">1</text>
   <text x="882" y="280" class="rel">1</text>
   <text x="882" y="295" class="rel">1</text>
-  <text x="40" y="700" class="sub">PK: Primary Key | FK: Foreign Key | 1:N: One referenced record to many weather values</text>
-  <text x="40" y="730" class="sub">Run provenance: first_seen_run_id, last_seen_run_id, last_changed_run_id</text>
+  <path d="M40 405 H20 V100 H1030 V180" class="line" stroke-dasharray="8 5"/>
+  <text x="24" y="398" class="rel">N</text>
+  <text x="1037" y="172" class="rel">1</text>
+  <text x="420" y="92" class="rel">cities.geo_run_id → ingestion_runs.run_id (bootstrap run that fetched the city)</text>
+  <text x="40" y="820" class="sub">PK: Primary Key | FK: Foreign Key | 1:N: One referenced record to many weather values</text>
+  <text x="40" y="850" class="sub">Run provenance: first_seen_run_id, last_seen_run_id, last_changed_run_id</text>
 </svg>
