@@ -28,7 +28,19 @@
       57979
     ]
   ],
-  "pptx_sha256": "fab955f9852fb2174c846117d31c43ea164f6753806f0ac059cc7067cc8cf017",
+  "pptx_sha256": "3fdeac5d82d87b9e1aa7b908d22d5b80530aab8e40555105d80414c8c8da08d0",
   "actual_tests": "299 passed, 15 subtests passed",
-  "review": "All report pages and presentation slides inspected. Final changes re-rendered and inspected."
+  "review": "All report pages and presentation slides inspected. Final changes re-rendered and inspected.",
+  "cover_update": {
+    "report_pages": 30,
+    "reference_source_unchanged": true,
+    "body_text_changed_only_for_author_name": true,
+    "all_pages_rendered_and_reviewed": true,
+    "presentation_changed_only_on_slide_1": true,
+    "speaker_notes_unchanged": true,
+    "course": "Data Engineering",
+    "instructor": "Dr. Ahmad Qutbuddin",
+    "student_ids_in_public_documents": false,
+    "separate_local_submission_retains_student_ids": true
+  }
 }

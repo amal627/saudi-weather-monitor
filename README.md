@@ -85,7 +85,7 @@ target. Set `SWM_TEST_APP_IMAGE` when using a non-default instance image.
 | --- | --- |
 | Amal Mustafa | Sources, collection and local containers |
 | Shaden Abdlgader | Database, transformations and SQL analytics |
-| Wasan Majed | Validation, tests and evidence |
+| Wasan Alharbi | Validation, tests and evidence |
 | Alaa Marshad | Dashboard, integration and demonstration |
 
 Every member is responsible for understanding the complete pipeline.
@@ -100,3 +100,6 @@ The free API is for non-commercial use. Check the current
 [upstream terms](https://open-meteo.com/en/terms) before changing the workload.
 Normal hourly operation makes 96 forecast requests per day before retries.
 Application budgets count every attempt, including failed requests.
+
+
+Commit metadata was corrected on 3 December 2026 to remove automatic bot co-author trailers. Primary authors, dates and all historical file trees are unchanged. [Original-to-current commit IDs](docs/history/commit-id-map.csv) preserve the trace from recorded execution evidence.
