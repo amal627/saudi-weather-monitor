@@ -5,8 +5,18 @@
     "bytes": 1527
   },
   {
+    "path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=35/attempt=1/response.bin",
+    "sha256": "f9bc33477de4e1041801a452412458d30f21c80d8e96efa3cd8cd7749b7a4c5b",
+    "bytes": 1527
+  },
+  {
     "path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=34/attempt=1/response.bin",
     "sha256": "8549ac3d46cb4dee2a1bfcf81b442a519d50ee0cd2c4ddac42280825e7e593ac",
+    "bytes": 1524
+  },
+  {
+    "path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=35/attempt=1/response.bin",
+    "sha256": "333b0f10862e5161a1f40d2b1128c4ecd3c4c5e920f37f3d3280666c35e78238",
     "bytes": 1524
   },
   {
@@ -15,8 +25,18 @@
     "bytes": 1527
   },
   {
+    "path": "raw/source=forecast/city=108410/date=2026-12-02/run_id=35/attempt=1/response.bin",
+    "sha256": "6dfc95ef5ce8f23e08dc282730825745ad431d97bd844de8e57d2e9b1ee7b2f1",
+    "bytes": 1526
+  },
+  {
     "path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=34/attempt=1/response.bin",
     "sha256": "9a5cccda0d155b928cc70d40a08567ed688fdad05117658cc49ce0410ca9e761",
+    "bytes": 1524
+  },
+  {
+    "path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=35/attempt=1/response.bin",
+    "sha256": "be1bbe69890e9b90c00692f73f472d2aefa0901229a4e65fee0c073d45912e45",
     "bytes": 1524
   },
   {

@@ -1,0 +1,34 @@
+{
+  "report_pages": 30,
+  "presentation_slides": 20,
+  "main_slides": 12,
+  "backup_slides": 8,
+  "native_powerpoint_export": true,
+  "native_word_export": true,
+  "speaker_notes_checked": 20,
+  "embedded_images": [
+    [
+      "ppt/media/image.jpeg",
+      70887
+    ],
+    [
+      "ppt/media/image2.jpeg",
+      50865
+    ],
+    [
+      "ppt/media/image3.jpeg",
+      55122
+    ],
+    [
+      "ppt/media/image4.jpeg",
+      39999
+    ],
+    [
+      "ppt/media/image5.jpeg",
+      57979
+    ]
+  ],
+  "pptx_sha256": "fab955f9852fb2174c846117d31c43ea164f6753806f0ac059cc7067cc8cf017",
+  "actual_tests": "299 passed, 15 subtests passed",
+  "review": "All report pages and presentation slides inspected. Final changes re-rendered and inspected."
+}

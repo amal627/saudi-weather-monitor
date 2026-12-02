@@ -1,0 +1,19 @@
+{
+  "response_status": 200,
+  "retrieved_at_utc": "2026-12-02T22:08:25.839915+00:00",
+  "raw_path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=35/attempt=1/response.bin",
+  "raw_sha256": "333b0f10862e5161a1f40d2b1128c4ecd3c4c5e920f37f3d3280666c35e78238",
+  "content_type": "application/json; charset=utf-8",
+  "content_encoding": "deflate",
+  "retry_after": null,
+  "body_representation": "requests_response_content",
+  "error_type": null,
+  "requested_coordinates": {
+    "latitude": 21.49012,
+    "longitude": 39.18624
+  },
+  "returned_coordinates": {
+    "latitude": 21.476273,
+    "longitude": 39.16241
+  }
+}

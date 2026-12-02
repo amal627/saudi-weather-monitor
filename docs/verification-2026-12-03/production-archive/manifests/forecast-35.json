@@ -1,0 +1,131 @@
+{
+  "accepted_cells": 576,
+  "b04_batch_sha256": "f578cd9cb024ed5d14de6d47acfd771d5e10dfdb983492dab82e209b37254762",
+  "b05_batch_sha256": "ac84f4f12f386b60d7d6f8519e75254673954c3e81068f264a446372c593f214",
+  "changed_cells": 0,
+  "cities": [
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/source=forecast/city=104515/date=2026-12-02/run_id=35/attempt=1/response-meta.json"
+      ],
+      "city_id": 104515,
+      "city_name": "Makkah",
+      "expected_cells": 144,
+      "metadata_path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=35/attempt=1/response-meta.json",
+      "raw_path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=35/attempt=1/response.bin",
+      "raw_sha256": "f9bc33477de4e1041801a452412458d30f21c80d8e96efa3cd8cd7749b7a4c5b",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 21.42664,
+        "longitude": 39.82563
+      },
+      "retrieved_at_utc": "2026-12-02T22:08:25.295787+00:00",
+      "returned_coordinates": {
+        "latitude": 21.405973,
+        "longitude": 39.857143
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/source=forecast/city=105343/date=2026-12-02/run_id=35/attempt=1/response-meta.json"
+      ],
+      "city_id": 105343,
+      "city_name": "Jeddah",
+      "expected_cells": 144,
+      "metadata_path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=35/attempt=1/response-meta.json",
+      "raw_path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=35/attempt=1/response.bin",
+      "raw_sha256": "333b0f10862e5161a1f40d2b1128c4ecd3c4c5e920f37f3d3280666c35e78238",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 21.49012,
+        "longitude": 39.18624
+      },
+      "retrieved_at_utc": "2026-12-02T22:08:25.839915+00:00",
+      "returned_coordinates": {
+        "latitude": 21.476273,
+        "longitude": 39.16241
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/source=forecast/city=108410/date=2026-12-02/run_id=35/attempt=1/response-meta.json"
+      ],
+      "city_id": 108410,
+      "city_name": "Riyadh",
+      "expected_cells": 144,
+      "metadata_path": "raw/source=forecast/city=108410/date=2026-12-02/run_id=35/attempt=1/response-meta.json",
+      "raw_path": "raw/source=forecast/city=108410/date=2026-12-02/run_id=35/attempt=1/response.bin",
+      "raw_sha256": "6dfc95ef5ce8f23e08dc282730825745ad431d97bd844de8e57d2e9b1ee7b2f1",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 24.68773,
+        "longitude": 46.72185
+      },
+      "retrieved_at_utc": "2026-12-02T22:08:26.366758+00:00",
+      "returned_coordinates": {
+        "latitude": 24.710016,
+        "longitude": 46.688103
+      }
+    },
+    {
+      "accepted_cells": 144,
+      "attempt_metadata_paths": [
+        "raw/source=forecast/city=110336/date=2026-12-02/run_id=35/attempt=1/response-meta.json"
+      ],
+      "city_id": 110336,
+      "city_name": "Dammam",
+      "expected_cells": 144,
+      "metadata_path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=35/attempt=1/response-meta.json",
+      "raw_path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=35/attempt=1/response.bin",
+      "raw_sha256": "be1bbe69890e9b90c00692f73f472d2aefa0901229a4e65fee0c073d45912e45",
+      "rejected_cells": 0,
+      "requested_coordinates": {
+        "latitude": 26.43442,
+        "longitude": 50.10326
+      },
+      "retrieved_at_utc": "2026-12-02T22:08:26.865138+00:00",
+      "returned_coordinates": {
+        "latitude": 26.430227,
+        "longitude": 50.117645
+      }
+    }
+  ],
+  "code_revision": "1ee8ba3bfa5814a8277c45cc8f574c0e7ef9d8dd",
+  "config_hash": "7a63401d58476f3e3995b187a4bc1b30d7dd90fce8e740e75e0992f46fbdf982",
+  "config_snapshot": {
+    "alert_threshold_c": 40.0,
+    "alert_variable_id": 1,
+    "api_internal_daily_budget": 500,
+    "api_internal_hourly_budget": 60,
+    "display_timezone": "Asia/Riyadh",
+    "forecast_hours": 48,
+    "forecast_variables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "apparent_temperature"
+    ],
+    "http_connect_timeout_seconds": 5,
+    "http_read_timeout_seconds": 20,
+    "max_http_attempts": 3,
+    "run_mode": "production",
+    "source": "Open-Meteo Forecast API"
+  },
+  "expected_cells": 576,
+  "finished_at": "2026-12-02T22:08:27.585903+00:00",
+  "inserted_cells": 12,
+  "is_test": false,
+  "kind": "forecast",
+  "manifest_path": "manifests/forecast-35.json",
+  "published_at": "2026-12-02T22:08:27.585903+00:00",
+  "quarantine": [],
+  "reference_hour": "2026-12-02T22:00:00+00:00",
+  "rejected_cells": 0,
+  "request_count": 4,
+  "run_id": 35,
+  "started_at": "2026-12-02T22:08:24.884611+00:00",
+  "status": "published",
+  "unchanged_cells": 564
+}
