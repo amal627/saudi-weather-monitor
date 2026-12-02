@@ -13,7 +13,7 @@ WORKDIR /app
 COPY requirements.lock.txt /app/requirements.lock.txt
 RUN python -m pip install --no-cache-dir --only-binary=:all: --no-deps -r requirements.lock.txt \
     && python -m pip check \
-    && python -c "import requests, psycopg, pydantic, streamlit, plotly"
+    && python -c "import requests, psycopg, pydantic, pandera.pandas, streamlit, plotly"
 
 COPY . /app
 RUN chmod -R a+rX /app && mkdir -p /data && chown 1000:1000 /data
