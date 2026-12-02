@@ -17,6 +17,7 @@ from .quality import (
 )
 from .schemas import EnvelopeError, FORECAST_HOURS, validate_envelope
 from .settings import EXPECTED_VARIABLES
+from .pandera_contract import validate_normalized_cells
 
 
 EXPECTED_CELLS = (
@@ -201,6 +202,10 @@ def transform_batch(
 
     accepted = result["accepted"]
     quarantine = result["quarantine"]
+
+    validate_normalized_cells(
+        accepted, run_id=run_id, reference_hour=anchor,
+    )
 
     if len(accepted) + len(quarantine) != EXPECTED_CELLS:
         raise ValueError("Cell accounting mismatch")
