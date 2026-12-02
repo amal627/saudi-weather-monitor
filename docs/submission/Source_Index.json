@@ -1,0 +1,498 @@
+{
+  "source_revision": "2537bf78b5792943ae9c079d59c40658a0318fb9",
+  "repository": "https://github.com/amal627/saudi-weather-monitor",
+  "files": [
+    {
+      "path": "config/cities.json",
+      "bytes": 230,
+      "sha256": "da7438ac728dbde13eb9a6df678f2f3eda38d14a937d94ebae1d9d76200b3953",
+      "lines": 6
+    },
+    {
+      "path": "config/variables.json",
+      "bytes": 223,
+      "sha256": "9ac19ee8a769663340026a4d7a668adc318416a95fe718b31b824f8276378068",
+      "lines": 17
+    },
+    {
+      "path": "dashboard/app.py",
+      "bytes": 9521,
+      "sha256": "7e60b12fef325697080ba66f2b931756112c5f45397688ed613b4a4c9874c4e0",
+      "lines": 325
+    },
+    {
+      "path": "dashboard/d03_test_source.py",
+      "bytes": 3404,
+      "sha256": "40a96270e610a27960896bacf1a1362e70a6713b7d8a7b0a3b8f418990bb9a24",
+      "lines": 111
+    },
+    {
+      "path": "dashboard/heat.py",
+      "bytes": 17989,
+      "sha256": "c2de0fb14bca6b2f03fe6de293e593a73397ac048e93aac1a73de88060abc17a",
+      "lines": 422
+    },
+    {
+      "path": "dashboard/heat_panel.py",
+      "bytes": 7879,
+      "sha256": "a87ce464ff75a2e9fde18d92c06279f0bdb471260686a5aaabdcf0a57d07cdd6",
+      "lines": 185
+    },
+    {
+      "path": "dashboard/quality_screen.py",
+      "bytes": 12777,
+      "sha256": "c5b95323dbc2cf38d8f264d348d9236fa69e9482d4537fc6c655f3cd1eee5be9",
+      "lines": 218
+    },
+    {
+      "path": "Dockerfile",
+      "bytes": 795,
+      "sha256": "cf4925278ac846a19d4766f869a06b1d4054b12a3fe8444dcab2f3588673b297",
+      "lines": 22
+    },
+    {
+      "path": "docs/evidence/B01-foreign-keys.sql",
+      "bytes": 567,
+      "sha256": "c847a0b903e5941e58e3f8df8172d1131590b5ccdbb20b24ac5a0f80cf91f43d",
+      "lines": 15
+    },
+    {
+      "path": "docs/evidence/B02-pk-test.sql",
+      "bytes": 302,
+      "sha256": "6f8391a8af095ef71fca1968f86ee8f17fecc75ee5926d68d21adf464e04f17a",
+      "lines": 11
+    },
+    {
+      "path": "docs/evidence/B02-T17-tests.sql",
+      "bytes": 2761,
+      "sha256": "95ca4014e4683b38618a3faf06e1cc0171494afce05b3455da2cd284af04e981",
+      "lines": 56
+    },
+    {
+      "path": "requirements.in",
+      "bytes": 64,
+      "sha256": "26e0ec25ed7239605e17a640c68ee154ea333c86f58ff0005adfce0133e2b9e8",
+      "lines": 3
+    },
+    {
+      "path": "requirements.lock.txt",
+      "bytes": 1060,
+      "sha256": "435f30629927c341bc6772a0de35e9d992e76642bf36d30055ef159d29eebe36",
+      "lines": 51
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 57,
+      "sha256": "bb7ddbe56586e138470436c3f8c866f2fa162f3fdd983bfc9d6b3a7f819659e3",
+      "lines": 3
+    },
+    {
+      "path": "scripts/d03_fixture.py",
+      "bytes": 13070,
+      "sha256": "b2ea8b8cc8e2316696499ca40b6b21bbff0a0f1ff4aa2d3dbc536c7a049c9fb2",
+      "lines": 274
+    },
+    {
+      "path": "scripts/d03_net_monitor.py",
+      "bytes": 4845,
+      "sha256": "c7522c6a7010148820b82e67afbb54cf352615c2252e802f46a7bfbd2c7632ef",
+      "lines": 120
+    },
+    {
+      "path": "scripts/d03_run_dashboard.py",
+      "bytes": 1677,
+      "sha256": "db8c66a09d8317a04bb4fe37b4a6663530f81554a48f9c684d5e341a8afc8899",
+      "lines": 43
+    },
+    {
+      "path": "scripts/d04_release_bundle.sh",
+      "bytes": 5992,
+      "sha256": "f938948fbc638d06904e3210560559da65c807bbd8b52c5880d650f211381726",
+      "lines": 120
+    },
+    {
+      "path": "scripts/d04_scratch.sh",
+      "bytes": 6982,
+      "sha256": "809cc783b48c96a5538a4279b4ea97e0623503c228d8ad60969056132745004b",
+      "lines": 164
+    },
+    {
+      "path": "scripts/d05_seed_synthetic_production.py",
+      "bytes": 12621,
+      "sha256": "af81c178fa931f7c20e349f008c074ec79eca5facbbfc14379c224af0115b587",
+      "lines": 188
+    },
+    {
+      "path": "scripts/d05_t18_live_check.py",
+      "bytes": 4738,
+      "sha256": "00669324b1efd133897a9361363da91b6b03e18f71e058038f88b3f3b95b53df",
+      "lines": 89
+    },
+    {
+      "path": "scripts/demo.sh",
+      "bytes": 32947,
+      "sha256": "8299d1f952472b0c5570a9e969031e7da807504f89daa3b61d8ec7a6395b2e18",
+      "lines": 694
+    },
+    {
+      "path": "scripts/export-appendix.py",
+      "bytes": 5832,
+      "sha256": "baae2f4410cd7b489b5a10d0b8fb44889839e3d6ec5e20d534e4b647f566fc69",
+      "lines": 129
+    },
+    {
+      "path": "scripts/publish_next_test_run.py",
+      "bytes": 2427,
+      "sha256": "b41cf042adc85a538a83daccc6e9dc5516bbeec6ad40ee3145cee7db4bde0a10",
+      "lines": 53
+    },
+    {
+      "path": "scripts/record_d02_evidence.py",
+      "bytes": 4503,
+      "sha256": "821379d38f91dbfe3288c69bf7e1a52d0b73e96e4987ef710ce3ad10eda66b31",
+      "lines": 137
+    },
+    {
+      "path": "scripts/rehearsal.sh",
+      "bytes": 7122,
+      "sha256": "ff5413928d19c180535a9358cc42d4bd34eb0e03301f4b8cbe4da42f364af60a",
+      "lines": 163
+    },
+    {
+      "path": "scripts/start-local.sh",
+      "bytes": 13521,
+      "sha256": "cbc58c0875412c75fd012518a0547f54ba2af49980b15a9541fd45acd02f744d",
+      "lines": 329
+    },
+    {
+      "path": "scripts/stop-local.sh",
+      "bytes": 824,
+      "sha256": "6607b186f989e3fb45a2e69d558438945413bfa29fbdfbd7425eaa563cadba33",
+      "lines": 20
+    },
+    {
+      "path": "scripts/verify-all-local.sh",
+      "bytes": 5895,
+      "sha256": "8de13a442ef1d15f3e5cd5036369b562e64562d09b9c8646e98554228103841e",
+      "lines": 109
+    },
+    {
+      "path": "scripts/verify_d03_refresh.py",
+      "bytes": 10766,
+      "sha256": "59246cc982dd57121dee0f9e77c120e647055e47191ab1e78411073d14246a8a",
+      "lines": 215
+    },
+    {
+      "path": "sql/001_schema.sql",
+      "bytes": 2495,
+      "sha256": "99766af91f90a3108d4c378a4cf1d2d49536de6269e8f4e574363962e9c6a765",
+      "lines": 81
+    },
+    {
+      "path": "sql/002_seed_variables.sql",
+      "bytes": 365,
+      "sha256": "aed97da43f2ab4dab9a5a7ba7bb5a0eae455d06a8d87191647ef5a8ef3cca126",
+      "lines": 10
+    },
+    {
+      "path": "sql/003_views.sql",
+      "bytes": 10087,
+      "sha256": "190b24c79b96e6321dcf07a997fab7097a8c8cac16b82e8087f05ff435191944",
+      "lines": 379
+    },
+    {
+      "path": "sql/004_readonly_role.sql",
+      "bytes": 497,
+      "sha256": "0c9e07c5850a4e6e1d228f760bdd0f7a06e2a2c978df7f7dfd8f9cdcf709866d",
+      "lines": 20
+    },
+    {
+      "path": "sql/005_database_roles.sql",
+      "bytes": 816,
+      "sha256": "a8f307c27254503cd0c4c47ed3dc05c28a0beb1f68b7ad27177f0157a41a8996",
+      "lines": 24
+    },
+    {
+      "path": "sql/006_production_roles.sql",
+      "bytes": 614,
+      "sha256": "a4435f40c70f16af5133f224ee1b4efc69babe06db7d18909c49044d0d1fbeef",
+      "lines": 14
+    },
+    {
+      "path": "sql/007_upsert.sql",
+      "bytes": 1513,
+      "sha256": "8d5f8a4181d2a5846954296900358289e51f32c743ab4d102af41ae45a079dca",
+      "lines": 59
+    },
+    {
+      "path": "sql/checks.sql",
+      "bytes": 5094,
+      "sha256": "d10cbd61c947e96817ad4cf78ef3f2982853930b124af6977a34d10b9a7b67c3",
+      "lines": 231
+    },
+    {
+      "path": "sql/checks_d04_heat.sql",
+      "bytes": 6241,
+      "sha256": "f9149c7e5f9fdc479dd7f475624a5efe73122a7606414b32d10193eec4f26f72",
+      "lines": 135
+    },
+    {
+      "path": "sql/migrations/002_city_provenance.sql",
+      "bytes": 763,
+      "sha256": "751fe5795e9930e40421b67d1425fe42b650814735ebe40af9351654e689d156",
+      "lines": 22
+    },
+    {
+      "path": "sql/test_valid_at.sql",
+      "bytes": 1054,
+      "sha256": "b541fa3f59d5fc65d24c6fc00fcddfcb6d6110748498ee869b97b4da2eb38bbd",
+      "lines": 32
+    },
+    {
+      "path": "src/weather_project/archive.py",
+      "bytes": 6306,
+      "sha256": "6106962028558a206163dfbcda1efb109f5dd88065459526cfaf641d11b79afa",
+      "lines": 179
+    },
+    {
+      "path": "src/weather_project/artifacts_access.py",
+      "bytes": 6996,
+      "sha256": "e5bb04051eb9fa5505151a456f375a9b9604befa307aec8fddd395ad6a58bcc0",
+      "lines": 160
+    },
+    {
+      "path": "src/weather_project/bootstrap.py",
+      "bytes": 7413,
+      "sha256": "0987347944efc59e966365b4b358f135856f13fe6d1ac7800bdabd83e5aa2fcf",
+      "lines": 192
+    },
+    {
+      "path": "src/weather_project/city_store.py",
+      "bytes": 4910,
+      "sha256": "3ba3372f38cbd0ff3879311f84dcbf7e0d7313a441eef36cd13d2ad750aab0f5",
+      "lines": 134
+    },
+    {
+      "path": "src/weather_project/cli.py",
+      "bytes": 8945,
+      "sha256": "16fe11caaaf7b0c01cb0a2a86be46b57d282528ff2fd355020a72a808dbf45bd",
+      "lines": 243
+    },
+    {
+      "path": "src/weather_project/clients.py",
+      "bytes": 10730,
+      "sha256": "cd3feb2f628e78fabcb39200fb59eca357c20797f4262a3e779aae02c8c2d34c",
+      "lines": 302
+    },
+    {
+      "path": "src/weather_project/collector.py",
+      "bytes": 7350,
+      "sha256": "61ae640f0002b145f1e33f0fd7ca9ef63357e078c4ebf2668a23de9ff44a8662",
+      "lines": 185
+    },
+    {
+      "path": "src/weather_project/dashboard_checks.py",
+      "bytes": 32928,
+      "sha256": "7981a32f95bb97e5d873a6d479967afa29b9f8a9c7dcee2597171eaa0ad47371",
+      "lines": 548
+    },
+    {
+      "path": "src/weather_project/dashboard_data.py",
+      "bytes": 5099,
+      "sha256": "88f589aa5457d958be01466740a17e9c343c30fc568dcf615ca849f96edb977b",
+      "lines": 137
+    },
+    {
+      "path": "src/weather_project/dashboard_quality.py",
+      "bytes": 6756,
+      "sha256": "29ceef91980f8ab961f5173753586bb426ce0d1708f9c06faa714257086a1ae3",
+      "lines": 124
+    },
+    {
+      "path": "src/weather_project/db.py",
+      "bytes": 31953,
+      "sha256": "bf36faf6a0f35ce5560cd8574777d526414804d11c04b7832ed3771542caf432",
+      "lines": 1097
+    },
+    {
+      "path": "src/weather_project/demo_invalid.py",
+      "bytes": 4670,
+      "sha256": "f710917de3d15fb8b2bd4e3c3551459b5fc3ab88b70891df9e742f46a6e11f69",
+      "lines": 102
+    },
+    {
+      "path": "src/weather_project/geocoding.py",
+      "bytes": 6750,
+      "sha256": "7a03648ad2d0f2a155e0ad8dae58ab34f8e8271a6c4bb34eabd0dada8da29657",
+      "lines": 206
+    },
+    {
+      "path": "src/weather_project/lineage.py",
+      "bytes": 45754,
+      "sha256": "7af3518d42f4158381cfe4fc97386fa023f877721d037550dda8e4a1428d69b5",
+      "lines": 1583
+    },
+    {
+      "path": "src/weather_project/manifest.py",
+      "bytes": 1921,
+      "sha256": "6597e0fb8c555156091b7fe50067d0a31b318301af80fd4472a811227c0234cc",
+      "lines": 78
+    },
+    {
+      "path": "src/weather_project/pandera_contract.py",
+      "bytes": 2668,
+      "sha256": "726c9e91fef8a42dc577ceeb95374117acdb563f53f118b78cab711d6fe5fe17",
+      "lines": 68
+    },
+    {
+      "path": "src/weather_project/quality.py",
+      "bytes": 11250,
+      "sha256": "f84a425c28fca07fd7061216a360d56d965014e4e40a09ebbdcc8f6cd6ee0ec4",
+      "lines": 420
+    },
+    {
+      "path": "src/weather_project/runtime.py",
+      "bytes": 4862,
+      "sha256": "07442c5acc819ef907795dc5b34b0cbca6da495a2aec781be7f356621215d51f",
+      "lines": 121
+    },
+    {
+      "path": "src/weather_project/schemas.py",
+      "bytes": 9180,
+      "sha256": "0cde01a77f78adea515fab59f2c91ff8665b3259719b07cb7763612e371d944e",
+      "lines": 307
+    },
+    {
+      "path": "src/weather_project/settings.py",
+      "bytes": 3655,
+      "sha256": "bb53f1a6443d54d20fbb2cf4b3b05e22865f3c0c6ac727f949e805fbe4dd95d3",
+      "lines": 109
+    },
+    {
+      "path": "src/weather_project/transforms.py",
+      "bytes": 7513,
+      "sha256": "7a56df4426f7d23f30817b0afe3b386c1e444e258f91ab4a5f87edd2a12dd989",
+      "lines": 266
+    },
+    {
+      "path": "tests/d04_scenario_incomplete.sql",
+      "bytes": 2275,
+      "sha256": "a4123b7faa8d45090875f8093082e1ff202f9e5f7cc77019967a83354c1627ae",
+      "lines": 46
+    },
+    {
+      "path": "tests/d04_scenario_t06_humidity.sql",
+      "bytes": 2289,
+      "sha256": "8be09b14e66d7999badada2f7bf6202da3f3f905fd22192d5c1d75b10d582fba",
+      "lines": 45
+    },
+    {
+      "path": "tests/d04_seed_scratch.sql",
+      "bytes": 3787,
+      "sha256": "e2e590c978f111b5dedcc23ba08c44e7c85eea2725c3782d3e3154309b884cee",
+      "lines": 72
+    },
+    {
+      "path": "tests/test_analytics.py",
+      "bytes": 12979,
+      "sha256": "0218a573b35d97cdaec76e4de5170c692d29420577168b71bf7de7f7f5ba532d",
+      "lines": 470
+    },
+    {
+      "path": "tests/test_c03_path_security.py",
+      "bytes": 3428,
+      "sha256": "15048a27f60e1135fbe08344f2940b6264f2b8714d93b778c1ca1da328415ec7",
+      "lines": 98
+    },
+    {
+      "path": "tests/test_city_bootstrap.py",
+      "bytes": 4405,
+      "sha256": "6f2b9a1921d1bd2dae1c9faf7e89ffbababd83ee40d620ddd8a8f9bc279857ef",
+      "lines": 113
+    },
+    {
+      "path": "tests/test_clients.py",
+      "bytes": 8115,
+      "sha256": "bfcf9da1d35139deef8f7fc6cd1180512e9e76e7502e0a35dcdad01b3cb88d31",
+      "lines": 197
+    },
+    {
+      "path": "tests/test_dashboard_d03.py",
+      "bytes": 21625,
+      "sha256": "e322315956c98c50d983952cfd1de79a69e8b9d3eef7c539c3fb7c5028f360f2",
+      "lines": 491
+    },
+    {
+      "path": "tests/test_dashboard_quality.py",
+      "bytes": 24192,
+      "sha256": "d927c04596f7436ee427d121b6db4d2ad971422e83dcfce7fe84c23cbed36d3c",
+      "lines": 455
+    },
+    {
+      "path": "tests/test_dashboard_snapshot.py",
+      "bytes": 7133,
+      "sha256": "e11fee5eda80dca240f3ebbcc1b1565e29e3aacfa47d2c1e49bc72f2344f645c",
+      "lines": 222
+    },
+    {
+      "path": "tests/test_database.py",
+      "bytes": 18131,
+      "sha256": "4905641565feb214ac4c989eb8960ae48f2762401bb6a8025e6dd132d88ff65b",
+      "lines": 657
+    },
+    {
+      "path": "tests/test_heat.py",
+      "bytes": 12025,
+      "sha256": "bdb251f28da2380e6e4840c0e2325e4ebe8814d2f488cded805e44278fc47c0f",
+      "lines": 257
+    },
+    {
+      "path": "tests/test_lineage.py",
+      "bytes": 44104,
+      "sha256": "353030609b8b4d17b5f8c83b51d84ac89a34c9d84f31d7e9051b80d053db3016",
+      "lines": 1534
+    },
+    {
+      "path": "tests/test_pandera_contract.py",
+      "bytes": 1842,
+      "sha256": "4ed841eb4cd4fdf33d01e4febb8ec3ff1c30fd6a40def12f5b7832bed4786742",
+      "lines": 59
+    },
+    {
+      "path": "tests/test_publication.py",
+      "bytes": 39239,
+      "sha256": "03acc8110dc0942eb346b1874242ec82a418c117cf12d7b27676940fc41705b0",
+      "lines": 1443
+    },
+    {
+      "path": "tests/test_quality.py",
+      "bytes": 14900,
+      "sha256": "baacac2daccb2676d78372b6d7beeac4da0f5b7138aead33d4152dffaa7d4eb0",
+      "lines": 480
+    },
+    {
+      "path": "tests/test_runtime.py",
+      "bytes": 11781,
+      "sha256": "74928be947b5062d5209e6ed9cad7a5370ae533060bbb2474a33ca39d9d23733",
+      "lines": 319
+    },
+    {
+      "path": "tests/test_schemas.py",
+      "bytes": 12832,
+      "sha256": "a2faf9028c084fc1ec5d0d5a026bb37debec8e61c046a64027131df65a836a43",
+      "lines": 444
+    },
+    {
+      "path": "tests/test_transform.py",
+      "bytes": 10141,
+      "sha256": "de0747eaf46f9308bdf0d5b1f924bf17bde98709e163adeaf9d3695f7d490c23",
+      "lines": 389
+    },
+    {
+      "path": "tests/verify_d02_postgres.py",
+      "bytes": 29261,
+      "sha256": "28e583685840ae532d14f4a30e962377c401ab2136ab510c29c539138864f233",
+      "lines": 817
+    }
+  ]
+}

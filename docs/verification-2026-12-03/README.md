@@ -25,3 +25,11 @@ response bytes, source request metadata and hashes are in `production-archive/`.
 These are technical execution records. Student reviewer sign-offs, final
 timed group rehearsals and the Blackboard submission receipt require the
 team's own actions and are not inferred from this verification.
+
+## Later periodic startup
+
+The collector loop subsequently published real **Run 35**, reference hour
+2026-12-02 22:00 UTC. It accepted 576 values, inserted 12 new hourly keys and
+retained 564 unchanged values, then scheduled its next cycle for 23:00 UTC.
+See `hourly-collector-startup.log` and the archived Run 35 responses. The
+report screenshots deliberately remain the captured Run 34 window.

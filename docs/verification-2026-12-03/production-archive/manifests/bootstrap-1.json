@@ -1,0 +1,180 @@
+{
+  "run_id": 1,
+  "kind": "bootstrap",
+  "is_test": false,
+  "status": "published",
+  "code_revision": "7a5715e35a5d711cc7cf1ccbcedccab4ae10f7e5-dirty",
+  "started_at": "2026-12-02T21:28:44.256770+00:00",
+  "config_snapshot": {
+    "cities": [
+      {
+        "city_id": 104515,
+        "name": "Makkah",
+        "query": "Mecca"
+      },
+      {
+        "city_id": 105343,
+        "name": "Jeddah",
+        "query": "Jeddah"
+      },
+      {
+        "city_id": 108410,
+        "name": "Riyadh",
+        "query": "Riyadh"
+      },
+      {
+        "city_id": 110336,
+        "name": "Dammam",
+        "query": "Dammam"
+      }
+    ],
+    "source": "Open-Meteo Geocoding",
+    "is_test": false
+  },
+  "manifest_path": "manifests/bootstrap-1.json",
+  "cities": [
+    {
+      "city_id": 104515,
+      "query": "Mecca",
+      "attempt_metadata_paths": [
+        "raw/source=geocoding/city=104515/date=2026-12-02/run_id=1/attempt=1/response-meta.json"
+      ],
+      "raw_path": "raw/source=geocoding/city=104515/date=2026-12-02/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "0a2e025b964c815393fb63c7d49705d4d28b14b57eff81e175ba832f91260b48",
+      "retrieved_at_utc": "2026-12-02T21:28:44.742657+00:00",
+      "candidates": [
+        {
+          "json_pointer": "/results/0",
+          "id": 104515,
+          "name": "Mecca",
+          "feature_code": "PPLA",
+          "reason": "matches_reference",
+          "selected": true
+        },
+        {
+          "json_pointer": "/results/1",
+          "id": 11843752,
+          "name": "Mecca East",
+          "feature_code": "AIRF",
+          "reason": "not_a_populated_place",
+          "selected": false
+        }
+      ],
+      "selected_json_pointer": "/results/0"
+    },
+    {
+      "city_id": 105343,
+      "query": "Jeddah",
+      "attempt_metadata_paths": [
+        "raw/source=geocoding/city=105343/date=2026-12-02/run_id=1/attempt=1/response-meta.json"
+      ],
+      "raw_path": "raw/source=geocoding/city=105343/date=2026-12-02/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "eec3daddce70a8f78d3e9de4690e6fd3565f584164405cf52030a7e1920e5094",
+      "retrieved_at_utc": "2026-12-02T21:28:45.272130+00:00",
+      "candidates": [
+        {
+          "json_pointer": "/results/0",
+          "id": 105343,
+          "name": "Jeddah",
+          "feature_code": "PPL",
+          "reason": "matches_reference",
+          "selected": true
+        },
+        {
+          "json_pointer": "/results/1",
+          "id": 11843727,
+          "name": "Jeddah Heliport",
+          "feature_code": "AIRH",
+          "reason": "not_a_populated_place",
+          "selected": false
+        },
+        {
+          "json_pointer": "/results/2",
+          "id": 6300018,
+          "name": "Jeddah King Abdul Aziz International Airport",
+          "feature_code": "AIRP",
+          "reason": "not_a_populated_place",
+          "selected": false
+        }
+      ],
+      "selected_json_pointer": "/results/0"
+    },
+    {
+      "city_id": 108410,
+      "query": "Riyadh",
+      "attempt_metadata_paths": [
+        "raw/source=geocoding/city=108410/date=2026-12-02/run_id=1/attempt=1/response-meta.json"
+      ],
+      "raw_path": "raw/source=geocoding/city=108410/date=2026-12-02/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "82092eba7246d78020a9402764fad2174670ed29a8c9253bd3941965d54a7338",
+      "retrieved_at_utc": "2026-12-02T21:28:45.787732+00:00",
+      "candidates": [
+        {
+          "json_pointer": "/results/0",
+          "id": 108410,
+          "name": "Riyadh",
+          "feature_code": "PPLC",
+          "reason": "matches_reference",
+          "selected": true
+        },
+        {
+          "json_pointer": "/results/1",
+          "id": 400679,
+          "name": "King Salman Airbase",
+          "feature_code": "AIRB",
+          "reason": "not_a_populated_place",
+          "selected": false
+        },
+        {
+          "json_pointer": "/results/2",
+          "id": 6300026,
+          "name": "Riyadh Air Base",
+          "feature_code": "AIRP",
+          "reason": "not_a_populated_place",
+          "selected": false
+        },
+        {
+          "json_pointer": "/results/3",
+          "id": 400680,
+          "name": "Riyadh Civil Defense Heliport",
+          "feature_code": "AIRH",
+          "reason": "not_a_populated_place",
+          "selected": false
+        }
+      ],
+      "selected_json_pointer": "/results/0"
+    },
+    {
+      "city_id": 110336,
+      "query": "Dammam",
+      "attempt_metadata_paths": [
+        "raw/source=geocoding/city=110336/date=2026-12-02/run_id=1/attempt=1/response-meta.json"
+      ],
+      "raw_path": "raw/source=geocoding/city=110336/date=2026-12-02/run_id=1/attempt=1/response.bin",
+      "raw_sha256": "b0f4328a0c173b3ceecc025ea50114b0cf5a5f738301dbe738927d77350e6dd9",
+      "retrieved_at_utc": "2026-12-02T21:28:46.402974+00:00",
+      "candidates": [
+        {
+          "json_pointer": "/results/0",
+          "id": 110336,
+          "name": "Dammam",
+          "feature_code": "PPLA",
+          "reason": "matches_reference",
+          "selected": true
+        },
+        {
+          "json_pointer": "/results/1",
+          "id": 11843699,
+          "name": "Dammam Heliport",
+          "feature_code": "AIRH",
+          "reason": "not_a_populated_place",
+          "selected": false
+        }
+      ],
+      "selected_json_pointer": "/results/0"
+    }
+  ],
+  "request_count": 4,
+  "inserted_city_count": 4,
+  "finished_at": "2026-12-02T21:28:46.556755+00:00"
+}

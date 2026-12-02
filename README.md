@@ -56,7 +56,7 @@ the production publication.
 - [Operating and recovery guide](docs/operations.md)
 - [Original team Git workflow](docs/team-git-workflow.md)
 - [Team charter, task tracker, leadership log and contribution matrix](docs/team-records/)
-- [Original author history](../../commits/main/)
+- [Original author history](https://github.com/amal627/saudi-weather-monitor/commits/main/)
 - [Report and presentation](docs/submission/)
 
 The source history retains the students' original authors and dates.
