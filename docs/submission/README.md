@@ -21,7 +21,8 @@ The deck contains **10 slides in total**, with an editable chart, editable
 diagrams and speaker notes. Its plan allocates ten minutes to explanation
 (150 seconds per member), followed by a five-minute live demonstration
 (75 seconds per member). This allocation is a plan, not a measured rehearsal.
-University artwork comes from the cover supplied by the team.
+The deck adapts the university PowerPoint template supplied by the team,
+retaining its original photograph, logos, backgrounds and teal/gold palette.
 
 ## Evidence and reproducibility
 
