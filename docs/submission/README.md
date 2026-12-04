@@ -1,18 +1,47 @@
-# Submission documents
+# Report and presentation
 
-- Engineering report: 30 pages including API specifications, key code excerpts,
-  collaboration records and an evidence map. Word and PDF versions are identical
-  in content. The university cover includes the team names, Data Engineering, and Dr. Ahmad Qutbuddin. Student IDs are omitted from the public documents; the separate local submission report retains them.
-- Presentation: 12 main slides for a planned ten-minute explanation, followed by
-  a five-minute live demonstration. Slides 13–20 are optional technical and
-  screenshot backups. The deck includes native speaker notes and an editable chart.
-- Screenshots: the full-resolution original browser captures used in the report.
+Revised 4 December 2026 to incorporate the instructor’s report-format guidance.
 
-Actual technical results: 299 tests and 15 subtests passed, no skipped cases.
-Run 34 supplies the report screenshots. A later Run 35 confirms hourly-loop
-startup and a shifted forecast window. See ../verification-2026-12-03/.
+## Open the deliverables
 
-The files do not assert a student reviewer approval, a timed group rehearsal or
-a Blackboard submission receipt. Those activities require the students themselves.
+| Deliverable | Editable file | PDF |
+| --- | --- | --- |
+| Engineering report | [Word](Saudi_Weather_Engineering_Report.docx) | [Report PDF](Saudi_Weather_Engineering_Report.pdf) |
+| Ten-slide presentation | [PowerPoint](Saudi_Weather_Project_Presentation.pptx) | [Slide PDF](Saudi_Weather_Project_Presentation.pdf) |
 
-Recorded execution SHAs precede the metadata-only history correction. See ../history/commit-id-map.csv for current commit IDs.
+The **31-page report** includes the university cover, Table of Contents, List of
+Tables, List of Figures, numbered headings, 20 numbered tables, eight numbered
+figures, References and essential appendices. Each figure is discussed in the
+text and stays on the same page as its caption. The Introduction points to the
+full source repository in reference [10]. The contribution matrix precedes the
+conclusion. Student IDs are omitted here; the team’s separate local submission
+copy retains them.
+
+The deck contains **10 slides in total**, with an editable chart, editable
+diagrams and speaker notes. Its plan allocates ten minutes to explanation
+(150 seconds per member), followed by a five-minute live demonstration
+(75 seconds per member). This allocation is a plan, not a measured rehearsal.
+University artwork comes from the cover supplied by the team.
+
+## Evidence and reproducibility
+
+- [Actual screenshots and execution records](../verification-2026-12-03/README.md)
+- [Current team contributions and historical review evidence](../team-records/README.md)
+- [Essential appendix source ranges and hashes](report-excerpt-index.json)
+- [Application source index](Source_Index.json)
+- [Document validation and deliverable hashes](artifact-verification.json)
+- [Local startup instructions](../../README.md#start-locally)
+
+The captured application run and the full Linux suite are dated 3 December 2026:
+299 tests and 15 subtests passed, with no skipped cases. This revision changes
+documentation and presentation files; it does not claim a new execution of
+those application tests. Run 34 supplies the report screenshots. A later Run 35
+records hourly-loop startup and a shifted window. Recorded execution SHAs map
+to the published history through the [commit ID map](../history/commit-id-map.csv).
+
+GitHub hosts the code, report and evidence. The dashboard runs locally; the
+loopback address in the startup guide opens only on the computer running it.
+The private Arabic study guide and student IDs are not published.
+
+Final student peer approval of this revision, final-release team rehearsals,
+and the Blackboard upload receipt are [remaining team records](../team-records/README.md#remaining-team-records).

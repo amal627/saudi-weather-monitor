@@ -1,0 +1,67 @@
+[
+  {
+    "source": "F04 - Local Git Repository and Collaboration/evidence/baseline-bundle-verification.txt",
+    "published": "docs/team-records/evidence/baseline-bundle-verification.txt",
+    "sha256": "fb17d7f1c50074995b09d2d41a4f67fdc7a539802c78fbe542de1056f2ee22f7",
+    "published_sha256": "fb17d7f1c50074995b09d2d41a4f67fdc7a539802c78fbe542de1056f2ee22f7",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F04 - Local Git Repository and Collaboration/evidence/baseline-git-log.txt",
+    "published": "docs/team-records/evidence/baseline-git-log.txt",
+    "sha256": "14919c50da515754fcd24fe603279177abd47786ed126ec08eca163d2cc79c97",
+    "published_sha256": "14919c50da515754fcd24fe603279177abd47786ed126ec08eca163d2cc79c97",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F04 - Local Git Repository and Collaboration/evidence/baseline-restore-check.txt",
+    "published": "docs/team-records/evidence/baseline-restore-check.txt",
+    "sha256": "2045b6295f5345b9993712ec23dbee21598acc25ae974bea668209aaabe87996",
+    "published_sha256": "2045b6295f5345b9993712ec23dbee21598acc25ae974bea668209aaabe87996",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F01 - Project Scope and Team Charter/decisions.md",
+    "published": "docs/team-records/decisions.md",
+    "sha256": "d7e7b331e0a28d98950c9104b0e06394dd00653e327e50b508a8d482c85c9a3c",
+    "published_sha256": "02b2fc9d2947b1815734666be4465e02eeba69fd90a9e36dc7287bc46d736590",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F01 - Project Scope and Team Charter/risks.csv",
+    "published": "docs/team-records/risks.csv",
+    "sha256": "5da4e7ee7a78a10f521c775f214c6fa7d8394ad30d1e4df953631c0da5008031",
+    "published_sha256": "7d351d40447a662e00e3782297df0bf7b837525bb77436eebf8a4147874c6324",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F03 - Data and Interface Specifications/docs/decisions.md",
+    "published": "docs/team-records/evidence/interface-decisions.md",
+    "change": "Package-relative links rendered as explicit original locators.",
+    "source_sha256": "635c98d7263395305786e6d9bb7ac4805fd80157195a03b28ec46c231f08126a",
+    "published_sha256": "2ff9cca3d79674f37e073ecd476ccc7ef3c53f71d3dbd51c7dfc3e9ad82bf452",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "I04-approved.zip!/I04/E-I04.md",
+    "published": "docs/team-records/evidence/I04/E-I04.md",
+    "sha256": "3a8e3c7a82d0ad3441bb940bbcfc071174ea3f6581566531096ced80ef36a5af",
+    "published_sha256": "3a8e3c7a82d0ad3441bb940bbcfc071174ea3f6581566531096ced80ef36a5af",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "I04-approved.zip!/I04/coverage-matrix.csv",
+    "published": "docs/team-records/evidence/I04/coverage-matrix.csv",
+    "sha256": "806491ea07d66e45e5aa956855d58edb9273f3787f2bbca92298c8bb9f948a5b",
+    "published_sha256": "dc5b3d56d345da2d76f6c0f98fd4ea30a81a3a79c540fb73a37a748591d46e1a",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  },
+  {
+    "source": "F04 - Local Git Repository and Collaboration/docs/review-log.md",
+    "published": "docs/review-log.md",
+    "source_sha256": "45bdf20dfd8f3c1dc199f8d610adaa80bb1021458bfd91f47dcd64adb0d3abc6",
+    "change": "Original package Markdown links converted to explicit archival locators; contextual note added.",
+    "published_sha256": "1c8a876fa26a1d43ca3300011a5697fc1528d2861c1c9c1046232659168b2b8f",
+    "representation_note": "Public representation may normalize line endings; original source digest is retained."
+  }
+]

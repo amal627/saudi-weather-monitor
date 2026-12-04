@@ -1,0 +1,23 @@
+# Saudi Weather Monitor - F04 Baseline Bundle Verification
+
+The repository lead performed these checks from the project repository in
+Ubuntu on WSL 2. The output is transcribed from the terminal, with the bundle
+path shortened to its file name.
+
+Working tree check
+Command: git status --short --branch
+Output:
+## main
+Result: No pending changes were listed.
+
+Bundle check
+Command: git bundle verify <path-to-bundle>/saudi-weather-monitor-baseline.bundle
+Output:
+The bundle contains this ref:
+0a2b5c3853a119ed078e9f2d94f7f88eea96fc9c refs/heads/main
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+saudi-weather-monitor-baseline.bundle is okay
+
+Result: PASS. The bundle contains the expected main branch and baseline
+commit. The baseline commit ID matches the Git log in baseline-git-log.txt.
