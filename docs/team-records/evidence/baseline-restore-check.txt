@@ -1,0 +1,19 @@
+# Saudi Weather Monitor - F04 Independent Baseline Restoration
+
+Tester: Wasan Majed
+Operating system: Windows 11
+Git version: 2.55.0.windows.3
+Bundle: saudi-weather-monitor-baseline.bundle
+Restored branch: main
+
+Check: git rev-parse HEAD
+Observed output:
+0a2b5c3853a119ed078e9f2d94f7f88eea96fc9c
+
+Check: git status --short
+Observed output: (no output)
+
+Result: PASS. The baseline was restored on a second computer. Its commit ID
+matches the baseline and the restored working tree is clean.
+
+Source: Restoration results reported by the tester.

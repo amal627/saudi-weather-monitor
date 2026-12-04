@@ -22,7 +22,14 @@ cp .env.db.example .env.db
 sudo bash scripts/start-local.sh --collect-loop
 ```
 
-Open **http://127.0.0.1:8501**. To collect just one batch, use `--collect-once`.
+Open `http://127.0.0.1:8501` **on the same computer after starting the project**.
+`127.0.0.1` always means the device opening the address, so it cannot open this
+laptop’s dashboard from a phone or another computer. GitHub publishes the code,
+report and captured evidence; it does not host the running dashboard. Remote
+reviewers can open the [verified dashboard screenshots](docs/verification-2026-12-03/screenshots/)
+and the [report and slides](docs/submission/README.md).
+
+To collect just one batch, use `--collect-once`.
 The launcher applies the schema, initializes verified city references, builds
 the application and starts the read-only dashboard. Stop local services with
 `sudo bash scripts/stop-local.sh`. The local volume and raw files remain.
@@ -61,8 +68,10 @@ the production publication.
 
 The source history retains the students' original authors and dates.
 Release-preparation fixes use a distinct author and do not stand in for
-student peer approval or rehearsal evidence. Collaboration invitations will
-be added when the team supplies its GitHub usernames.
+student peer approval or rehearsal evidence. The repository owner is [Amal](https://github.com/amal627). The team supplied
+[Alaa](https://github.com/alaamarshad), [Wasan](https://github.com/wasan-alharbi)
+and [Shaden](https://github.com/SFabdlgader) as collaborator accounts. Invitations
+were sent on 4 December 2026; acceptance is controlled by each invitee.
 
 ## Run all tests
 
@@ -102,4 +111,10 @@ Normal hourly operation makes 96 forecast requests per day before retries.
 Application budgets count every attempt, including failed requests.
 
 
-Commit metadata was corrected on 3 December 2026 to remove automatic bot co-author trailers. Primary authors, dates and all historical file trees are unchanged. [Original-to-current commit IDs](docs/history/commit-id-map.csv) preserve the trace from recorded execution evidence.
+Commit metadata was corrected on 3 December 2026 to remove automatic bot
+co-author trailers. On 4 December, academic email addresses containing student
+IDs were replaced with the supplied members’ verified GitHub account noreply
+addresses. Student names, dates, contributions and application source remain
+preserved. Contact fields in public collaboration logs were redacted.
+[Original-to-current commit IDs](docs/history/commit-id-map.csv) preserve the
+trace from the recorded execution revisions.

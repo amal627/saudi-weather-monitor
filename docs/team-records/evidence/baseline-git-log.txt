@@ -1,0 +1,9 @@
+# Saudi Weather Monitor - F04 Baseline Git Log
+
+The repository lead ran the following command from the local project repository in Ubuntu on WSL 2.
+
+Command: git log -1 --format='%H | %s' main
+Output:
+0a2b5c3853a119ed078e9f2d94f7f88eea96fc9c | Initialize Saudi Weather Monitor project
+
+The output is transcribed from the terminal. The commit ID identifies the baseline on the main branch for bundle verification and independent restoration.
