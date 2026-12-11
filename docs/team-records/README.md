@@ -57,3 +57,7 @@ rehearsal. The accepted D07 package reports earlier rehearsal results; it does n
 establish I06 attendance or timing on this final release.
 
 The public author-history CSV omits academic email addresses for privacy. Original revision IDs remain traceable through the commit map.
+
+The [11 December documentation revision](../submission/revision-notes-2026-12-11.md) records
+completed technical document checks separately from the student approval and
+actual rehearsal/submission records above.

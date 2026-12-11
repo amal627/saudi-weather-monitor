@@ -1,6 +1,6 @@
 {
-  "verified": "2026-12-04",
-  "report_pages": 31,
+  "verified": "2026-12-11",
+  "report_pages": 32,
   "main_presentation_slides": 10,
   "planned_presentation_seconds": 600,
   "planned_seconds_per_member": 150,
@@ -13,33 +13,66 @@
     "List of Tables",
     "List of Figures"
   ],
-  "checks_passed": 31,
+  "checks_passed": 39,
   "unresolved_validation_checks": [],
-  "all_eight_captions_share_image_page": true,
+  "code_groups_same_page": [
+    {
+      "group": "B1",
+      "first_page": 26,
+      "last_page": 26
+    },
+    {
+      "group": "B2",
+      "first_page": 27,
+      "last_page": 27
+    },
+    {
+      "group": "B3",
+      "first_page": 28,
+      "last_page": 28
+    },
+    {
+      "group": "B31",
+      "first_page": 28,
+      "last_page": 28
+    },
+    {
+      "group": "B4",
+      "first_page": 29,
+      "last_page": 29
+    },
+    {
+      "group": "B5",
+      "first_page": 30,
+      "last_page": 30
+    }
+  ],
   "source_excerpt_count": 8,
   "public_student_ids_removed": true,
   "private_arabic_guide_in_repository": false,
   "application_code_changed_in_this_revision": false,
+  "application_test_evidence_date": "2026-12-03",
+  "new_application_test_run_claimed": false,
   "files": [
     {
       "file": "Saudi_Weather_Engineering_Report.docx",
-      "bytes": 1023572,
-      "sha256": "b8547a25e30e4c139c6adc7ea26571b92f88b5e0c583eb852e60b4ffc488a5ca"
+      "bytes": 1023855,
+      "sha256": "c1fbf5e70ba3d127de53a10f157e81384830193b674502c6c6d113f34df1cd28"
     },
     {
       "file": "Saudi_Weather_Engineering_Report.pdf",
-      "bytes": 1187643,
-      "sha256": "d662f9b13dfd395b164e4d1bca308ed1cdac5620a6bbc842b051cd2d43f065c4"
+      "bytes": 1187256,
+      "sha256": "4f04528373a715509ccab7f0d69fc0666a3883b7475f31a936aca5a568937744"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pdf",
-      "bytes": 664699,
-      "sha256": "e8caa1b2f799349b330af69f57c270c7a6939bf5b3d361bd70366cc1fdbcebcc"
+      "bytes": 668700,
+      "sha256": "ea3bda4cf53e88eafd98346c2acc0291bd3bd4d7acf59e4b65b471a86a5da748"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pptx",
-      "bytes": 6727040,
-      "sha256": "ec441bf7774aed2fc99412dd3169520b745dac6c12b994c670c856c8cbc5d35b"
+      "bytes": 6728690,
+      "sha256": "2d1efff52c1e827358290928719d8f71e56dcd8f3c994248285f1a22e5ed2151"
     }
   ]
 }

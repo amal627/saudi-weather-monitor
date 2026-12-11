@@ -1,6 +1,6 @@
 {
   "scope": "Application source, SQL, configuration, runtime scripts, dependencies, tests and tracked root files. Submission documents are indexed separately.",
-  "verified": "2026-12-04",
+  "verified": "2026-12-11",
   "files": [
     {
       "path": ".dockerignore",
@@ -58,9 +58,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 6338,
-      "lines": 120,
-      "sha256": "b3ed88f872139d40c4a4e6c0baab52041cfdd90ce155b3bfd0b9f637d7e56c16"
+      "bytes": 6426,
+      "lines": 122,
+      "sha256": "a70a24e20cbed5dbdd52805a5c779c78abb5321daa22600a51369255afcf06fb"
     },
     {
       "path": "config/cities.json",
