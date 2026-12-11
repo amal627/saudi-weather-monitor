@@ -18,3 +18,13 @@ is claimed by this document revision. The recorded suite remains 299 tests and
 
 See the [report and presentation](README.md), [document checks and hashes](artifact-verification.json),
 and [remaining team records](../team-records/README.md#remaining-team-records).
+
+## Additional editorial check
+
+- Removed repeated preparation wording from speaker notes, retaining presenter names, planned times, factual cues and sources.
+- Replaced a missing source-register link with the provider's access terms and verified the 25 distinct note source links against their published paths or checked external sources.
+- Updated Office document properties to identify the project team and release editor, without changing Git authorship or creating student approvals.
+- Explained that the two records named Run 2 belong to separate database instances, distinguished collection frequency from upstream model updates, and marked the team-records path as relative to the repository root.
+- Kept the original ten slide visuals, report structure, evidence values and truthful status of remaining student records. The report remains 32 pages, with 47 document checks passing.
+
+No new application execution or final-release team rehearsal is claimed.

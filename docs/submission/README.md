@@ -2,6 +2,11 @@
 
 Revised 11 December 2026 following the team's document review.
 
+Additional editorial check: speaker notes and Office properties are cleaned, note
+source links resolve, and the report clarifies instance-scoped run IDs, model
+update cadence and evidence paths. The ten-slide layout and recorded application
+results remain unchanged.
+
 | Deliverable | Editable file | PDF |
 | --- | --- | --- |
 | Engineering report | [Word](Saudi_Weather_Engineering_Report.docx) | [Report PDF](Saudi_Weather_Engineering_Report.pdf) |
