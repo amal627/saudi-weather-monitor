@@ -5,6 +5,8 @@ Riyadh and Dammam**. Python collects two Open-Meteo datasets, validates and
 normalizes the data, publishes it to PostgreSQL, and serves interactive charts
 and heat-threshold analytics through Streamlit.
 
+**[Install and run — copyable commands](docs/QUICKSTART.md)**
+
 The report contains 208 pages, including complete listings of all 77 Python,
 SQL, shell and Docker source files. The presentation contains ten slides.
 
@@ -12,30 +14,56 @@ SQL, shell and Docker source files. The presentation contains ten slides.
 
 ## Start locally
 
-Use Ubuntu or WSL with Docker Engine and Git. Keep an Ubuntu terminal open
-while the local stack runs on WSL. The operating host and internet must remain
-available for new acquisitions. No hosted database or workflow orchestration
-platform is required. GitHub hosts source and documentation only.
+**First time? Follow the [copy-and-paste installation guide](docs/QUICKSTART.md).**
+It covers Windows/WSL, Ubuntu, Docker installation, the first run, restarting,
+stopping and common errors. Each command box can be copied as one block.
+
+If Docker, Git, curl and OpenSSL already work in your **Ubuntu terminal**, paste:
 
 ```bash
-git clone https://github.com/amal627/saudi-weather-monitor.git
-cd saudi-weather-monitor
-cp .env.db.example .env.db
-# Set three distinct local passwords in .env.db. Keep this file private.
-sudo bash scripts/start-local.sh --collect-loop
+(
+  set -euo pipefail
+  swm_repo_dir="${SWM_PROJECT_DIR:-$HOME/saudi-weather-monitor}"
+  if [ ! -d "$swm_repo_dir/.git" ]; then
+    git clone https://github.com/amal627/saudi-weather-monitor.git "$swm_repo_dir"
+  fi
+  cd "$swm_repo_dir"
+
+  if [ ! -f .env.db ]; then
+    umask 077
+    swm_admin_secret="$(openssl rand -hex 24)"
+    swm_writer_secret="$(openssl rand -hex 24)"
+    swm_reader_secret="$(openssl rand -hex 24)"
+    printf '%s\n' \
+      'POSTGRES_DB=swm' 'POSTGRES_USER=swm_admin' \
+      "POSTGRES_PASSWORD=$swm_admin_secret" \
+      "SWM_WRITER_PASSWORD=$swm_writer_secret" \
+      "SWM_READER_PASSWORD=$swm_reader_secret" \
+      'PGADMIN_USER=postgres' 'PGHOST=localhost' 'PGPORT=5432' > .env.db
+    chmod 600 .env.db
+    printf 'Created local database settings.\n'
+  else
+    printf 'Keeping existing database settings.\n'
+  fi
+
+  if ! sudo docker info >/dev/null 2>&1; then
+    sudo service docker start
+  fi
+  sudo env SWM_INSTANCE="${SWM_INSTANCE:-swm}" \
+    SWM_DASHBOARD_PORT="${SWM_DASHBOARD_PORT:-8501}" \
+    bash scripts/start-local.sh --collect-once
+  swm_url="http://127.0.0.1:${SWM_DASHBOARD_PORT:-8501}"
+  curl --fail --silent --show-error --retry 30 --retry-all-errors \
+    --retry-delay 2 "$swm_url/_stcore/health"
+  printf '\nREADY: open %s on this computer.\n' "$swm_url"
+)
 ```
 
-Open `http://127.0.0.1:8501` **on the same computer after starting the project**.
-`127.0.0.1` always means the device opening the address, so it cannot open this
-laptop’s dashboard from a phone or another computer. GitHub publishes the code,
-report and captured evidence; it does not host the running dashboard. Remote
-reviewers can open the [verified dashboard screenshots](docs/verification-2026-12-03/screenshots/)
-and the [report and slides](docs/submission/README.md).
-
-To collect just one batch, use `--collect-once`.
-The launcher applies the schema, initializes verified city references, builds
-the application and starts the read-only dashboard. Stop local services with
-`sudo bash scripts/stop-local.sh`. The local volume and raw files remain.
+Wait for `READY`, then open **http://127.0.0.1:8501 on the same computer**.
+The command generates local database settings automatically and preserves
+existing settings. The [guide](docs/QUICKSTART.md) includes hourly collection
+and stop commands. GitHub hosts the source and documented results; the dashboard
+runs on your computer.
 
 ## What the pipeline demonstrates
 

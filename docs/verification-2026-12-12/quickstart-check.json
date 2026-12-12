@@ -1,0 +1,119 @@
+{
+  "verified": "2026-12-12",
+  "application_source_revision_tested": "75c80e8649f8a9c1ef12e9a8c2674cf9028f1578",
+  "environment": {
+    "host": "Windows with WSL 2",
+    "distribution": "Ubuntu 24.04.3 LTS",
+    "docker_engine": "29.10.1",
+    "test_instance": "swm-qs-20261212b",
+    "test_port": 18502
+  },
+  "live_steps_executed": [
+    "first clone and random credential creation",
+    "first forecast collection and health check",
+    "hourly collector start",
+    "stop retaining database volume",
+    "restart retaining credentials and 576 values",
+    "status and diagnostic log commands",
+    "stop test services"
+  ],
+  "setup_instructions_reviewed_against": [
+    "https://learn.microsoft.com/en-us/windows/wsl/install",
+    "https://ubuntu.com/wsl/docs/latest/howto/install-ubuntu-wsl2/",
+    "https://docs.docker.com/engine/install/ubuntu/",
+    "https://docs.streamlit.io/deploy/tutorials/docker"
+  ],
+  "validation_scope": "Application commands executed in an existing Ubuntu/WSL installation. Windows feature installation and a fresh Docker package installation were reviewed against vendor documentation and were not rerun on the existing host.",
+  "runtime_source_changed": false,
+  "report_pages": 208,
+  "complete_code_files": 77,
+  "source_lines": 20388,
+  "presentation_slides": 10,
+  "checks": {
+    "public_guide_has_all_shared_commands": {
+      "passed": true,
+      "details": 10
+    },
+    "readme_uses_exact_first_run_block": {
+      "passed": true,
+      "details": null
+    },
+    "arabic_guide_commands_match_public_guide": {
+      "passed": true,
+      "details": 10
+    },
+    "arabic_guide_has_copy_and_select_controls": {
+      "passed": true,
+      "details": null
+    },
+    "all_bash_command_blocks_parse": {
+      "passed": true,
+      "details": 8
+    },
+    "repository_markdown_links_resolve": {
+      "passed": true,
+      "details": []
+    },
+    "guide_anchor_a-prepare-windows-once": {
+      "passed": true,
+      "details": null
+    },
+    "guide_anchor_b-install-the-tools-once": {
+      "passed": true,
+      "details": null
+    },
+    "guide_anchor_c-download-and-start-the-project": {
+      "passed": true,
+      "details": null
+    },
+    "guide_anchor_start-again-later": {
+      "passed": true,
+      "details": null
+    },
+    "live_first_start_hourly_stop_restart_passed": {
+      "passed": true,
+      "details": null
+    },
+    "fresh_database_has_expected_values": {
+      "passed": true,
+      "details": null
+    },
+    "hourly_collector_started": {
+      "passed": true,
+      "details": null
+    },
+    "restart_preserves_value_count": {
+      "passed": true,
+      "details": null
+    },
+    "first_and_restart_dashboard_health_passed": {
+      "passed": true,
+      "details": null
+    },
+    "credential_file_and_database_volume_preserved": {
+      "passed": true,
+      "details": "Shell assertions enforce unchanged credential-file hash and retained database volume."
+    },
+    "status_and_diagnostic_commands_passed": {
+      "passed": true,
+      "details": null
+    },
+    "report_complete_code_listings_still_match": {
+      "passed": true,
+      "details": 77
+    },
+    "runtime_source_unchanged": {
+      "passed": true,
+      "details": null
+    },
+    "public_report_and_presentation_unchanged": {
+      "passed": true,
+      "details": null
+    },
+    "all_source_index_files_match": {
+      "passed": true,
+      "details": 99
+    }
+  },
+  "failed": []
+}

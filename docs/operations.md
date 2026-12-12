@@ -1,5 +1,9 @@
 # Local collector operations
 
+For first-time installation and copyable start/stop commands, use the
+[installation and quick-start guide](QUICKSTART.md). The sections below cover
+collector internals, verification and recovery exercises.
+
 ## Start and check the hourly collector
 
 Run from the repository root in Ubuntu. Prepare the local database and collector

@@ -32,6 +32,8 @@ guide is distributed separately.
 - [Execution evidence and screenshots](../verification-2026-12-03/README.md)
 - [Task, leadership and review records](../team-records/README.md)
 - [Assessment evidence matrix](../team-records/evidence/I04/coverage-matrix.csv)
+- [Install and run with copyable commands](../QUICKSTART.md)
+- [Installation command verification](../verification-2026-12-12/quickstart-check.json)
 - [Operating instructions](../operations.md)
 
 GitHub provides the source and documented results. Run the dashboard locally
