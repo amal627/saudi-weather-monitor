@@ -1,6 +1,6 @@
 {
   "verified": "2026-12-12",
-  "report_pages": 31,
+  "report_pages": 40,
   "main_presentation_slides": 10,
   "planned_presentation_seconds": 600,
   "planned_seconds_per_member": 150,
@@ -11,14 +11,14 @@
   "completed_task_count": 38,
   "coordination_records": 12,
   "cross_role_contributions": 16,
-  "native_tables": 20,
+  "native_tables": 22,
   "native_figures": 8,
   "native_lists": [
     "Table of Contents",
     "List of Tables",
     "List of Figures"
   ],
-  "checks_passed": 52,
+  "checks_passed": 65,
   "unresolved_validation_checks": [],
   "code_excerpt_groups_same_page": [
     {
@@ -50,6 +50,36 @@
       "group": "B5",
       "first_page": 29,
       "last_page": 29
+    },
+    {
+      "group": "B6",
+      "first_page": 30,
+      "last_page": 30
+    },
+    {
+      "group": "B7",
+      "first_page": 31,
+      "last_page": 31
+    },
+    {
+      "group": "B8",
+      "first_page": 32,
+      "last_page": 32
+    },
+    {
+      "group": "B9",
+      "first_page": 33,
+      "last_page": 33
+    },
+    {
+      "group": "B10",
+      "first_page": 34,
+      "last_page": 34
+    },
+    {
+      "group": "B11",
+      "first_page": 35,
+      "last_page": 35
     }
   ],
   "application_execution_evidence": {
@@ -65,13 +95,13 @@
   "files": [
     {
       "file": "Saudi_Weather_Engineering_Report.docx",
-      "bytes": 884294,
-      "sha256": "2eb853a694b6c4d5cdf35b2d0bc7b3b1ff1e394b32c3cf84e002665515bf96d3"
+      "bytes": 900916,
+      "sha256": "bf188d65e16376c9062ef8674939277db2b0d7be74fb2841b334fab5351520aa"
     },
     {
       "file": "Saudi_Weather_Engineering_Report.pdf",
-      "bytes": 1157710,
-      "sha256": "598dab63bd12ab905ec721555b669fbba7e7db63930e477f755bce64ec5002d1"
+      "bytes": 1208950,
+      "sha256": "b68b2b5d04e47658fce64231aac23f497673f16efb2798aa00da635579fca757"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pdf",
@@ -86,5 +116,8 @@
   ],
   "report_appendix_scope": "Essential API parameters and implementation excerpts, collaborative task-log extract and execution evidence index.",
   "complete_source_repository_inventory": "Source_Code_Inventory.json",
-  "report_validation_record": "../verification-2026-12-12/report-appendix-check.json"
+  "report_validation_record": "../verification-2026-12-12/report-appendix-check.json",
+  "essential_code_excerpt_ranges": 20,
+  "complete_task_register_rows": 38,
+  "cross_role_record_rows": 16
 }

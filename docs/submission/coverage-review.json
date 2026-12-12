@@ -1,0 +1,107 @@
+{
+  "verified": "2026-12-12",
+  "report_pages": 40,
+  "scope": "Coverage of the supplied report instructions, report rubric and essential implementation flow.",
+  "assignment_requirements": [
+    {
+      "requirement": "System architecture",
+      "report": "Sections 1-2; Figure 1",
+      "sources": [
+        "Dockerfile",
+        "scripts/start-local.sh",
+        "docs/contracts.md"
+      ],
+      "coverage": "Documented"
+    },
+    {
+      "requirement": "Four data engineering lifecycle stages",
+      "report": "Section 2; Table 2; Sections 3, 5-9",
+      "sources": [
+        "docs/contracts.md",
+        "src/weather_project/collector.py",
+        "src/weather_project/transforms.py",
+        "src/weather_project/dashboard_data.py"
+      ],
+      "coverage": "Documented"
+    },
+    {
+      "requirement": "ER diagram and relational storage",
+      "report": "Section 4; Figure 2; Tables 6-7; long-format storage rationale",
+      "sources": [
+        "sql/001_schema.sql",
+        "docs/verification-2026-12-03/production-schema-and-state.txt"
+      ],
+      "coverage": "Documented"
+    },
+    {
+      "requirement": "Data quality and provenance",
+      "report": "Section 8; Table 10; Sections 9.1-9.2; Appendices B.2, B.3, B.7 and B.11",
+      "sources": [
+        "src/weather_project/quality.py",
+        "src/weather_project/pandera_contract.py",
+        "src/weather_project/lineage.py",
+        "docs/verification-2026-12-03/synthetic-quarantine.log"
+      ],
+      "coverage": "Documented"
+    },
+    {
+      "requirement": "Open-source tools",
+      "report": "Section 3.1; Table 5; Appendix B.1",
+      "sources": [
+        "Dockerfile",
+        "requirements.lock.txt"
+      ],
+      "coverage": "Documented"
+    },
+    {
+      "requirement": "Collaborative task logs",
+      "report": "Section 12; Table 16; Appendix C, including all 38 tasks and 16 cross-role records",
+      "sources": [
+        "docs/team-records/team-charter.md",
+        "docs/team-records/task-tracker.csv",
+        "docs/team-records/leadership-log.csv",
+        "docs/team-records/leadership-role-matrix.csv",
+        "docs/team-records/contribution-matrix.csv"
+      ],
+      "coverage": "Documented"
+    }
+  ],
+  "essential_program_paths": [
+    {
+      "operation": "HTTP request and source window",
+      "appendix": "B.6"
+    },
+    {
+      "operation": "Per-value validation and quarantine",
+      "appendix": "B.7"
+    },
+    {
+      "operation": "Transaction and publication marker",
+      "appendix": "B.8"
+    },
+    {
+      "operation": "Same-publication dashboard queries",
+      "appendix": "B.9"
+    },
+    {
+      "operation": "SQL windows, changes and ranks",
+      "appendix": "B.10"
+    },
+    {
+      "operation": "Archived bytes and source pointer verification",
+      "appendix": "B.11"
+    }
+  ],
+  "existing_material_preserved": {
+    "explanatory_paragraphs": 109,
+    "data_tables_from_previous_report": 20,
+    "figures": 8
+  },
+  "current_artifacts": {
+    "data_tables": 22,
+    "essential_source_ranges": 20,
+    "task_register_rows": 38,
+    "role_record_rows": 16,
+    "complete_repository_source_files": 77
+  }
+}

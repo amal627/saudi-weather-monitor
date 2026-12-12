@@ -65,6 +65,126 @@
       "file_sha256": "190b24c79b96e6321dcf07a997fab7097a8c8cac16b82e8087f05ff435191944",
       "selected_lines_sha256": "1ceda612468fc5e26a5d6ab857d0e00b83dd86c2fee9e72ae1060865f70e2015",
       "display_common_indent_may_be_removed": true
+    },
+    {
+      "section": "B6",
+      "file": "src/weather_project/clients.py",
+      "start_line": 275,
+      "end_line": 302,
+      "file_sha256": "cd3feb2f628e78fabcb39200fb59eca357c20797f4262a3e779aae02c8c2d34c",
+      "selected_lines_sha256": "b7d753efe989478492119c54b5d7bdbbb93f0f976df8e1eb60364195fea90da7",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B6",
+      "file": "src/weather_project/clients.py",
+      "start_line": 191,
+      "end_line": 203,
+      "file_sha256": "cd3feb2f628e78fabcb39200fb59eca357c20797f4262a3e779aae02c8c2d34c",
+      "selected_lines_sha256": "e6db2e4f3ae9c7dc1667338c0f32e1f65f1e659fee1db152d4bdcf44fde0ae4e",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B7",
+      "file": "src/weather_project/quality.py",
+      "start_line": 213,
+      "end_line": 264,
+      "file_sha256": "f84a425c28fca07fd7061216a360d56d965014e4e40a09ebbdcc8f6cd6ee0ec4",
+      "selected_lines_sha256": "63859c98356986bc13c800f5e8813fdfde19664ba6b1863dc9d3b45a27e6bc2d",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B8",
+      "file": "src/weather_project/db.py",
+      "start_line": 529,
+      "end_line": 546,
+      "file_sha256": "bf36faf6a0f35ce5560cd8574777d526414804d11c04b7832ed3771542caf432",
+      "selected_lines_sha256": "e0405668a3513ddb31330885ac166615ff8a48186ef32004a282bd66e56649fa",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B8",
+      "file": "src/weather_project/db.py",
+      "start_line": 755,
+      "end_line": 788,
+      "file_sha256": "bf36faf6a0f35ce5560cd8574777d526414804d11c04b7832ed3771542caf432",
+      "selected_lines_sha256": "cc955a5b9a0a91fa8dff0f914cef6d655ffe938f78dd7d8086d4ffb9f36a7830",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B9",
+      "file": "src/weather_project/dashboard_data.py",
+      "start_line": 16,
+      "end_line": 28,
+      "file_sha256": "88f589aa5457d958be01466740a17e9c343c30fc568dcf615ca849f96edb977b",
+      "selected_lines_sha256": "f0ad461ae3c3c8afa5cf94acf3ab3a0d49cae4a782d0473f9cc4b8ecc6f597a3",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B9",
+      "file": "src/weather_project/dashboard_data.py",
+      "start_line": 39,
+      "end_line": 44,
+      "file_sha256": "88f589aa5457d958be01466740a17e9c343c30fc568dcf615ca849f96edb977b",
+      "selected_lines_sha256": "8e7b4cc81f2fb6f2076f2b6547123d670a2e95a3a890a3638fb77f0325618f10",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B9",
+      "file": "src/weather_project/dashboard_data.py",
+      "start_line": 83,
+      "end_line": 114,
+      "file_sha256": "88f589aa5457d958be01466740a17e9c343c30fc568dcf615ca849f96edb977b",
+      "selected_lines_sha256": "d62dab9ab894fa001f5ca0d9719c7f65aa83080d55eb0a2a7d506345397902e4",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B10",
+      "file": "sql/003_views.sql",
+      "start_line": 63,
+      "end_line": 95,
+      "file_sha256": "190b24c79b96e6321dcf07a997fab7097a8c8cac16b82e8087f05ff435191944",
+      "selected_lines_sha256": "5575a8aacf61b1736fc2210b9cac9b544920da7ab188956821fc5a427840ee43",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B10",
+      "file": "sql/003_views.sql",
+      "start_line": 104,
+      "end_line": 118,
+      "file_sha256": "190b24c79b96e6321dcf07a997fab7097a8c8cac16b82e8087f05ff435191944",
+      "selected_lines_sha256": "99526d3056703426ff5c83f7f82d0356f8b948ff15f4ec8bbd4d39dcdd72ad94",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B11",
+      "file": "src/weather_project/lineage.py",
+      "start_line": 116,
+      "end_line": 132,
+      "file_sha256": "7af3518d42f4158381cfe4fc97386fa023f877721d037550dda8e4a1428d69b5",
+      "selected_lines_sha256": "d153a68f082c4502792496207fbf5ee16ede1e7564a96d68a1be82853921a7aa",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
+    },
+    {
+      "section": "B11",
+      "file": "src/weather_project/lineage.py",
+      "start_line": 151,
+      "end_line": 183,
+      "file_sha256": "7af3518d42f4158381cfe4fc97386fa023f877721d037550dda8e4a1428d69b5",
+      "selected_lines_sha256": "e1add89b047e9a27418a932c37d9f5d0df4fb9cc297fc704a01734ac7bf147b0",
+      "display_common_indent_may_be_removed": true,
+      "display_blank_lines_may_be_omitted": true
     }
   ]
 }

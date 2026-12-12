@@ -7,13 +7,14 @@
 - [Project presentation (PowerPoint)](Saudi_Weather_Project_Presentation.pptx)
 - [Project presentation (PDF)](Saudi_Weather_Project_Presentation.pdf)
 
-The 31-page report includes numbered headings, a contents page, lists of tables
+The 40-page report includes numbered headings, a contents page, lists of tables
 and figures, the system architecture, ER model, lifecycle stages, quality and
 provenance analysis, results and the team contribution matrix. Its appendices
 contain the API specification, essential container, validation, transformation,
-upsert and analytical SQL excerpts, a task-log extract and an execution evidence
+upsert, quarantine, atomic publication, consistent dashboard reads, window
+analytics and source-verification excerpts, the complete 38-task register, 16 cross-role records and an execution evidence
 index. The [excerpt index](report-excerpt-index.json) identifies the exact source
-ranges. The [source code inventory](Source_Code_Inventory.json) gives hashes for
+ranges for all 20 selected blocks. The [source code inventory](Source_Code_Inventory.json) gives hashes for
 all 77 implementation, SQL, operation, Docker and test files in the repository.
 
 The ten-slide presentation uses the university template, includes speaker notes
@@ -30,6 +31,7 @@ guide is distributed separately.
 - [Source file index](Source_Index.json)
 - [Report excerpt index](report-excerpt-index.json)
 - [Document verification](artifact-verification.json)
+- [Report requirement coverage](coverage-review.json)
 - [Report appendix and pagination checks](../verification-2026-12-12/report-appendix-check.json)
 - [Execution evidence and screenshots](../verification-2026-12-03/README.md)
 - [Task, leadership and review records](../team-records/README.md)

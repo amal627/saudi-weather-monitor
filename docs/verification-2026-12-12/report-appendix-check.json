@@ -1,8 +1,8 @@
 {
   "verified": "2026-12-12",
-  "report_pages": 31,
-  "previous_report_pages": 208,
-  "pages_removed": 177,
+  "report_pages": 40,
+  "previous_report_pages": 31,
+  "pages_added": 9,
   "appendices": [
     "A. API specification",
     "B. Essential implementation excerpts",
@@ -74,14 +74,106 @@
         217
       ],
       "passed": true
+    },
+    {
+      "source": "src/weather_project/clients.py",
+      "range": [
+        275,
+        302
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/clients.py",
+      "range": [
+        191,
+        203
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/quality.py",
+      "range": [
+        213,
+        264
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/db.py",
+      "range": [
+        529,
+        546
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/db.py",
+      "range": [
+        755,
+        788
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/dashboard_data.py",
+      "range": [
+        16,
+        28
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/dashboard_data.py",
+      "range": [
+        39,
+        44
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/dashboard_data.py",
+      "range": [
+        83,
+        114
+      ],
+      "passed": true
+    },
+    {
+      "source": "sql/003_views.sql",
+      "range": [
+        63,
+        95
+      ],
+      "passed": true
+    },
+    {
+      "source": "sql/003_views.sql",
+      "range": [
+        104,
+        118
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/lineage.py",
+      "range": [
+        116,
+        132
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/lineage.py",
+      "range": [
+        151,
+        183
+      ],
+      "passed": true
     }
   ],
   "checks": {
     "three_native_lists": {
-      "passed": true,
-      "details": null
-    },
-    "twenty_native_table_captions": {
       "passed": true,
       "details": null
     },
@@ -111,10 +203,6 @@
         "old": 12,
         "new": 12
       }
-    },
-    "twenty_data_tables": {
-      "passed": true,
-      "details": null
     },
     "no_blank_data_table_cells": {
       "passed": true,
@@ -190,10 +278,106 @@
             217
           ],
           "passed": true
+        },
+        {
+          "source": "src/weather_project/clients.py",
+          "range": [
+            275,
+            302
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/clients.py",
+          "range": [
+            191,
+            203
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/quality.py",
+          "range": [
+            213,
+            264
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/db.py",
+          "range": [
+            529,
+            546
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/db.py",
+          "range": [
+            755,
+            788
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/dashboard_data.py",
+          "range": [
+            16,
+            28
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/dashboard_data.py",
+          "range": [
+            39,
+            44
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/dashboard_data.py",
+          "range": [
+            83,
+            114
+          ],
+          "passed": true
+        },
+        {
+          "source": "sql/003_views.sql",
+          "range": [
+            63,
+            95
+          ],
+          "passed": true
+        },
+        {
+          "source": "sql/003_views.sql",
+          "range": [
+            104,
+            118
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/lineage.py",
+          "range": [
+            116,
+            132
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/lineage.py",
+          "range": [
+            151,
+            183
+          ],
+          "passed": true
         }
       ]
     },
-    "report_pages": 31,
+    "report_pages": 40,
     "no_unresolved_fields": {
       "passed": true,
       "details": null
@@ -228,7 +412,7 @@
           "Table 8": 11,
           "Table 9": 13,
           "Table 10": 14,
-          "Table 11": 15,
+          "Table 11": 16,
           "Table 12": 19,
           "Table 13": 19,
           "Table 14": 20,
@@ -236,8 +420,10 @@
           "Table 16": 21,
           "Table 17": 24,
           "Table 18": 24,
-          "Table 19": 30,
-          "Table 20": 31,
+          "Table 19": 36,
+          "Table 20": 37,
+          "Table 21": 39,
+          "Table 22": 40,
           "Figure 1": 6,
           "Figure 2": 9,
           "Figure 3": 12,
@@ -261,8 +447,8 @@
           "Figure 3": 12,
           "Table 9": 13,
           "Table 10": 14,
-          "Table 11": 15,
           "Figure 4": 15,
+          "Table 11": 16,
           "Figure 5": 16,
           "Figure 6": 17,
           "Figure 7": 17,
@@ -274,8 +460,10 @@
           "Table 16": 21,
           "Table 17": 24,
           "Table 18": 24,
-          "Table 19": 30,
-          "Table 20": 31
+          "Table 19": 36,
+          "Table 20": 37,
+          "Table 21": 39,
+          "Table 22": 40
         }
       }
     },
@@ -481,13 +669,53 @@
           "matches": true
         },
         {
-          "title": "Appendix C. Collaborative task-log extract",
+          "title": "B.6. Forecast request and HTTP retrieval",
           "page": 30,
           "matches": true
         },
         {
-          "title": "Appendix D. Execution evidence index",
+          "title": "B.7. Cell validation and quarantine routing",
           "page": 31,
+          "matches": true
+        },
+        {
+          "title": "B.8. Atomic publication and the run marker",
+          "page": 32,
+          "matches": true
+        },
+        {
+          "title": "B.9. Database queries and a consistent dashboard snapshot",
+          "page": 33,
+          "matches": true
+        },
+        {
+          "title": "B.10. Time windows, changes and comparable-city ranks",
+          "page": 34,
+          "matches": true
+        },
+        {
+          "title": "B.11. Archived bytes, metadata and source pointers",
+          "page": 35,
+          "matches": true
+        },
+        {
+          "title": "Appendix C. Collaborative task-log extract",
+          "page": 36,
+          "matches": true
+        },
+        {
+          "title": "C.1. Complete task register",
+          "page": 37,
+          "matches": true
+        },
+        {
+          "title": "C.2. Charter governance and cross-role contributions",
+          "page": 39,
+          "matches": true
+        },
+        {
+          "title": "Appendix D. Execution evidence index",
+          "page": 40,
           "matches": true
         }
       ]
@@ -600,22 +828,82 @@
       "passed": true,
       "details": null
     },
+    "all_previous_explanatory_paragraphs_preserved": {
+      "passed": true,
+      "details": 109
+    },
+    "all_previous_data_tables_preserved": {
+      "passed": true,
+      "details": 20
+    },
+    "complete_38_task_register_in_report": {
+      "passed": true,
+      "details": 38
+    },
+    "complete_16_cross_role_records_in_report": {
+      "passed": true,
+      "details": 16
+    },
+    "essential_implementation_acquisition": {
+      "passed": true,
+      "details": null
+    },
+    "essential_implementation_quarantine": {
+      "passed": true,
+      "details": null
+    },
+    "essential_implementation_atomic_publication": {
+      "passed": true,
+      "details": null
+    },
+    "essential_implementation_snapshot": {
+      "passed": true,
+      "details": null
+    },
+    "essential_implementation_windows": {
+      "passed": true,
+      "details": null
+    },
+    "essential_implementation_source_trace": {
+      "passed": true,
+      "details": null
+    },
+    "storage_grain_and_tradeoff_explained": {
+      "passed": true,
+      "details": null
+    },
+    "direct_installation_guide_link": {
+      "passed": true,
+      "details": null
+    },
+    "evidence_index_reference_matches_renumbered_table": {
+      "passed": true,
+      "details": 22
+    },
+    "native_table_captions": {
+      "passed": true,
+      "details": null
+    },
+    "data_tables": {
+      "passed": true,
+      "details": null
+    },
     "public_cover_matches_approved_redacted_cover": {
       "passed": true,
       "details": null
     },
     "all_rendered_pages_visually_reviewed": {
       "passed": true,
-      "details": 31
+      "details": 40
     },
     "no_blank_or_clipped_pages_after_reflow": {
       "passed": true,
-      "details": 31
+      "details": 40
     }
   },
   "failed": [],
   "visual_review": {
-    "pages_rendered": 31,
+    "pages_rendered": 40,
     "unchanged_pages_from_approved_report": [
       1,
       4,
@@ -624,15 +912,8 @@
       7,
       8,
       9,
-      10,
-      11,
       12,
-      13,
-      14,
-      15,
-      16,
       17,
-      18,
       19,
       20,
       21
@@ -640,6 +921,13 @@
     "changed_pages": [
       2,
       3,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16,
+      18,
       22,
       23,
       24,
@@ -649,21 +937,27 @@
       28,
       29,
       30,
-      31
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
     ],
     "shifted_pages_with_identical_body_pixels": [
       23,
-      24,
       26,
       27,
       28,
-      29,
-      30,
-      31
+      29
     ],
     "page_bounds_violations": [],
     "near_empty_pages": [],
     "all_rendered_pages_reviewed": true
   },
-  "checks_passed": 52
+  "checks_passed": 65
 }

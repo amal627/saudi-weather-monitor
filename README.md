@@ -7,9 +7,11 @@ and heat-threshold analytics through Streamlit.
 
 **[Install and run — copyable commands](docs/QUICKSTART.md)**
 
-The report contains 31 pages with essential API, validation, transformation
-and SQL excerpts in its appendices. The complete source and tests are available
-in this repository. The presentation contains ten slides.
+The report contains 40 pages with the architecture, evidence and essential
+implementation excerpts. Its appendices cover API requests, validation,
+transformation, upserts, atomic publication, dashboard reads, window analytics
+and source verification. The complete source and tests are available in this
+repository. The presentation contains ten slides.
 
 ![Actual temperature and humidity charts](docs/verification-2026-12-03/screenshots/real-temperature-and-humidity.jpg)
 
