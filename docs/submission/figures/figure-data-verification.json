@@ -1,0 +1,123 @@
+{
+  "run_id": 34,
+  "reference_hour": "2026-12-02T21:00:00+00:00",
+  "source_responses_verified": [
+    {
+      "city": "Makkah",
+      "path": "raw/source=forecast/city=104515/date=2026-12-02/run_id=34/attempt=1/response.bin",
+      "sha256": "9bebb6dc8205cf9b9d23cec1813a1c3f63f037b2cb88f95e7baa6f5d7cccddb2",
+      "hours": 48
+    },
+    {
+      "city": "Jeddah",
+      "path": "raw/source=forecast/city=105343/date=2026-12-02/run_id=34/attempt=1/response.bin",
+      "sha256": "8549ac3d46cb4dee2a1bfcf81b442a519d50ee0cd2c4ddac42280825e7e593ac",
+      "hours": 48
+    },
+    {
+      "city": "Riyadh",
+      "path": "raw/source=forecast/city=108410/date=2026-12-02/run_id=34/attempt=1/response.bin",
+      "sha256": "d1cb82617f3f0fe9ced7e484db268cd496c4a23c65d424bd3e2f296298a50b11",
+      "hours": 48
+    },
+    {
+      "city": "Dammam",
+      "path": "raw/source=forecast/city=110336/date=2026-12-02/run_id=34/attempt=1/response.bin",
+      "sha256": "9a5cccda0d155b928cc70d40a08567ed688fdad05117658cc49ce0410ca9e761",
+      "hours": 48
+    }
+  ],
+  "rows": 192,
+  "cells": 576,
+  "time_points_per_city": 48,
+  "display_timezone": "Asia/Riyadh",
+  "heat_window": "reference_hour < valid_at <= reference_hour + 24 hours",
+  "maximum_temperature_next24": {
+    "Makkah": 27.2,
+    "Jeddah": 29.2,
+    "Riyadh": 24.2,
+    "Dammam": 27.5
+  },
+  "hot_hours_next24": {
+    "Makkah": 0,
+    "Jeddah": 0,
+    "Riyadh": 0,
+    "Dammam": 0
+  },
+  "trace_value": 21.5,
+  "trace_first_seen_run": 2,
+  "trace_last_seen_run": 34,
+  "trace_last_changed_run": 2,
+  "palette": {
+    "university_teal": "#006770",
+    "university_gold": "#A38A55",
+    "text": "#15343C"
+  },
+  "files": [
+    {
+      "path": "architecture.pdf",
+      "bytes": 52358,
+      "sha256": "725fd419b32857d405ab41a06519df87c5afa334cac0e2670f247ce56d4e50cd"
+    },
+    {
+      "path": "architecture.png",
+      "bytes": 490885,
+      "sha256": "6d93aa09f5e840df4a8f6e237c4ad8099d81148ef4625785c8dbc48443ec8d55"
+    },
+    {
+      "path": "architecture.svg",
+      "bytes": 13020,
+      "sha256": "02fa683dccaf51fadb13c0f3587eee543e0005eaca75e42e8524aaf7bb61ab7a"
+    },
+    {
+      "path": "er-model.pdf",
+      "bytes": 56565,
+      "sha256": "5cf550906d6d8d93a6923e45b94828ff0fa5ca4cdc206f35f42fc287919ccd6e"
+    },
+    {
+      "path": "er-model.png",
+      "bytes": 612214,
+      "sha256": "a3974067f384fb023c58c7da41fe328c3aa9c33d50ca0ff7931c4123e1397caf"
+    },
+    {
+      "path": "er-model.svg",
+      "bytes": 16730,
+      "sha256": "a68341d2bea99b3d43a76e856e6b179709bba9ffd15c1bb918fddac3f4b5df7c"
+    },
+    {
+      "path": "forecast-profile.pdf",
+      "bytes": 56900,
+      "sha256": "0759dbfd87cf03693dc15c2dfa9e4a19ee01b8b2c44e6cebf9cd6177101d3f93"
+    },
+    {
+      "path": "forecast-profile.png",
+      "bytes": 714910,
+      "sha256": "a72b8ee32d4d7db08c83dd8f17147820bdafd018bbce88c9186d43203f209ae4"
+    },
+    {
+      "path": "forecast-profile.svg",
+      "bytes": 25883,
+      "sha256": "368622c95228c70c29c3ec2d3c1dd46d6001594b05e84b8f54e07abfa8c99475"
+    },
+    {
+      "path": "run34-forecast-values.csv",
+      "bytes": 15459,
+      "sha256": "b90d09285ffd4dc595b8150d1cc96133a30f7123057bbd38840e45a77948e609"
+    },
+    {
+      "path": "value-lineage.pdf",
+      "bytes": 54220,
+      "sha256": "5f409bc9c6e57acbe149722b4105c71718d26d4be39b2de7851766f8764d42d1"
+    },
+    {
+      "path": "value-lineage.png",
+      "bytes": 498062,
+      "sha256": "a3180150c5df05edb569cc478781609795c8ffa5852de93ef7a244717be68d42"
+    },
+    {
+      "path": "value-lineage.svg",
+      "bytes": 9670,
+      "sha256": "b5fe8da08e3650f24ff8f7c28865f4317af241b98c829d8521a7261b6720843d"
+    }
+  ]
+}

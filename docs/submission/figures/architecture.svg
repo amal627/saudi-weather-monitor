@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="936pt" height="478.8pt" viewBox="0 0 936 478.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T21:21:07.129639</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 478.8 
+L 936 478.8 
+L 936 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 13.68 444.24 
+L 922.32 444.24 
+Q 930.96 444.24 930.96 435.6 
+L 930.96 102.24 
+Q 930.96 93.6 922.32 93.6 
+L 13.68 93.6 
+Q 5.04 93.6 5.04 102.24 
+L 5.04 435.6 
+Q 5.04 444.24 13.68 444.24 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #ffffff; stroke: #bdd2d3; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 25.56 265.32 
+L 212.76 265.32 
+Q 219.24 265.32 219.24 258.84 
+L 219.24 147.24 
+Q 219.24 140.76 212.76 140.76 
+L 25.56 140.76 
+Q 19.08 140.76 19.08 147.24 
+L 19.08 258.84 
+Q 19.08 265.32 25.56 265.32 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #eff6f6; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 20.16 149.04 
+L 218.16 149.04 
+L 218.16 141.84 
+L 20.16 141.84 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 258.12 265.32 
+L 445.32 265.32 
+Q 451.8 265.32 451.8 258.84 
+L 451.8 147.24 
+Q 451.8 140.76 445.32 140.76 
+L 258.12 140.76 
+Q 251.64 140.76 251.64 147.24 
+L 251.64 258.84 
+Q 251.64 265.32 258.12 265.32 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #eff6f6; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 252.72 149.04 
+L 450.72 149.04 
+L 450.72 141.84 
+L 252.72 141.84 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 490.68 265.32 
+L 677.88 265.32 
+Q 684.36 265.32 684.36 258.84 
+L 684.36 147.24 
+Q 684.36 140.76 677.88 140.76 
+L 490.68 140.76 
+Q 484.2 140.76 484.2 147.24 
+L 484.2 258.84 
+Q 484.2 265.32 490.68 265.32 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #eff6f6; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 485.28 149.04 
+L 683.28 149.04 
+L 683.28 141.84 
+L 485.28 141.84 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 723.24 265.32 
+L 910.44 265.32 
+Q 916.92 265.32 916.92 258.84 
+L 916.92 147.24 
+Q 916.92 140.76 910.44 140.76 
+L 723.24 140.76 
+Q 716.76 140.76 716.76 147.24 
+L 716.76 258.84 
+Q 716.76 265.32 723.24 265.32 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #eff6f6; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 717.84 149.04 
+L 915.84 149.04 
+L 915.84 141.84 
+L 717.84 141.84 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 42.84 416.52 
+L 403.56 416.52 
+Q 410.04 416.52 410.04 410.04 
+L 410.04 328.68 
+Q 410.04 322.2 403.56 322.2 
+L 42.84 322.2 
+Q 36.36 322.2 36.36 328.68 
+L 36.36 410.04 
+Q 36.36 416.52 42.84 416.52 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #fcf4f2; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 37.44 330.48 
+L 408.96 330.48 
+L 408.96 323.28 
+L 37.44 323.28 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #9b4d46"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 490.68 416.52 
+L 910.44 416.52 
+Q 916.92 416.52 916.92 410.04 
+L 916.92 328.68 
+Q 916.92 322.2 910.44 322.2 
+L 490.68 322.2 
+Q 484.2 322.2 484.2 328.68 
+L 484.2 410.04 
+Q 484.2 416.52 490.68 416.52 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #eff6f6; stroke: #bdd2d3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 485.28 330.48 
+L 915.84 330.48 
+L 915.84 323.28 
+L 485.28 323.28 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 522 267.12 
+L 522 293.76 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #9b4d46; stroke-width: 2.1; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 522 293.76 
+L 225.36 293.76 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #9b4d46; stroke-width: 2.1; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="8.64" y="26.832656" transform="rotate(-0 8.64 26.832656)">FROM SOURCE TO A VERIFIED LOCAL VIEW</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #50666b" x="8.64" y="56.314688" transform="rotate(-0 8.64 56.314688)">External generation: Open-Meteo forecast models and geocoding reference</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #a38a55" x="20.16" y="120.368438" transform="rotate(-0 20.16 120.368438)">LOCAL LAPTOP</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #50666b" x="296.64" y="120.3775" transform="rotate(-0 296.64 120.3775)">Collector, PostgreSQL and dashboard containers</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="33.84" y="174.384492" transform="rotate(-0 33.84 174.384492)">01  INGESTION</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(33.84 206.042656)">Python collector</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(33.84 225.660469)">Hourly GET requests</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(33.84 246.673281)">Bounded retries</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="266.4" y="174.384492" transform="rotate(-0 266.4 174.384492)">02  STORAGE</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(266.4 206.145156)">Original JSON bytes</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(266.4 225.656719)">Request + metadata</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(266.4 246.767031)">SHA-256 + manifest</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="498.96" y="174.384492" transform="rotate(-0 498.96 174.384492)">03  TRANSFORM</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(498.96 207.632656)">Flatten and enrich</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(498.96 225.562969)">Pydantic + Pandera</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(498.96 246.767031)">Cell and batch checks</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="731.52" y="174.384492" transform="rotate(-0 731.52 174.384492)">04  SERVING</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(731.52 206.140156)">Streamlit + Plotly</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(731.52 225.665469)">Read-only SQL views</text>
+    <text style="font-size: 16px; font-family: 'Arial'; fill: #15343c" transform="translate(731.52 245.274531)">Consistent snapshot</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 172.8 81.202456 
+Q 172.8 109.081822 172.8 134.613317 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 176.2 127.813317 
+L 172.8 134.613317 
+L 169.4 127.813317 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 222.319951 204.48 
+Q 235.08056 204.48 245.493297 204.48 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 238.693297 201.08 
+L 245.493297 204.48 
+L 238.693297 207.88 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 454.879951 204.48 
+Q 467.64056 204.48 478.053297 204.48 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 471.253297 201.08 
+L 478.053297 204.48 
+L 471.253297 207.88 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 19px; font-family: 'Arial'; text-anchor: start; fill: #9b4d46" x="51.12" y="356.55252" transform="rotate(-0 51.12 356.55252)">QUARANTINE</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="51.12" y="389.072656" transform="rotate(-0 51.12 389.072656)">Invalid cell + source record + reason</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 19px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="498.96" y="356.55252" transform="rotate(-0 498.96 356.55252)">POSTGRESQL STORAGE</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="498.96" y="387.576406" transform="rotate(-0 498.96 387.576406)">Accepted values + run marker in one transaction</text>
+   </g>
+   <g id="patch_18">
+    <path d="M 225.36 295.759951 
+Q 225.36 307.079876 225.36 316.051929 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #9b4d46; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 228.76 309.251929 
+L 225.36 316.051929 
+L 221.96 309.251929 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #9b4d46; stroke: #9b4d46; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #9b4d46" x="240.48" y="309.008438" transform="rotate(-0 240.48 309.008438)">Rejected cells</text>
+   </g>
+   <g id="patch_19">
+    <path d="M 615.6 269.119951 
+Q 615.6 293.759977 615.6 316.052132 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 619 309.252132 
+L 615.6 316.052132 
+L 612.2 309.252132 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 16px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="630.72" y="305.408437" transform="rotate(-0 630.72 305.408437)">Accepted</text>
+   </g>
+   <g id="patch_20">
+    <path d="M 819.36 318.400049 
+Q 819.36 293.760023 819.36 271.467868 
+" clip-path="url(#pa1dafdc71d)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 815.96 278.267868 
+L 819.36 271.467868 
+L 822.76 278.267868 
+z
+" clip-path="url(#pa1dafdc71d)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #50666b" x="8.64" y="471.024492" transform="rotate(-0 8.64 471.024492)">Structural or database failure preserves the last valid publication.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa1dafdc71d">
+   <rect x="0" y="0" width="936" height="478.8"/>
+  </clipPath>
+ </defs>
+</svg>

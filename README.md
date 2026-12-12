@@ -7,11 +7,14 @@ and heat-threshold analytics through Streamlit.
 
 **[Install and run — copyable commands](docs/QUICKSTART.md)**
 
-The report contains 40 pages with the architecture, evidence and essential
+The report contains 42 pages with the architecture, evidence and essential
 implementation excerpts. Its appendices cover API requests, validation,
 transformation, upserts, atomic publication, dashboard reads, window analytics
 and source verification. The complete source and tests are available in this
 repository. The presentation contains ten slides.
+The [report figures and plotted data](docs/submission/figures/README.md) include
+print-readable forecast charts, the local architecture, the ER model and a
+recorded source-to-dashboard value trace.
 
 ![Actual temperature and humidity charts](docs/verification-2026-12-03/screenshots/real-temperature-and-humidity.jpg)
 

@@ -1,6 +1,6 @@
 {
   "verified": "2026-12-12",
-  "report_pages": 40,
+  "report_pages": 42,
   "scope": "Coverage of the supplied report instructions, report rubric and essential implementation flow.",
   "assignment_requirements": [
     {
@@ -102,6 +102,19 @@
     "essential_source_ranges": 20,
     "task_register_rows": 38,
     "role_record_rows": 16,
-    "complete_repository_source_files": 77
+    "complete_repository_source_files": 77,
+    "figures": 10
+  },
+  "visual_refinement": {
+    "previous_report_pages": 40,
+    "report_pages": 42,
+    "redrawn_architecture_and_er": true,
+    "all_original_execution_screenshots_preserved": true,
+    "all_22_previous_data_tables_preserved": true,
+    "forecast_source": "Archived production Run 34 responses, SHA-256 verified",
+    "forecast_values": 576,
+    "forecast_city_hour_rows": 192,
+    "lineage_source": "docs/verification-2026-12-03/production-trace-run34.json",
+    "figure_assets": "docs/submission/figures/README.md"
   }
 }

@@ -7,8 +7,8 @@
 - [Project presentation (PowerPoint)](Saudi_Weather_Project_Presentation.pptx)
 - [Project presentation (PDF)](Saudi_Weather_Project_Presentation.pdf)
 
-The 40-page report includes numbered headings, a contents page, lists of tables
-and figures, the system architecture, ER model, lifecycle stages, quality and
+The 42-page report includes numbered headings, a contents page, lists of tables
+and figures, ten numbered figures, the system architecture, ER model, lifecycle stages, quality and
 provenance analysis, results and the team contribution matrix. Its appendices
 contain the API specification, essential container, validation, transformation,
 upsert, quarantine, atomic publication, consistent dashboard reads, window
@@ -28,6 +28,7 @@ guide is distributed separately.
 
 ## Source and verification
 
+- [Report figures, SVG/PDF artwork and plotted values](figures/README.md)
 - [Source file index](Source_Index.json)
 - [Report excerpt index](report-excerpt-index.json)
 - [Document verification](artifact-verification.json)

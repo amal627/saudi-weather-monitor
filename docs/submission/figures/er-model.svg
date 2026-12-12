@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="936pt" height="720pt" viewBox="0 0 936 720" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T21:21:08.470861</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 720 
+L 936 720 
+L 936 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15.48 370.44 
+L 384.12 370.44 
+Q 389.88 370.44 389.88 364.68 
+L 389.88 94.68 
+Q 389.88 88.92 384.12 88.92 
+L 15.48 88.92 
+Q 9.72 88.92 9.72 94.68 
+L 9.72 364.68 
+Q 9.72 370.44 15.48 370.44 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #ffffff; stroke: #bdd2d3; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 10.8 135.36 
+L 388.8 135.36 
+L 388.8 90 
+L 10.8 90 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 528.84 254.52 
+L 920.52 254.52 
+Q 926.28 254.52 926.28 248.76 
+L 926.28 94.68 
+Q 926.28 88.92 920.52 88.92 
+L 528.84 88.92 
+Q 523.08 88.92 523.08 94.68 
+L 523.08 248.76 
+Q 523.08 254.52 528.84 254.52 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #ffffff; stroke: #bdd2d3; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 524.16 135.36 
+L 925.2 135.36 
+L 925.2 90 
+L 524.16 90 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 15.48 668.52 
+L 384.12 668.52 
+Q 389.88 668.52 389.88 662.76 
+L 389.88 454.68 
+Q 389.88 448.92 384.12 448.92 
+L 15.48 448.92 
+Q 9.72 448.92 9.72 454.68 
+L 9.72 662.76 
+Q 9.72 668.52 15.48 668.52 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #ffffff; stroke: #bdd2d3; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 10.8 495.36 
+L 388.8 495.36 
+L 388.8 450 
+L 10.8 450 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 528.84 668.52 
+L 920.52 668.52 
+Q 926.28 668.52 926.28 662.76 
+L 926.28 312.12 
+Q 926.28 306.36 920.52 306.36 
+L 528.84 306.36 
+Q 523.08 306.36 523.08 312.12 
+L 523.08 662.76 
+Q 523.08 668.52 528.84 668.52 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #ffffff; stroke: #bdd2d3; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 524.16 352.8 
+L 925.2 352.8 
+L 925.2 307.44 
+L 524.16 307.44 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 520.56 411.84 
+L 441.36 411.84 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 441.36 411.84 
+L 441.36 154.8 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 25px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="10.8" y="27.560684" transform="rotate(-0 10.8 27.560684)">FOUR CORE TABLES, SIX FOREIGN KEYS</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #50666b" x="10.8" y="57.754687" transform="rotate(-0 10.8 57.754687)">Key fields and provenance links from the implemented PostgreSQL schema</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Arial'; text-anchor: start; fill: #ffffff" x="25.92" y="118.272656" transform="rotate(-0 25.92 118.272656)">cities</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="25.92" y="166.464492" transform="rotate(-0 25.92 166.464492)">PK  city_id</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="197.424492" transform="rotate(-0 25.92 197.424492)">name, latitude, longitude</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="228.384492" transform="rotate(-0 25.92 228.384492)">timezone, country_code</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="259.344492" transform="rotate(-0 25.92 259.344492)">feature_code, admin_region</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="290.304492" transform="rotate(-0 25.92 290.304492)">source_record</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="25.92" y="321.264492" transform="rotate(-0 25.92 321.264492)">FK  geo_run_id</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="352.224492" transform="rotate(-0 25.92 352.224492)">geo_* source evidence</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Arial'; text-anchor: start; fill: #ffffff" x="539.28" y="118.272656" transform="rotate(-0 539.28 118.272656)">weather_variables</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="166.464492" transform="rotate(-0 539.28 166.464492)">PK  variable_id</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="197.424492" transform="rotate(-0 539.28 197.424492)">UQ  source_key</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="539.28" y="228.384492" transform="rotate(-0 539.28 228.384492)">unit</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Arial'; text-anchor: start; fill: #ffffff" x="25.92" y="478.272656" transform="rotate(-0 25.92 478.272656)">ingestion_runs</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="25.92" y="526.464492" transform="rotate(-0 25.92 526.464492)">PK  run_id</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="557.424492" transform="rotate(-0 25.92 557.424492)">kind, is_test, status</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="588.384492" transform="rotate(-0 25.92 588.384492)">reference_hour, publication time</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="619.344492" transform="rotate(-0 25.92 619.344492)">config, manifest and counters</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="25.92" y="650.304492" transform="rotate(-0 25.92 650.304492)">code_revision, error details</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 24px; font-family: 'Arial'; text-anchor: start; fill: #ffffff" x="539.28" y="335.712656" transform="rotate(-0 539.28 335.712656)">weather_values</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="383.904492" transform="rotate(-0 539.28 383.904492)">PK  (city_id, variable_id, valid_at)</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="414.864492" transform="rotate(-0 539.28 414.864492)">FK  city_id</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="445.824492" transform="rotate(-0 539.28 445.824492)">FK  variable_id</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="476.784492" transform="rotate(-0 539.28 476.784492)">FK  first_seen_run_id</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="507.744492" transform="rotate(-0 539.28 507.744492)">FK  last_seen_run_id</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="539.28" y="538.704492" transform="rotate(-0 539.28 538.704492)">FK  last_changed_run_id</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="539.28" y="569.664492" transform="rotate(-0 539.28 569.664492)">value, unit, retrieved_at</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="539.28" y="600.624492" transform="rotate(-0 539.28 600.624492)">raw_path, raw_sha256</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 18px; font-family: 'Arial'; text-anchor: start; fill: #15343c" x="539.28" y="631.584492" transform="rotate(-0 539.28 631.584492)">json_pointer, *_at audit times</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 190.8 375.681753 
+Q 190.8 410.041653 190.8 442.053682 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 194.2 435.253682 
+L 190.8 442.053682 
+L 187.4 435.253682 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="25.2" y="406.936465" transform="rotate(-0 25.2 406.936465)">1  geo_run_id</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 439.36084 154.8 
+Q 416.879312 154.8 396.745656 154.8 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 403.545656 158.2 
+L 396.745656 154.8 
+L 403.545656 151.4 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="401.04" y="130.456465" transform="rotate(-0 401.04 130.456465)">2  city_id</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 727.2 301.837632 
+Q 727.2 280.438177 727.2 261.386594 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 723.8 268.186594 
+L 727.2 261.386594 
+L 730.6 268.186594 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #006770" x="743.04" y="285.256465" transform="rotate(-0 743.04 285.256465)">3  variable_id</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 518.561411 495.36 
+Q 456.479817 495.36 396.746094 495.36 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 403.546094 498.76 
+L 396.746094 495.36 
+L 403.546094 491.96 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_34">
+    <g id="patch_14">
+     <path d="M 455.04 496.707812 
+C 457.879745 496.707812 460.603564 495.57957 462.611567 493.571567 
+C 464.61957 491.563564 465.747813 488.839745 465.747813 486 
+C 465.747813 483.160255 464.61957 480.436436 462.611567 478.428433 
+C 460.603564 476.42043 457.879745 475.292188 455.04 475.292188 
+C 452.200255 475.292188 449.476436 476.42043 447.468433 478.428433 
+C 445.46043 480.436436 444.332188 483.160255 444.332188 486 
+C 444.332188 488.839745 445.46043 491.563564 447.468433 493.571567 
+C 449.476436 495.57957 452.200255 496.707812 455.04 496.707812 
+z
+" style="fill: #006770; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="455.04" y="490.140625" transform="rotate(-0 455.04 490.140625)">4</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 518.561411 541.44 
+Q 456.479817 541.44 396.746094 541.44 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 403.546094 544.84 
+L 396.746094 541.44 
+L 403.546094 538.04 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_35">
+    <g id="patch_16">
+     <path d="M 455.04 542.787813 
+C 457.879745 542.787813 460.603564 541.65957 462.611567 539.651567 
+C 464.61957 537.643564 465.747813 534.919745 465.747813 532.08 
+C 465.747813 529.240255 464.61957 526.516436 462.611567 524.508433 
+C 460.603564 522.50043 457.879745 521.372187 455.04 521.372187 
+C 452.200255 521.372187 449.476436 522.50043 447.468433 524.508433 
+C 445.46043 526.516436 444.332188 529.240255 444.332188 532.08 
+C 444.332188 534.919745 445.46043 537.643564 447.468433 539.651567 
+C 449.476436 541.65957 452.200255 542.787813 455.04 542.787813 
+z
+" style="fill: #006770; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="455.04" y="536.220625" transform="rotate(-0 455.04 536.220625)">5</text>
+   </g>
+   <g id="patch_17">
+    <path d="M 518.561411 587.52 
+Q 456.479817 587.52 396.746094 587.52 
+" clip-path="url(#pef44327ac2)" style="fill: none; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+    <path d="M 403.546094 590.92 
+L 396.746094 587.52 
+L 403.546094 584.12 
+z
+" clip-path="url(#pef44327ac2)" style="fill: #006770; stroke: #006770; stroke-width: 2.1; stroke-linecap: round"/>
+   </g>
+   <g id="text_36">
+    <g id="patch_18">
+     <path d="M 455.04 588.867813 
+C 457.879745 588.867813 460.603564 587.73957 462.611567 585.731567 
+C 464.61957 583.723564 465.747813 580.999745 465.747813 578.16 
+C 465.747813 575.320255 464.61957 572.596436 462.611567 570.588433 
+C 460.603564 568.58043 457.879745 567.452187 455.04 567.452187 
+C 452.200255 567.452187 449.476436 568.58043 447.468433 570.588433 
+C 445.46043 572.596436 444.332188 575.320255 444.332188 578.16 
+C 444.332188 580.999745 445.46043 583.723564 447.468433 585.731567 
+C 449.476436 587.73957 452.200255 588.867813 455.04 588.867813 
+z
+" style="fill: #006770; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Arial'; text-anchor: middle; fill: #ffffff" x="455.04" y="582.300625" transform="rotate(-0 455.04 582.300625)">6</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #50666b" x="10.8" y="710.776465" transform="rotate(-0 10.8 710.776465)">Arrow: FK table to referenced PK. Links 4-6 are the three run references on weather_values.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pef44327ac2">
+   <rect x="0" y="0" width="936" height="720"/>
+  </clipPath>
+ </defs>
+</svg>
