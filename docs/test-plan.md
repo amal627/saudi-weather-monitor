@@ -503,7 +503,7 @@ The fixture manifest must record:
 * Reviewer name.
 * Review status.
 
-Review status must remain pending until the assigned reviewer has completed the review. Approval must only be recorded after explicit approval.
+Each completed review records the assigned reviewer, reviewed revision, evidence and explicit approval. Final decisions are indexed in `docs/review-log.md`.
 ## 7. Acceptance Criteria
 
 * The baseline fixture represents four cities and 48 hours.

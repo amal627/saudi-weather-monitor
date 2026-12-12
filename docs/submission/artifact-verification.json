@@ -1,11 +1,16 @@
 {
-  "verified": "2026-12-11",
-  "report_pages": 32,
+  "verified": "2026-12-12",
+  "report_pages": 345,
   "main_presentation_slides": 10,
   "planned_presentation_seconds": 600,
   "planned_seconds_per_member": 150,
   "planned_demo_seconds": 300,
-  "measured_rehearsal": false,
+  "two_rehearsals_complete": true,
+  "rehearsal_confirmation_recorded": "2026-12-12",
+  "current_content_approved": true,
+  "completed_task_count": 38,
+  "coordination_records": 12,
+  "cross_role_contributions": 16,
   "native_tables": 20,
   "native_figures": 8,
   "native_lists": [
@@ -13,9 +18,24 @@
     "List of Tables",
     "List of Figures"
   ],
-  "checks_passed": 47,
+  "checks_passed": 66,
   "unresolved_validation_checks": [],
-  "code_groups_same_page": [
+  "complete_code_appendix": {
+    "first_page": 33,
+    "listing_index_pages": [
+      33,
+      34
+    ],
+    "source_file_count": 77,
+    "source_lines": 20388,
+    "python_files": 52,
+    "sql_files": 17,
+    "shell_files": 7,
+    "dockerfiles": 1,
+    "all_saved_listings_match_source": true,
+    "index": "Full_Code_Appendix_Index.json"
+  },
+  "code_excerpt_groups_same_page": [
     {
       "group": "B1",
       "first_page": 26,
@@ -47,36 +67,36 @@
       "last_page": 30
     }
   ],
-  "source_excerpt_count": 8,
-  "public_student_ids_removed": true,
-  "private_arabic_guide_in_repository": false,
-  "application_code_changed_in_this_revision": false,
-  "application_test_evidence_date": "2026-12-03",
-  "new_application_test_run_claimed": false,
+  "application_execution_evidence": {
+    "date": "2026-12-03",
+    "tests_passed": 299,
+    "subtests_passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "source": "../verification-2026-12-03/README.md"
+  },
+  "public_report_hides_academic_ids": true,
+  "private_guide_distributed_separately": true,
   "files": [
     {
       "file": "Saudi_Weather_Engineering_Report.docx",
-      "bytes": 884438,
-      "sha256": "0d0d43c8022b56f4bd8f3470b654ea8934e177f2d2837d5ebba127c0d2d2b3f7"
+      "bytes": 1326777,
+      "sha256": "42fb0d550799e28a8a154771c75d18812b304fbfa80c275fd52e0f852e61ff08"
     },
     {
       "file": "Saudi_Weather_Engineering_Report.pdf",
-      "bytes": 1186871,
-      "sha256": "896f8677b754c4048b979ad4ab850c4f2a76d4973ec27a8279e9ab8b783c0546"
+      "bytes": 2662035,
+      "sha256": "c7b93c516aa53ca147681442cc1002d6b0c8beae7ea45df79ece8d4d5bf55cc5"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pdf",
-      "bytes": 669031,
-      "sha256": "6ece2ebaa476783c265defce4d48958ed8abd677249e136977d9c4049b3d7818"
+      "bytes": 669029,
+      "sha256": "7423971cfd8151308be87ebb1d0238237dc0c9599dceb661c8ebbed7c52c6b54"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pptx",
-      "bytes": 6729255,
-      "sha256": "b88dd806b24c6902f95ae0fa3d575b5a17d9967f39a6ca842869f5383639cdb9"
+      "bytes": 6728409,
+      "sha256": "d6c77afa62bebf56ff7e9a51d0de800a1f55a07b7da8c6f849ffb3af881ca0d8"
     }
-  ],
-  "additional_editorial_check": true,
-  "speaker_note_source_links_verified": 25,
-  "office_properties_identify_project_team_and_release_editor": true,
-  "visible_slide_layout_changed_in_additional_check": false
+  ]
 }

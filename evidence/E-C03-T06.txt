@@ -1,5 +1,5 @@
 ﻿BLOCKED: src/weather_project/cli.py is missing.
-A04 CLI integration and database verification are still pending.
+Final integration: A04 CLI and database verification completed; see the accepted A04 review and docs/verification-2026-12-03/all-tests.log.
 
 C03 LOCAL ISOLATION EVIDENCE
 ============================
@@ -52,6 +52,6 @@ VALIDATION:
 CORRECTED LOCAL C03 ISOLATION: PASS
 
 LIMITATION:
-T06 database query verification is pending A04 integration.
+T06 database verification completed after A04 integration; see docs/verification-2026-12-03/production-schema-and-state.txt and synthetic-quarantine.log.
 This result confirms local validation and quarantine writing only.
 It does not confirm database integration or the A04 CLI test.

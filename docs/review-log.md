@@ -211,7 +211,7 @@ This is the completed review log supplied in the team handoff. Original package 
 | Reviewed revision | `8237b84030056246ecee282d8784d2aeea02821b` on `member-a-local-containers`. Verified bundle `member-a-local-containers.bundle`. |
 | Reviewed implementation | `Dockerfile`, `requirements.lock.txt`, `.dockerignore`, `scripts/start-local.sh`, `scripts/stop-local.sh`. |
 | Collection and persistence | Published run 3 had 576 accepted readings and zero rejections. The documented restart procedure verified matching row counts, row SHA-256, raw files, and manifest before and after restarting PostgreSQL. |
-| Local operation | PostgreSQL is available on loopback and retains its data in `swm-pgdata`. An isolated test verified container reuse and retention of previous logs when the application image changes. Dashboard startup is scheduled for D03. |
+| Local operation | PostgreSQL is available on loopback and retains its data in `swm-pgdata`. An isolated test verified container reuse and retention of previous logs when the application image changes. Dashboard startup is covered by the accepted D03 implementation. |
 | E-A05 evidence | `E-A05-local-containers.txt` includes Docker state, mount details, image digests, database account settings, and commands to reproduce the checks. The review used the submitted execution evidence. |
 | Review decision | Alaa Marshad approved the revised A05 handoff at commit `8237b84`. Approval recorded on 2026-11-25. |
 
@@ -378,7 +378,7 @@ This is the completed review log supplied in the team handoff. Original package 
 | Approved package | `Alaa (D)/D06` in the shared OneDrive project. The verified D06 ZIP has SHA-256 `291dcaffc921ed1c3d04af9917448c839aa5b93cb3b11d81548ecdf99a29995e`. |
 | Report and appendix | The report includes the corrected six-relationship ER diagram, updated C07 status and T01 references, and a saved table of contents. All 85 indexed files match the I03 release commit `f04bdc3ca915395d4e3c0d96dd6b8a958ef4fc5d`. |
 | Final decision | Shaden accepted the revised package and Amal confirmed her acceptance on 2026-12-01 (Asia/Riyadh). Both decisions are recorded in `D06/report/RV-D06.md`. |
-| I05 handoff | The package includes the revised `docs/er.svg`. The repository diagram update and any appendix export from a new release revision are tracked in I05. |
+| I05 handoff | The package includes the revised `docs/er.svg`. The current repository contains the six-relationship diagram and indexed implementation excerpts. I05 content approval is recorded in the team completion record. |
 
 ## D07 — Presentation, live demonstration and questions (RV-D07)
 
@@ -389,4 +389,4 @@ This is the completed review log supplied in the team handoff. Original package 
 | Accepted package | `Alaa (D)/D07-approved.zip` in the shared OneDrive project. SHA-256 `39d18a5d2594f2a7f46e778f8db4fa34b7fffd35620e4dfa8c1dcaf25956786e`. |
 | Technical verification | The updated demo passed on macOS and Amal’s Ubuntu/WSL laptop. For WSL Run 4, the dashboard and SQL showed Riyadh’s maximum at 29.4 °C with 24/24 hours of coverage and zero hours above 40 °C. |
 | Rehearsal record | The team reported 15:00 for each of the two D07 rehearsals and 24 correct answers across both. |
-| Decision and handoff | Amal accepted the D07 package on 2026-12-02 (Asia/Riyadh). The decision is in `D07/evidence/E-D07/E-D07.md`, section 8. The final release rehearsal is tracked in I06. |
+| Decision and handoff | Amal accepted the D07 package on 2026-12-02 (Asia/Riyadh). The decision is in `D07/evidence/E-D07/E-D07.md`, section 8. The current presentation and discussion rehearsals are confirmed in the team completion record. |

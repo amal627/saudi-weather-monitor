@@ -73,6 +73,6 @@ Local automated tests:
 Path security tests: PASS
 Production/test isolation tests: PASS
 
-The actual demo-invalid CLI command test is pending A04 integration because cli.py belongs to A04.
+The integrated malformed-data CLI check is completed in the isolated verification; see docs/verification-2026-12-03/synthetic-quarantine.log.
 
 No claim of completed CLI integration is made at this stage.

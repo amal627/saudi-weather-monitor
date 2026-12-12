@@ -1,53 +1,39 @@
-# Report and presentation
+# Saudi Weather Monitor — project submission
 
-Revised 11 December 2026 following the team's document review.
+## Report and presentation
 
-Additional editorial check: speaker notes and Office properties are cleaned, note
-source links resolve, and the report clarifies instance-scoped run IDs, model
-update cadence and evidence paths. The ten-slide layout and recorded application
-results remain unchanged.
+- [Engineering report (PDF)](Saudi_Weather_Engineering_Report.pdf)
+- [Engineering report (Word)](Saudi_Weather_Engineering_Report.docx)
+- [Project presentation (PowerPoint)](Saudi_Weather_Project_Presentation.pptx)
+- [Project presentation (PDF)](Saudi_Weather_Project_Presentation.pdf)
 
-| Deliverable | Editable file | PDF |
-| --- | --- | --- |
-| Engineering report | [Word](Saudi_Weather_Engineering_Report.docx) | [Report PDF](Saudi_Weather_Engineering_Report.pdf) |
-| Ten-slide presentation | [PowerPoint](Saudi_Weather_Project_Presentation.pptx) | [Slide PDF](Saudi_Weather_Project_Presentation.pdf) |
+The report includes numbered headings, a contents page, lists of tables and
+figures, the system architecture, ER model, lifecycle stages, quality and
+provenance analysis, results and the team contribution matrix. Its appendices
+contain the API specification, key algorithm explanations and the complete
+77-file Python, SQL, shell and Docker source listings, including tests. The
+[complete listing index](Full_Code_Appendix_Index.json) gives source hashes.
+The same runnable files are available in this repository.
 
-The **32-page report** includes the supplied university cover, Table of Contents,
-List of Tables, List of Figures, numbered headings, 20 tables, eight figures,
-References and essential appendices. Every figure stays with its caption. Six
-code groups now each fit on one page. The Introduction cites the full source
-repository in reference [10], and the contribution matrix precedes the conclusion.
-Public copies omit student IDs; the separate local submission copy retains them.
+The ten-slide presentation uses the university template, includes speaker notes
+and leads into an eight-activity demonstration. The allocation is ten minutes
+for the slides and five minutes for the demonstration, divided across four
+members. The current report and presentation are approved, and two rehearsals
+are complete; see the [team completion record](../team-records/completion-record-2026-12-12.md).
 
-The **10-slide deck** keeps editable diagrams, an editable data chart and speaker
-notes, using the supplied university template and its original artwork. Visible
-clarifications cover validation roles, failure handling, storage rationale,
-display/analysis windows, recorded test results and byte identity. The eight
-displayed demo activities are an audience sequence, separate from script IDs.
+The public report omits academic IDs. The team's private Arabic explanation
+guide is distributed separately.
 
-The plan allocates **ten minutes to explanation**, 150 seconds per member, then
-**five minutes to demonstration**, 75 seconds per member. These are planned
-allocations, not measured final-release rehearsals. See the [revision record](revision-notes-2026-12-11.md).
+## Source and verification
 
-## Evidence and reproducibility
+- [Source file index](Source_Index.json)
+- [Report excerpt index](report-excerpt-index.json)
+- [Document verification](artifact-verification.json)
+- [Execution evidence and screenshots](../verification-2026-12-03/README.md)
+- [Task, leadership and review records](../team-records/README.md)
+- [Assessment evidence matrix](../team-records/evidence/I04/coverage-matrix.csv)
+- [Operating instructions](../operations.md)
 
-- [Actual screenshots and execution records](../verification-2026-12-03/README.md)
-- [Team contributions, reviews and remaining human records](../team-records/README.md)
-- [Essential appendix source ranges and hashes](report-excerpt-index.json)
-- [Application source index](Source_Index.json)
-- [Document validation and deliverable hashes](artifact-verification.json)
-- [Local startup instructions](../../README.md#start-locally)
-
-The captured application run and full Linux suite are dated **3 December 2026**:
-299 tests and 15 subtests passed, without failures or skipped cases. This revision
-changes documentation and presentation only. Run 34 supplies the report images;
-Run 35 records hourly-loop startup and a shifted window. Recorded execution IDs
-map to published history through the [commit ID map](../history/commit-id-map.csv).
-
-GitHub hosts the source, report and evidence. The dashboard runs locally, and
-the startup guide's loopback address opens only on the computer running it.
-The private Arabic guide and student IDs remain outside public files.
-
-Final student peer approval, actual final-release rehearsals and the Blackboard
-receipt remain [team records to complete](../team-records/README.md#remaining-team-records)
-when those actions occur.
+GitHub provides the source and documented results. Run the dashboard locally
+using the root README. `127.0.0.1:8501` refers to the computer running the
+project, rather than a hosted public dashboard.

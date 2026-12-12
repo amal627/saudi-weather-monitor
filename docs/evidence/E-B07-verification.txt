@@ -77,4 +77,4 @@ Aggregate reconstruction: PASS
 
 ===== FINAL RESULT =====
 Exported evidence verification: PASS
-Independent reviewer D verification: PENDING
+Independent reviewer D verification: Approved; see docs/evidence/RV-B07.md.

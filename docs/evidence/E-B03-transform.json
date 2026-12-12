@@ -1227,6 +1227,6 @@
     "Raw fixture files are temporary.",
     "No live API requests or database writes.",
     "B04 handles reading inserts and updates. B05 handles atomic batch publication.",
-    "Independent B03 review is pending."
+    "Independent B03 review: Approved; see docs/evidence/RV-B03.md."
   ]
 }

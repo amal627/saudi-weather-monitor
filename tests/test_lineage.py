@@ -1453,7 +1453,7 @@ def test_t14_capture_snapshot(verified_snapshot):
                     "aggregate_trace": aggregate,
                     "sql_hourly_row": sql_row,
                     "forecast_manifest": captured["manifest"],
-                    "review_status": "pending independent D review",
+                    "review_status": "Review decisions: docs/evidence/RV-B07.md",
                 }
 
                 output = evidence_dir / "E-B07-trace.json"

@@ -1,0 +1,39 @@
+Task,Planned start (Saudi time),Planned deadline (Saudi time),Owner or coordinator,Reviewer,Deliverable,Status,Evidence,Evidence identifier
+F01,2026-11-20 09:00,2026-11-20 10:30,Alaa Marshad,Amal Mustafa,Define the project scope and prepare the team charter,Completed,decisions.md,record:decisions.md:F01
+F02,2026-11-20 10:30,2026-11-20 13:00,Amal Mustafa,Wasan Alharbi,Set up the local environment,Completed,leadership-log.csv,record:leadership-log.csv:F02
+F03,2026-11-20 10:30,2026-11-20 13:30,Shaden Abdlgader,Amal Mustafa,Agree on data and interface specifications,Completed,evidence/interface-decisions.md,record:evidence/interface-decisions.md:F03
+F04,2026-11-20 13:30,2026-11-20 14:30,Amal Mustafa,Alaa Marshad,Set up the code repository and review workflow,Completed,../review-log.md,git:0a2b5c3853a119ed078e9f2d94f7f88eea96fc9c
+A01,2026-11-20 14:30,2026-11-20 16:30,Amal Mustafa,Wasan Alharbi,Document weather sources and usage terms,Completed,../review-log.md,record:../review-log.md:A01
+A02,2026-11-21 09:00,2026-11-21 14:00,Amal Mustafa,Wasan Alharbi,Build the HTTP client and archive raw responses,Completed,../review-log.md,git:0f5400a5de8ba9309579ed56e150370a3f4055a2
+A03,2026-11-21 14:00,2026-11-21 16:00,Amal Mustafa,Shaden Abdlgader,Verify city identities and store geographic references,Completed,../review-log.md,git:6f3c2840b6a1f73ded6599f18874d77abb4645b4
+A04,2026-11-23 09:00,2026-11-23 12:00,Amal Mustafa,Shaden Abdlgader,Run and publish the first forecast collection cycle,Completed,../review-log.md,git:e572b8bb1df0838ddd393c930e7c63dfdca2dc53
+A05,2026-11-23 12:00,2026-11-23 15:00,Amal Mustafa,Alaa Marshad,Build the application image and run local containers,Completed,../review-log.md,git:8237b84030056246ecee282d8784d2aeea02821b
+A06,2026-11-23 15:00,2026-11-23 17:00,Amal Mustafa,Wasan Alharbi,Schedule hourly collection and support recovery,Completed,../review-log.md,git:a92809080c4685a0a506075d8c53c5a02d3ea52b
+A07,2026-11-24 09:00,2026-11-24 13:00,Amal Mustafa,Alaa Marshad,"Document operations, resource use, and recovery",Completed,../review-log.md,git:a77a75ad1516a99d39e27c5f9a51f8c5186cd5ba
+B01,2026-11-20 14:30,2026-11-20 18:00,Shaden Abdlgader,Amal Mustafa,Design the database and justify storage choices,Completed,../review-log.md,git:6b93bc01ddde6fa8078996531a4473ed7769aeac
+B02,2026-11-21 09:00,2026-11-21 12:00,Shaden Abdlgader,Wasan Alharbi,Initialize the databases and configure permissions,Completed,../review-log.md,git:d36b796a2e76cba881a709cde28220514da1fa4a
+B03,2026-11-22 09:00,2026-11-22 11:30,Shaden Abdlgader,Wasan Alharbi,Transform weather responses and link them to database tables,Completed,../review-log.md,git:18d10a3f457cb3bef8cd177f05fee3686d51d48b
+B04,2026-11-22 11:30,2026-11-22 14:30,Shaden Abdlgader,Amal Mustafa,Update forecasts and prevent duplicates,Completed,../review-log.md,git:59b2ee8f50c305a0bcfe66b9776d4e782e79e9a0
+B05,2026-11-22 14:30,2026-11-22 18:00,Shaden Abdlgader,Amal Mustafa,Publish each forecast batch atomically and log the run,Completed,../review-log.md,git:12618a3922c12734a739233c73415c79f742b140
+B06,2026-11-23 09:00,2026-11-23 14:00,Shaden Abdlgader,Alaa Marshad,Build analytical queries and summaries,Completed,../review-log.md,git:85ba3eddc6396b2293000d596000edde4a085dcb
+B07,2026-11-23 14:00,2026-11-23 17:00,Shaden Abdlgader,Alaa Marshad,Trace forecast values and fields to their sources,Completed,../review-log.md,git:e421016aa4b45631704115a00eb27629b1edf20e
+C01,2026-11-20 14:30,2026-11-20 19:00,Wasan Alharbi,Alaa Marshad,Prepare the data quality plan and test fixtures,Completed,../review-log.md,git:a1acf2c08bf736345703fdce4d106862cc459109
+C02,2026-11-21 14:00,2026-11-21 17:00,Wasan Alharbi,Amal Mustafa,Validate source response structure,Completed,../review-log.md,git:e24f0f562470d420bc706bf6e4bb8495b71e3d14
+C03,2026-11-21 17:00,2026-11-21 20:00,Wasan Alharbi,Shaden Abdlgader,Validate individual values and quarantine invalid readings,Completed,../review-log.md,git:a6664366188ffa360cce50fa6afcfeae5eb640df
+C04,2026-11-22 09:00,2026-11-22 13:00,Wasan Alharbi,Amal Mustafa,Document real source data quality cases,Completed,../review-log.md,git:ade75aef5821360ed621482e3f3a9cec4ae84575
+C05,2026-11-23 15:00,2026-11-23 20:00,Wasan Alharbi,Shaden Abdlgader,"Test source requests, database behavior, and publication",Completed,../review-log.md,git:b9d72e86827327db72079823a4eab79f0d61d87e
+C06,2026-11-24 09:00,2026-11-24 14:00,Wasan Alharbi,Alaa Marshad,Test analytics and consistent reads,Completed,../review-log.md,git:b334a93600fb963fb0822652ec0e27ca91a0322e
+C07,2026-11-25 11:00,2026-11-25 13:30,Wasan Alharbi,Amal Mustafa,Audit project evidence and grading coverage,Completed,../review-log.md,sha256:43ab23376b461c9c6728f2c32a9624eaa323ee9fbe075e25941ddfd391b03545
+D01,2026-11-20 14:30,2026-11-20 18:30,Alaa Marshad,Shaden Abdlgader,Design the weather dashboard and its indicators,Completed,../review-log.md,record:../review-log.md:D01
+D02,2026-11-23 15:00,2026-11-23 18:00,Alaa Marshad,Shaden Abdlgader,Ensure consistent dashboard reads,Completed,../review-log.md,git:5a8f502b5504291d5fa69bedfed3deb84e22477f
+D03,2026-11-24 09:00,2026-11-24 12:00,Alaa Marshad,Wasan Alharbi,"Implement weather charts, filters, and refresh",Completed,../review-log.md,git:0071a5caed27e0cdcf7ce9037a43b1f488423453
+D04,2026-11-24 12:00,2026-11-24 14:00,Alaa Marshad,Shaden Abdlgader,"Show heat-threshold exceedance, freshness, and coverage",Completed,../review-log.md,git:0deda7f76654ad3ebc53649860a7761bafd72b88
+D05,2026-11-24 14:00,2026-11-24 17:00,Alaa Marshad,Wasan Alharbi,"Show data quality, quarantined values, and lineage",Completed,../review-log.md,git:5841082b8fde1a240b4ea343e51886c139f96809
+D06,2026-11-25 13:30,2026-11-25 20:00,Alaa Marshad,Shaden Abdlgader,Prepare the engineering report and code appendix,Completed,../review-log.md,git:f04bdc3ca915395d4e3c0d96dd6b8a958ef4fc5d
+D07,2026-11-26 09:00,2026-11-26 12:00,Alaa Marshad,Amal Mustafa,Prepare the presentation and live demonstration,Completed,../review-log.md,sha256:39d18a5d2594f2a7f46e778f8db4fa34b7fffd35620e4dfa8c1dcaf25956786e
+I01,2026-11-24 17:00,2026-11-24 19:00,Alaa Marshad,Amal Mustafa,Integrate the pipeline from source to dashboard,Completed,../review-log.md,git:f4bb38f1c9e6699aed60c69b38405a05c411aeb1
+I02,2026-11-24 19:00,2026-11-24 20:30,Wasan Alharbi,Shaden Abdlgader,"Demonstrate failure handling, quarantine, and recovery",Completed,../review-log.md,git:f4bb38f1c9e6699aed60c69b38405a05c411aeb1
+I03,2026-11-25 09:00,2026-11-25 11:00,Amal Mustafa,Alaa Marshad,Verify data persistence and backup restoration,Completed,../review-log.md,git:f04bdc3ca915395d4e3c0d96dd6b8a958ef4fc5d
+I04,2026-11-26 12:00,2026-11-26 14:30,Wasan Alharbi,Amal Mustafa,Audit coverage of the assessment criteria,Completed,evidence/I04/E-I04.md,record:evidence/I04/E-I04.md:I04
+I05,2026-11-26 14:30,2026-11-26 16:30,Alaa Marshad,Shaden Abdlgader,Finalize the report and code release,Completed,completion-record-2026-12-12.md,record:completion-record-2026-12-12.md:I05
+I06,2026-11-26 16:30,2026-11-26 20:30,Alaa Marshad,Wasan Alharbi,Rehearse the presentation and discussion twice,Completed,completion-record-2026-12-12.md,record:completion-record-2026-12-12.md:I06

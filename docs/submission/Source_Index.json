@@ -1,6 +1,6 @@
 {
   "scope": "Application source, SQL, configuration, runtime scripts, dependencies, tests and tracked root files. Submission documents are indexed separately.",
-  "verified": "2026-12-11",
+  "verified": "2026-12-12",
   "files": [
     {
       "path": ".dockerignore",
@@ -58,9 +58,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 6426,
-      "lines": 122,
-      "sha256": "a70a24e20cbed5dbdd52805a5c779c78abb5321daa22600a51369255afcf06fb"
+      "bytes": 5977,
+      "lines": 117,
+      "sha256": "a90ea4801d864be9310d6ab7d9f12e16a83fb41ab6acffbbf0e14409a1a133b1"
     },
     {
       "path": "config/cities.json",
@@ -202,9 +202,9 @@
     },
     {
       "path": "scripts/start-local.sh",
-      "bytes": 13521,
+      "bytes": 13530,
       "lines": 329,
-      "sha256": "cbc58c0875412c75fd012518a0547f54ba2af49980b15a9541fd45acd02f744d"
+      "sha256": "aff8f2fffcfde1612c09cfcdfd24c81f722af54e17a7bdf3d1904766dd7a7248"
     },
     {
       "path": "scripts/stop-local.sh",
@@ -550,9 +550,9 @@
     },
     {
       "path": "tests/test_lineage.py",
-      "bytes": 44104,
+      "bytes": 44117,
       "lines": 1534,
-      "sha256": "353030609b8b4d17b5f8c83b51d84ac89a34c9d84f31d7e9051b80d053db3016"
+      "sha256": "0c5e8237cd78313a4fe8134a97f73b37bae4631d19c03d6ebd10122c8addba02"
     },
     {
       "path": "tests/test_pandera_contract.py",

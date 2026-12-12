@@ -90,7 +90,7 @@ Unit tests (no network, no database): `python3 -m unittest tests.test_heat -v`, 
 3. In the cleaned copy, runs the unit tests and the three scenarios, so `E-D04-unittest.txt` and the three `E-D04-sql-*.txt` logs record the delivered commit. It checks that each log names that commit and shows 0 rank mismatches, then commits the logs.
 4. Writes `member-d-d04.bundle` to the output folder (default `~/Desktop/D04`, never inside the repository). It then searches every object and the full history of the bundle for the removed values and for the local scratch passwords, and fails unless all counts are 0.
 
-The working repository is not rewritten. Cleaning changes the commit IDs of the whole branch, including B's and A's commits, in the delivery copy only. The final integrated release (I05/I07) needs the same clean-up, or B's source `RV-B05.md` should be corrected so the value does not return.
+The working repository is not rewritten. Cleaning changes the commit IDs of the whole branch, including B's and A's commits, in the delivery copy only. The integrated release contains the redacted review record and local test credentials supplied at runtime.
 
 ## 6. Notes for review (B06 / C01 / C05 / D02)
 

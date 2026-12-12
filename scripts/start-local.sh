@@ -314,7 +314,7 @@ else
 fi
 
 if [[ ! -f dashboard/app.py ]]; then
-    printf '%s\n' 'Dashboard pending D03 (dashboard/app.py).'
+    printf '%s\n' 'Dashboard entry point not found: dashboard/app.py.'
     exit 0
 fi
 

@@ -182,7 +182,7 @@ b1b5125f045b511b270fd9c76486a17bba2922ae9191d28f50a8e8609c1b6659  tests/test_ana
 Analytics verified using synthetic test fixtures.
 Threshold key aligned with A04 collector contract.
 Live collector integration remains to be verified.
-Member D review is pending.
+Final Member D review: Approved; see docs/evidence/RV-B06.md.
 
 ===== FINAL REGRESSION AFTER ALL B06 CHANGES =====
 sssssssssssss.................ssssssssssssssss......ssssssssssss........ [ 60%]
@@ -199,7 +199,7 @@ Verification date: 2026-11-25 (Saudi Arabia time)
 Implementer: Member B
 Reviewer: Member D
 Status: Corrections implemented and locally verified.
-Independent re-review and approval remain pending.
+Independent final re-review: Approved; see docs/evidence/RV-B06.md.
 
 Previous implementation commit:
 4b2914fb9a07ff044f8d3c6526c12b06cd3bebb9

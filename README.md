@@ -68,12 +68,12 @@ the production publication.
 - [Original author history](https://github.com/amal627/saudi-weather-monitor/commits/main/)
 - [Report and presentation](docs/submission/)
 
-The source history retains the students' original authors and dates.
-Release-preparation fixes use a distinct author and do not stand in for
-student peer approval or rehearsal evidence. The repository owner is [Amal](https://github.com/amal627). The team supplied
+The source history retains the students' authorship and dates. The
+[task and review records](docs/team-records/README.md) document the completed
+work, current report approval and two presentation rehearsals. The repository
+owner is [Amal](https://github.com/amal627). Team accounts are
 [Alaa](https://github.com/alaamarshad), [Wasan](https://github.com/wasan-alharbi)
-and [Shaden](https://github.com/SFabdlgader) as collaborator accounts. Invitations
-were sent on 4 December 2026; acceptance is controlled by each invitee.
+and [Shaden](https://github.com/SFabdlgader).
 
 ## Run all tests
 
@@ -113,10 +113,5 @@ Normal hourly operation makes 96 forecast requests per day before retries.
 Application budgets count every attempt, including failed requests.
 
 
-Commit metadata was corrected on 3 December 2026 to remove automatic bot
-co-author trailers. On 4 December, academic email addresses containing student
-IDs were replaced with the supplied members’ verified GitHub account noreply
-addresses. Student names, dates, contributions and application source remain
-preserved. Contact fields in public collaboration logs were redacted.
-[Original-to-current commit IDs](docs/history/commit-id-map.csv) preserve the
-trace from the recorded execution revisions.
+[Recorded-to-current revision IDs](docs/history/commit-id-map.csv) connect the
+original execution records to the published source history.

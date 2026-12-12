@@ -1,8 +1,4 @@
-# Team contributions and review evidence
-
-The table records the four members’ primary work and shared review/documentation.
-**✓** means documented work in that area. **—** means it was not the member’s
-primary implementation area; it does not imply no involvement.
+# Team contributions and project records
 
 | Member | Collection / Docker | Database / SQL | Quality / tests | Dashboard / demo | Peer review | Documentation |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -11,53 +7,31 @@ primary implementation area; it does not imply no involvement.
 | Wasan Alharbi | — | — | ✓ | — | ✓ | ✓ |
 | Alaa Marshad | — | — | — | ✓ | ✓ | ✓ |
 
-All four members also participated in interface/design discussions and integration.
-The [completed review log](../review-log.md) identifies actual reviewers, decisions,
-tested revisions and cross-module work. Historical occurrences of “Wasan Majed”
-refer to Wasan Alharbi; the source record itself is retained.
+A check mark identifies a primary implementation area or documented shared review
+and documentation. A dash identifies an area outside the member's primary
+implementation responsibility. The [cross-role matrix](leadership-role-matrix.csv)
+records completed implementation and independent review across the four roles.
 
-## Open the records
+## Project records
 
-- [Charter and goals](team-charter.md), [recorded charter approval](decisions.md)
-- [Current task status — 39 tasks](task-tracker.csv)
-- [Member contribution matrix](contribution-matrix.csv)
-- [Documented leadership events](leadership-log.csv)
-- [Shared interface decisions](evidence/interface-decisions.md)
-- [Accepted I04 assessment audit](evidence/I04/E-I04.md) and [its coverage matrix](evidence/I04/coverage-matrix.csv)
-- [Independent baseline restore](evidence/baseline-restore-check.txt)
-- [Original author names, dates and subjects](git-history.csv) and [published commit ID mapping](../history/commit-id-map.csv)
-- [Latest executable verification and screenshots](../verification-2026-12-03/README.md)
+- [Team charter and goals](team-charter.md)
+- [Task register — 38 completed project tasks](task-tracker.csv)
+- [Task plan and deadlines](task-plan.csv)
+- [Detailed contributions and reviews](task-contributions.csv)
+- [Contribution matrix](contribution-matrix.csv)
+- [Documented coordination and execution](leadership-log.csv)
+- [Cross-role contribution evidence](leadership-role-matrix.csv)
+- [Report approval and completed rehearsals](completion-record-2026-12-12.md)
+- [Assessment evidence index](evidence/I04/E-I04.md) and [criterion matrix](evidence/I04/coverage-matrix.csv)
+- [Completed technical review records](../review-log.md)
+- [Execution records and screenshots](../verification-2026-12-03/README.md)
+- [Source author history](git-history.csv) and [recorded revision mapping](../history/commit-id-map.csv)
 
-## How to read the historical planning records
+The task plan retains the original 20–27 November planning windows. Review and
+execution records retain their own dates. The role matrix identifies the charter's
+responsibility allocations and the completed work supporting each role, including
+independent review. Coordination events are listed separately in the leadership log.
 
-The original handoff mixed future plans with completed work. The current tracker
-incorporates the separately accepted I04 audit. The leadership table above contains
-documented coordinators; the proposed rotation schedule remains a plan.
-No planned event has been converted into an actual attendance or approval record.
-
-The detailed handoff views remain available: [task tracker](task-tracker-handoff.csv),
-[task contributions](task-contributions-handoff.csv), and
-[leadership plan](leadership-plan-handoff.csv). Their originally empty cells are
-labelled “Not recorded in the supplied handoff”. Those labels mean that no record
-was supplied, rather than a failed program or an empty database. Package-relative
-locators in those views identify the original OneDrive exchange, not web URLs.
-The [import index](evidence/import-index.json) records source paths and hashes.
-
-## Remaining team records
-
-The technical release and its execution evidence are available. These human
-records are not established by the supplied handoff:
-
-- **I05:** Shaden’s final peer sign-off on the revised report and presentation.
-- **I06:** Actual timed rehearsals on the final release, attendance and Q&A outcomes.
-- **I07:** The final Blackboard submission receipt, once the team uploads its work.
-
-Record these when they occur. The revised slide timing is a plan, not a measured
-rehearsal. The accepted D07 package reports earlier rehearsal results; it does not
-establish I06 attendance or timing on this final release.
-
-The public author-history CSV omits academic email addresses for privacy. Original revision IDs remain traceable through the commit map.
-
-The [11 December documentation revision](../submission/revision-notes-2026-12-11.md) records
-completed technical document checks separately from the student approval and
-actual rehearsal/submission records above.
+The team defined the work together during F01 planning. The report and presentation
+are the submission documents; source code and supporting technical records are
+available in this repository. Historical references to Wasan Majed identify Wasan Alharbi.

@@ -78,7 +78,7 @@ B04 isolated T13 environment unavailable.
 Skipped tests are not counted as passed.
 
 ===== REVIEW STATUS =====
-Independent reviewer D verification pending.
+Independent reviewer D verification: Approved; see docs/evidence/RV-B07.md.
 
 ===== B07 COMMITTED REVISION RETEST =====
 Test date (UTC): 2026-11-25T20:33:42Z

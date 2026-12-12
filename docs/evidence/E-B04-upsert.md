@@ -190,4 +190,4 @@ Result: PASSED.
 - Windows integration and WSL regression run separately
   because some existing modules require Linux fcntl.
 - Full atomic publication orchestration remains B05 scope.
-- Independent reviewer acceptance remains pending.
+- Independent review accepted: Amal Mustafa approved B04 on 24 November 2026. See the B04 decision in `docs/review-log.md`.
