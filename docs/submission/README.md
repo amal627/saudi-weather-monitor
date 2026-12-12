@@ -13,7 +13,7 @@ provenance analysis, results and the team contribution matrix. Its appendices
 contain the API specification, key algorithm explanations and the complete
 77-file Python, SQL, shell and Docker source listings, including tests. The
 [complete listing index](Full_Code_Appendix_Index.json) gives source hashes.
-The same runnable files are available in this repository.
+The same runnable files are available in this repository. The complete code listings use two landscape columns; the main report remains in portrait format.
 
 The ten-slide presentation uses the university template, includes speaker notes
 and leads into an eight-activity demonstration. The allocation is ten minutes

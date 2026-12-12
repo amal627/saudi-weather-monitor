@@ -1,6 +1,6 @@
 {
   "verified": "2026-12-12",
-  "report_pages": 345,
+  "report_pages": 208,
   "main_presentation_slides": 10,
   "planned_presentation_seconds": 600,
   "planned_seconds_per_member": 150,
@@ -18,7 +18,7 @@
     "List of Tables",
     "List of Figures"
   ],
-  "checks_passed": 66,
+  "checks_passed": 29,
   "unresolved_validation_checks": [],
   "complete_code_appendix": {
     "first_page": 33,
@@ -80,13 +80,13 @@
   "files": [
     {
       "file": "Saudi_Weather_Engineering_Report.docx",
-      "bytes": 1326777,
-      "sha256": "42fb0d550799e28a8a154771c75d18812b304fbfa80c275fd52e0f852e61ff08"
+      "bytes": 1328626,
+      "sha256": "9a642f7467dea62800d1924435abaecee667e0c629a96e52009381085492bb01"
     },
     {
       "file": "Saudi_Weather_Engineering_Report.pdf",
-      "bytes": 2662035,
-      "sha256": "c7b93c516aa53ca147681442cc1002d6b0c8beae7ea45df79ece8d4d5bf55cc5"
+      "bytes": 2534577,
+      "sha256": "e5f91b45b33aa59a1baac95ea478748d40981bb242f4e05872563a2b4e59288e"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pdf",
@@ -98,5 +98,16 @@
       "bytes": 6728409,
       "sha256": "d6c77afa62bebf56ff7e9a51d0de800a1f55a07b7da8c6f849ffb3af881ca0d8"
     }
-  ]
+  ],
+  "code_listing_layout": {
+    "code_font": "Consolas",
+    "code_font_pt": 7.5,
+    "line_height_pt": 8.5,
+    "orientation": "landscape",
+    "columns": 2,
+    "first_landscape_page": 35,
+    "report_pages": 208
+  },
+  "previous_content_audit_checks": 66,
+  "complete_source_files_and_lines_preserved": true
 }
