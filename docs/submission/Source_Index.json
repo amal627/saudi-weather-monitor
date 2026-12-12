@@ -58,9 +58,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 6779,
-      "lines": 146,
-      "sha256": "0500e337b5e200dd8d22cf8ea063dd3b2747a0e3d63b95adecfdfce093fa50e7"
+      "bytes": 6842,
+      "lines": 147,
+      "sha256": "f397db43777def0f6b63a175cfb88991bd693421544fc663c039e92df79257be"
     },
     {
       "path": "config/cities.json",

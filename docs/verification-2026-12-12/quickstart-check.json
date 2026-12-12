@@ -25,10 +25,6 @@
   ],
   "validation_scope": "Application commands executed in an existing Ubuntu/WSL installation. Windows feature installation and a fresh Docker package installation were reviewed against vendor documentation and were not rerun on the existing host.",
   "runtime_source_changed": false,
-  "report_pages": 208,
-  "complete_code_files": 77,
-  "source_lines": 20388,
-  "presentation_slides": 10,
   "checks": {
     "public_guide_has_all_shared_commands": {
       "passed": true,
@@ -115,5 +111,13 @@
       "details": 99
     }
   },
-  "failed": []
+  "failed": [],
+  "document_snapshot_at_test": {
+    "published_revision": "453e2ddea39368a0adf81a51834c64a13de34804",
+    "report_pages": 208,
+    "complete_code_files": 77,
+    "source_lines": 20388,
+    "presentation_slides": 10
+  },
+  "record_scope": "Recorded installation-command checks before the report appendices were shortened. Application source and the tested runtime commands remain unchanged."
 }

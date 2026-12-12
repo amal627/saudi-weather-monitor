@@ -7,13 +7,14 @@
 - [Project presentation (PowerPoint)](Saudi_Weather_Project_Presentation.pptx)
 - [Project presentation (PDF)](Saudi_Weather_Project_Presentation.pdf)
 
-The report includes numbered headings, a contents page, lists of tables and
-figures, the system architecture, ER model, lifecycle stages, quality and
+The 31-page report includes numbered headings, a contents page, lists of tables
+and figures, the system architecture, ER model, lifecycle stages, quality and
 provenance analysis, results and the team contribution matrix. Its appendices
-contain the API specification, key algorithm explanations and the complete
-77-file Python, SQL, shell and Docker source listings, including tests. The
-[complete listing index](Full_Code_Appendix_Index.json) gives source hashes.
-The same runnable files are available in this repository. The complete code listings use two landscape columns; the main report remains in portrait format.
+contain the API specification, essential container, validation, transformation,
+upsert and analytical SQL excerpts, a task-log extract and an execution evidence
+index. The [excerpt index](report-excerpt-index.json) identifies the exact source
+ranges. The [source code inventory](Source_Code_Inventory.json) gives hashes for
+all 77 implementation, SQL, operation, Docker and test files in the repository.
 
 The ten-slide presentation uses the university template, includes speaker notes
 and leads into an eight-activity demonstration. The allocation is ten minutes
@@ -29,6 +30,7 @@ guide is distributed separately.
 - [Source file index](Source_Index.json)
 - [Report excerpt index](report-excerpt-index.json)
 - [Document verification](artifact-verification.json)
+- [Report appendix and pagination checks](../verification-2026-12-12/report-appendix-check.json)
 - [Execution evidence and screenshots](../verification-2026-12-03/README.md)
 - [Task, leadership and review records](../team-records/README.md)
 - [Assessment evidence matrix](../team-records/evidence/I04/coverage-matrix.csv)

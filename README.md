@@ -7,8 +7,9 @@ and heat-threshold analytics through Streamlit.
 
 **[Install and run — copyable commands](docs/QUICKSTART.md)**
 
-The report contains 208 pages, including complete listings of all 77 Python,
-SQL, shell and Docker source files. The presentation contains ten slides.
+The report contains 31 pages with essential API, validation, transformation
+and SQL excerpts in its appendices. The complete source and tests are available
+in this repository. The presentation contains ten slides.
 
 ![Actual temperature and humidity charts](docs/verification-2026-12-03/screenshots/real-temperature-and-humidity.jpg)
 

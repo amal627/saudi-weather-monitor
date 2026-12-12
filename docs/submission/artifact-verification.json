@@ -1,6 +1,6 @@
 {
   "verified": "2026-12-12",
-  "report_pages": 208,
+  "report_pages": 31,
   "main_presentation_slides": 10,
   "planned_presentation_seconds": 600,
   "planned_seconds_per_member": 150,
@@ -18,53 +18,38 @@
     "List of Tables",
     "List of Figures"
   ],
-  "checks_passed": 29,
+  "checks_passed": 52,
   "unresolved_validation_checks": [],
-  "complete_code_appendix": {
-    "first_page": 33,
-    "listing_index_pages": [
-      33,
-      34
-    ],
-    "source_file_count": 77,
-    "source_lines": 20388,
-    "python_files": 52,
-    "sql_files": 17,
-    "shell_files": 7,
-    "dockerfiles": 1,
-    "all_saved_listings_match_source": true,
-    "index": "Full_Code_Appendix_Index.json"
-  },
   "code_excerpt_groups_same_page": [
     {
       "group": "B1",
+      "first_page": 25,
+      "last_page": 25
+    },
+    {
+      "group": "B2",
       "first_page": 26,
       "last_page": 26
     },
     {
-      "group": "B2",
+      "group": "B3",
       "first_page": 27,
       "last_page": 27
     },
     {
-      "group": "B3",
-      "first_page": 28,
-      "last_page": 28
-    },
-    {
       "group": "B31",
-      "first_page": 28,
-      "last_page": 28
+      "first_page": 27,
+      "last_page": 27
     },
     {
       "group": "B4",
-      "first_page": 29,
-      "last_page": 29
+      "first_page": 28,
+      "last_page": 28
     },
     {
       "group": "B5",
-      "first_page": 30,
-      "last_page": 30
+      "first_page": 29,
+      "last_page": 29
     }
   ],
   "application_execution_evidence": {
@@ -80,13 +65,13 @@
   "files": [
     {
       "file": "Saudi_Weather_Engineering_Report.docx",
-      "bytes": 1328626,
-      "sha256": "9a642f7467dea62800d1924435abaecee667e0c629a96e52009381085492bb01"
+      "bytes": 884294,
+      "sha256": "2eb853a694b6c4d5cdf35b2d0bc7b3b1ff1e394b32c3cf84e002665515bf96d3"
     },
     {
       "file": "Saudi_Weather_Engineering_Report.pdf",
-      "bytes": 2534577,
-      "sha256": "e5f91b45b33aa59a1baac95ea478748d40981bb242f4e05872563a2b4e59288e"
+      "bytes": 1157710,
+      "sha256": "598dab63bd12ab905ec721555b669fbba7e7db63930e477f755bce64ec5002d1"
     },
     {
       "file": "Saudi_Weather_Project_Presentation.pdf",
@@ -99,15 +84,7 @@
       "sha256": "d6c77afa62bebf56ff7e9a51d0de800a1f55a07b7da8c6f849ffb3af881ca0d8"
     }
   ],
-  "code_listing_layout": {
-    "code_font": "Consolas",
-    "code_font_pt": 7.5,
-    "line_height_pt": 8.5,
-    "orientation": "landscape",
-    "columns": 2,
-    "first_landscape_page": 35,
-    "report_pages": 208
-  },
-  "previous_content_audit_checks": 66,
-  "complete_source_files_and_lines_preserved": true
+  "report_appendix_scope": "Essential API parameters and implementation excerpts, collaborative task-log extract and execution evidence index.",
+  "complete_source_repository_inventory": "Source_Code_Inventory.json",
+  "report_validation_record": "../verification-2026-12-12/report-appendix-check.json"
 }

@@ -1,6 +1,6 @@
 {
   "description": "Exact source ranges selected in Appendix B; complete implementation remains in the repository. Common display indentation and blank spacers may be removed.",
-  "verified": "2026-12-11",
+  "verified": "2026-12-12",
   "entries": [
     {
       "file": "Dockerfile",

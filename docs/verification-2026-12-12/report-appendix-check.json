@@ -1,0 +1,669 @@
+{
+  "verified": "2026-12-12",
+  "report_pages": 31,
+  "previous_report_pages": 208,
+  "pages_removed": 177,
+  "appendices": [
+    "A. API specification",
+    "B. Essential implementation excerpts",
+    "C. Collaborative task-log extract",
+    "D. Execution evidence index"
+  ],
+  "complete_code_location": "https://github.com/amal627/saudi-weather-monitor",
+  "code_excerpt_ranges": [
+    {
+      "source": "Dockerfile",
+      "range": [
+        1,
+        22
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/pandera_contract.py",
+      "range": [
+        15,
+        47
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/pandera_contract.py",
+      "range": [
+        64,
+        68
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/quality.py",
+      "range": [
+        140,
+        167
+      ],
+      "passed": true
+    },
+    {
+      "source": "src/weather_project/transforms.py",
+      "range": [
+        198,
+        211
+      ],
+      "passed": true
+    },
+    {
+      "source": "sql/007_upsert.sql",
+      "range": [
+        39,
+        59
+      ],
+      "passed": true
+    },
+    {
+      "source": "sql/003_views.sql",
+      "range": [
+        163,
+        186
+      ],
+      "passed": true
+    },
+    {
+      "source": "sql/003_views.sql",
+      "range": [
+        201,
+        217
+      ],
+      "passed": true
+    }
+  ],
+  "checks": {
+    "three_native_lists": {
+      "passed": true,
+      "details": null
+    },
+    "twenty_native_table_captions": {
+      "passed": true,
+      "details": null
+    },
+    "eight_native_figure_captions": {
+      "passed": true,
+      "details": null
+    },
+    "all_figures_referenced": {
+      "passed": true,
+      "details": null
+    },
+    "all_tables_referenced": {
+      "passed": true,
+      "details": null
+    },
+    "native_section_numbering": {
+      "passed": true,
+      "details": null
+    },
+    "no_empty_body_headings": {
+      "passed": true,
+      "details": null
+    },
+    "original_evidence_images_preserved": {
+      "passed": true,
+      "details": {
+        "old": 12,
+        "new": 12
+      }
+    },
+    "twenty_data_tables": {
+      "passed": true,
+      "details": null
+    },
+    "no_blank_data_table_cells": {
+      "passed": true,
+      "details": 0
+    },
+    "local_report_retains_ids": {
+      "passed": true,
+      "details": null
+    },
+    "appendix_excerpts_match_source": {
+      "passed": true,
+      "details": [
+        {
+          "source": "Dockerfile",
+          "range": [
+            1,
+            22
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/pandera_contract.py",
+          "range": [
+            15,
+            47
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/pandera_contract.py",
+          "range": [
+            64,
+            68
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/quality.py",
+          "range": [
+            140,
+            167
+          ],
+          "passed": true
+        },
+        {
+          "source": "src/weather_project/transforms.py",
+          "range": [
+            198,
+            211
+          ],
+          "passed": true
+        },
+        {
+          "source": "sql/007_upsert.sql",
+          "range": [
+            39,
+            59
+          ],
+          "passed": true
+        },
+        {
+          "source": "sql/003_views.sql",
+          "range": [
+            163,
+            186
+          ],
+          "passed": true
+        },
+        {
+          "source": "sql/003_views.sql",
+          "range": [
+            201,
+            217
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "report_pages": 31,
+    "no_unresolved_fields": {
+      "passed": true,
+      "details": null
+    },
+    "no_blank_pages": {
+      "passed": true,
+      "details": null
+    },
+    "body_numbering_not_appendix": {
+      "passed": true,
+      "details": null
+    },
+    "table_list_complete": {
+      "passed": true,
+      "details": null
+    },
+    "figure_list_complete": {
+      "passed": true,
+      "details": null
+    },
+    "list_page_numbers_match_captions": {
+      "passed": true,
+      "details": {
+        "listed": {
+          "Table 1": 5,
+          "Table 2": 7,
+          "Table 3": 7,
+          "Table 4": 7,
+          "Table 5": 8,
+          "Table 6": 9,
+          "Table 7": 10,
+          "Table 8": 11,
+          "Table 9": 13,
+          "Table 10": 14,
+          "Table 11": 15,
+          "Table 12": 19,
+          "Table 13": 19,
+          "Table 14": 20,
+          "Table 15": 20,
+          "Table 16": 21,
+          "Table 17": 24,
+          "Table 18": 24,
+          "Table 19": 30,
+          "Table 20": 31,
+          "Figure 1": 6,
+          "Figure 2": 9,
+          "Figure 3": 12,
+          "Figure 4": 15,
+          "Figure 5": 16,
+          "Figure 6": 17,
+          "Figure 7": 17,
+          "Figure 8": 18
+        },
+        "actual": {
+          "Table 1": 5,
+          "Figure 1": 6,
+          "Table 2": 7,
+          "Table 3": 7,
+          "Table 4": 7,
+          "Table 5": 8,
+          "Table 6": 9,
+          "Figure 2": 9,
+          "Table 7": 10,
+          "Table 8": 11,
+          "Figure 3": 12,
+          "Table 9": 13,
+          "Table 10": 14,
+          "Table 11": 15,
+          "Figure 4": 15,
+          "Figure 5": 16,
+          "Figure 6": 17,
+          "Figure 7": 17,
+          "Figure 8": 18,
+          "Table 12": 19,
+          "Table 13": 19,
+          "Table 14": 20,
+          "Table 15": 20,
+          "Table 16": 21,
+          "Table 17": 24,
+          "Table 18": 24,
+          "Table 19": 30,
+          "Table 20": 31
+        }
+      }
+    },
+    "figures_and_captions_together": {
+      "passed": true,
+      "details": [
+        {
+          "figure": 1,
+          "page": 6,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 2,
+          "page": 9,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 3,
+          "page": 12,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 4,
+          "page": 15,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 5,
+          "page": 16,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 6,
+          "page": 17,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 7,
+          "page": 17,
+          "matching_image_on_page": true
+        },
+        {
+          "figure": 8,
+          "page": 18,
+          "matching_image_on_page": true
+        }
+      ]
+    },
+    "page_footers_match_pdf_pages": {
+      "passed": true,
+      "details": null
+    },
+    "repository_clickable_in_pdf": {
+      "passed": true,
+      "details": null
+    },
+    "contents_page_numbers_match_headings": {
+      "passed": true,
+      "details": [
+        {
+          "title": "Abstract",
+          "page": 5,
+          "matches": true
+        },
+        {
+          "title": "1. Problem, objectives and scope",
+          "page": 5,
+          "matches": true
+        },
+        {
+          "title": "2. System architecture and lifecycle",
+          "page": 6,
+          "matches": true
+        },
+        {
+          "title": "3. Data generation, sources and usage limits",
+          "page": 7,
+          "matches": true
+        },
+        {
+          "title": "3.1. Open-source tools and runtime versions",
+          "page": 8,
+          "matches": true
+        },
+        {
+          "title": "4. Relational storage and entity relationships",
+          "page": 9,
+          "matches": true
+        },
+        {
+          "title": "5. Automated ingestion and recovery",
+          "page": 10,
+          "matches": true
+        },
+        {
+          "title": "5.1. New acquisition and state verification",
+          "page": 11,
+          "matches": true
+        },
+        {
+          "title": "6. Transformation, enrichment and incremental state",
+          "page": 12,
+          "matches": true
+        },
+        {
+          "title": "7. Publication integrity and analytical SQL",
+          "page": 13,
+          "matches": true
+        },
+        {
+          "title": "8. Data quality and source provenance",
+          "page": 14,
+          "matches": true
+        },
+        {
+          "title": "8.1. Executed quarantine demonstration",
+          "page": 14,
+          "matches": true
+        },
+        {
+          "title": "9. Serving layer and verified results",
+          "page": 15,
+          "matches": true
+        },
+        {
+          "title": "9.1. Interactive database-backed charts",
+          "page": 17,
+          "matches": true
+        },
+        {
+          "title": "9.2. One value traced to bytes and SQL",
+          "page": 18,
+          "matches": true
+        },
+        {
+          "title": "10. Testing strategy and evidence",
+          "page": 19,
+          "matches": true
+        },
+        {
+          "title": "10.1. Full local test execution",
+          "page": 20,
+          "matches": true
+        },
+        {
+          "title": "11. Design choices, operational risks and limitations",
+          "page": 20,
+          "matches": true
+        },
+        {
+          "title": "12. Team collaboration and responsibility",
+          "page": 21,
+          "matches": true
+        },
+        {
+          "title": "13. Reproducibility, release checks and conclusion",
+          "page": 22,
+          "matches": true
+        },
+        {
+          "title": "References",
+          "page": 23,
+          "matches": true
+        },
+        {
+          "title": "Appendix A. API calls and execution specifications",
+          "page": 24,
+          "matches": true
+        },
+        {
+          "title": "Appendix B. Key implementation excerpts",
+          "page": 25,
+          "matches": true
+        },
+        {
+          "title": "B.1. Local application container",
+          "page": 25,
+          "matches": true
+        },
+        {
+          "title": "B.2. Pandera dataframe contract",
+          "page": 26,
+          "matches": true
+        },
+        {
+          "title": "B.3. Flattening and validation sequence",
+          "page": 27,
+          "matches": true
+        },
+        {
+          "title": "B.3.1. Validation before publication",
+          "page": 27,
+          "matches": true
+        },
+        {
+          "title": "B.4. Idempotent SQL update",
+          "page": 28,
+          "matches": true
+        },
+        {
+          "title": "B.5. Coverage-aware heat calculation",
+          "page": 29,
+          "matches": true
+        },
+        {
+          "title": "Appendix C. Collaborative task-log extract",
+          "page": 30,
+          "matches": true
+        },
+        {
+          "title": "Appendix D. Execution evidence index",
+          "page": 31,
+          "matches": true
+        }
+      ]
+    },
+    "public_word_no_student_ids": {
+      "passed": true,
+      "details": null
+    },
+    "public_pdf_no_student_ids": {
+      "passed": true,
+      "details": null
+    },
+    "public_report_same_page_count": {
+      "passed": true,
+      "details": null
+    },
+    "ten_slides_and_notes": {
+      "passed": true,
+      "details": null
+    },
+    "public_deck_no_student_ids": {
+      "passed": true,
+      "details": null
+    },
+    "two_portrait_sections": {
+      "passed": true,
+      "details": null
+    },
+    "essential_appendices_only": {
+      "passed": true,
+      "details": null
+    },
+    "normal_and_code_fonts_remain_readable": {
+      "passed": true,
+      "details": null
+    },
+    "repository_reference_explains_complete_code": {
+      "passed": true,
+      "details": null
+    },
+    "no_administrative_or_editorial_notes": {
+      "passed": true,
+      "details": null
+    },
+    "no_comments_or_tracked_changes": {
+      "passed": true,
+      "details": null
+    },
+    "both_api_requests_specified": {
+      "passed": true,
+      "details": null
+    },
+    "code_excerpt_groups_stay_on_one_page": {
+      "passed": true,
+      "details": null
+    },
+    "all_77_source_files_unchanged": {
+      "passed": true,
+      "details": 77
+    },
+    "source_line_inventory_preserved": {
+      "passed": true,
+      "details": null
+    },
+    "runtime_source_has_no_changes": {
+      "passed": true,
+      "details": null
+    },
+    "presentation_preserved": {
+      "passed": true,
+      "details": null
+    },
+    "public_pdf_has_identical_body": {
+      "passed": true,
+      "details": null
+    },
+    "all_pages_rendered_without_clipping": {
+      "passed": true,
+      "details": null
+    },
+    "assessment_matrix_complete": {
+      "passed": true,
+      "details": null
+    },
+    "complete_task-tracker.csv": {
+      "passed": true,
+      "details": null
+    },
+    "complete_task-plan.csv": {
+      "passed": true,
+      "details": null
+    },
+    "complete_task-contributions.csv": {
+      "passed": true,
+      "details": null
+    },
+    "clean_properties_local": {
+      "passed": true,
+      "details": null
+    },
+    "clean_properties_public": {
+      "passed": true,
+      "details": null
+    },
+    "repository_internal_markdown_links_work": {
+      "passed": true,
+      "details": []
+    },
+    "previous_report_preserved": {
+      "passed": true,
+      "details": null
+    },
+    "public_cover_matches_approved_redacted_cover": {
+      "passed": true,
+      "details": null
+    },
+    "all_rendered_pages_visually_reviewed": {
+      "passed": true,
+      "details": 31
+    },
+    "no_blank_or_clipped_pages_after_reflow": {
+      "passed": true,
+      "details": 31
+    }
+  },
+  "failed": [],
+  "visual_review": {
+    "pages_rendered": 31,
+    "unchanged_pages_from_approved_report": [
+      1,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "changed_pages": [
+      2,
+      3,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "shifted_pages_with_identical_body_pixels": [
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "page_bounds_violations": [],
+    "near_empty_pages": [],
+    "all_rendered_pages_reviewed": true
+  },
+  "checks_passed": 52
+}
